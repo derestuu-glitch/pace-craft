@@ -233,6 +233,35 @@
       transform: scale(0.95);
     }
 
+    .sess-help-btn {
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 9999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #a5f3fc;
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px -4px rgba(34, 211, 238, 0.55);
+      transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .sess-help-btn:hover {
+      background: rgba(34, 211, 238, 0.28);
+      border-color: #22d3ee;
+      color: #ffffff;
+      box-shadow: 0 0 16px -3px rgba(34, 211, 238, 0.85);
+      transform: scale(1.08);
+    }
+
+    .sess-help-btn:active {
+      transform: scale(0.94);
+    }
+
     .logo-alive {
       animation: logoAlive 3.8s ease-in-out infinite;
     }
@@ -1775,13 +1804,13 @@
 
   <!-- ==================== MODAL PETUNJUK MELAYANG (TOMBOL ?) ==================== -->
   <div id="helpGuideModal" class="hidden fixed inset-0 z-[118] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="help-modal-card hud-card rounded-2xl w-full max-w-md max-h-[84vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+    <div class="help-modal-card hud-card rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
       <!-- Header Petunjuk -->
       <div class="p-4 border-b border-white/10 flex items-start justify-between gap-3 bg-black/40">
         <div class="min-w-0">
           <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold uppercase tracking-wider text-cyan-200 mb-1">
             <span>?</span>
-            <span>Panduan Pengisian</span>
+            <span id="helpModalBadge">Panduan Pengisian</span>
           </div>
           <h3 id="helpModalTitle" class="text-base font-extrabold text-white leading-snug">Petunjuk</h3>
           <p id="helpModalSubtitle" class="text-[11px] text-slate-400 mt-0.5">Panduan langkah demi langkah.</p>
@@ -1795,9 +1824,11 @@
         <div id="helpModalTip" class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100 leading-relaxed"></div>
       </div>
 
-      <!-- Footer Tombol Tutup -->
-      <div class="p-3.5 border-t border-white/10 bg-black/35">
-        <button type="button" id="btnGotItHelpModal" class="btn-primary w-full py-2.5 rounded-xl text-xs">Mengerti, Tutup Petunjuk</button>
+      <!-- Footer Tombol Kontrol Animasi & Tutup -->
+      <div class="p-3.5 border-t border-white/10 bg-black/35 flex items-center gap-2">
+        <button type="button" id="btnGuideAnimToggle" class="hidden btn-ghost px-3.5 py-2.5 rounded-xl text-xs text-cyan-200 border-cyan-400/35 shrink-0">Jeda Animasi</button>
+        <button type="button" id="btnGuideAnimSpeed" class="hidden btn-ghost px-3 py-2.5 rounded-xl text-xs font-mono-num text-amber-200 border-amber-400/35 shrink-0" title="Ubah Kecepatan Animasi">1x</button>
+        <button type="button" id="btnGotItHelpModal" class="btn-primary flex-1 py-2.5 rounded-xl text-xs">Mengerti, Tutup Petunjuk</button>
       </div>
     </div>
   </div>
@@ -2040,6 +2071,7 @@
     let lastRaceCopyText = "";
     let lastCooperCopyText = "";
     let completeTargetKind = "race";
+    const renderedSessionGuides = {};
 
     const memoryRequests = [];
 
@@ -3886,6 +3918,13 @@
           }
 
           const key = `${prefix}-w${wk.weekNum}-d${dIdx}`;
+          renderedSessionGuides[key] = {
+            kind,
+            weekNum: wk.weekNum,
+            phase: wk.phase,
+            paceHint: wk.paceHint,
+            session: s
+          };
           const checked = !!checkedMap[key];
           const badgeColor = s.type === "test"
             ? "bg-amber-400/25 text-amber-200 border-amber-300/60 shadow-[0_0_12px_-3px_rgba(251,191,36,0.65)]"
@@ -3927,7 +3966,10 @@
                       <div class="text-[11px] font-mono-num text-violet-300 mt-0.5">${escapeHtml(s.metaText)}</div>
                     </div>
                   </label>
-                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${badgeColor}">${escapeHtml(s.tag)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
+                    <button type="button" data-sess-guide="${key}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
+                  </div>
                 </div>
                 <div class="pl-6 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
                   <div><span class="text-slate-400">Aktivasi:</span> ${escapeHtml(s.wu)}</div>
@@ -3965,7 +4007,10 @@
                     <div class="text-[11px] font-mono-num text-cyan-300 mt-0.5">Total ${s.km.toFixed(1)} km • Target HR: ${escapeHtml(s.hrText)}</div>
                   </div>
                 </label>
-                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${badgeColor}">${escapeHtml(s.tag)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
+                  <button type="button" data-sess-guide="${key}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
+                </div>
               </div>
               <div class="pl-6 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
                 <div><span class="text-slate-400">Warm-Up:</span>${wuKmBadge} ${escapeHtml(s.wu)}</div>
@@ -4863,85 +4908,163 @@
       if (simElapsedSec >= totalSec) simElapsedSec = 0;
 
       simRunning = true;
-      $("btnSimToggle").textContent = "Jeda";
-      const stepSec = Math.max(2, totalSec / 180);
-
+      $("btnSimToggle").textContent = "Jeda Simulasi";
+      const speedFactor = Math.max(15, totalSec / 18);
       simTimer = setInterval(() => {
-        simElapsedSec = Math.min(totalSec, simElapsedSec + stepSec);
-        let activeRow = splitRowsCache[splitRowsCache.length - 1];
-        let prevCumSec = 0, prevCumKm = 0;
+        simElapsedSec = Math.min(totalSec, simElapsedSec + speedFactor * 0.1);
+        let curRow = splitRowsCache[0];
+        let prevSec = 0;
+        let prevKm = 0;
         for (const r of splitRowsCache) {
           if (simElapsedSec <= r.cumSec) {
-            activeRow = r;
+            curRow = r;
             break;
           }
-          prevCumSec = r.cumSec;
-          prevCumKm = r.cumKm;
+          prevSec = r.cumSec;
+          prevKm = r.cumKm;
+          curRow = r;
         }
-        const segDur = Math.max(0.1, activeRow.cumSec - prevCumSec);
-        const segLen = activeRow.cumKm - prevCumKm;
-        const curKm = prevCumKm + ((simElapsedSec - prevCumSec) / segDur) * segLen;
-        const pct = clamp((curKm / totalDist) * 100, 0, 100);
+        const segDur = Math.max(0.1, curRow.cumSec - prevSec);
+        const segFrac = clamp((simElapsedSec - prevSec) / segDur, 0, 1);
+        const curKm = prevKm + (curRow.cumKm - prevKm) * segFrac;
+        const pct = clamp((curKm / Math.max(0.01, totalDist)) * 100, 0, 100);
 
         $("simTrackFill").style.width = `${pct.toFixed(1)}%`;
         $("simDistOut").textContent = `${curKm.toFixed(2)} km`;
         $("simTimeOut").textContent = fmtHMS(simElapsedSec);
-        $("simPaceOut").textContent = `${fmtPace(activeRow.pace)}/km`;
+        $("simPaceOut").textContent = `${fmtPace(curRow.pace)}/km`;
 
         if (simElapsedSec >= totalSec) {
           simRunning = false;
           clearInterval(simTimer);
+          simTimer = null;
           $("btnSimToggle").textContent = "Ulangi Simulasi";
         }
-      }, 60);
+      }, 100);
     }
 
-    /* ==================== 14. HYDRATE & NAVIGASI ==================== */
+    /* ==================== 14. NAVIGASI, HYDRATION & PETUNJUK MELAYANG (?) ==================== */
+    function syncHeaderSpacer() {
+      const wrap = $("fixedHeaderWrap");
+      const spacer = $("headerSpacer");
+      if (!wrap || !spacer) return;
+      const h = wrap.getBoundingClientRect().height;
+      if (h > 0) spacer.style.height = `${Math.ceil(h)}px`;
+    }
+
+    function switchAuthTab(tab) {
+      ["login", "register", "activate"].forEach((t) => {
+        $("authPane-" + t)?.classList.toggle("hidden", t !== tab);
+        const btn = $("authTabBtn-" + t);
+        if (!btn) return;
+        btn.className = t === tab
+          ? "auth-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/40"
+          : "auth-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent";
+      });
+      if (tab === "login") {
+        $("forgotForm")?.classList.add("hidden");
+        $("loginForm")?.classList.remove("hidden");
+      }
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".app-page").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `page-${pageId}`);
+      });
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const active = btn.dataset.page === pageId;
+        btn.className = active
+          ? "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35"
+          : "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/5 hover:text-white border border-transparent";
+      });
+      $("navDrawerBackdrop")?.classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function enterApp(mode, label = "") {
+      isPreviewMode = mode === "preview";
+      $("authScreen")?.classList.add("hidden");
+      $("appShell")?.classList.remove("hidden");
+      $("accessBanner")?.classList.toggle("hidden", !isPreviewMode);
+
+      if (isPreviewMode) {
+        if ($("accessBannerText")) $("accessBannerText").textContent = "Mode Pratinjau (Hanya Lihat — Profil Acak, Minggu 1)";
+        if ($("navUserBadge")) $("navUserBadge").textContent = "Mode Pratinjau";
+      } else {
+        if ($("navUserBadge")) $("navUserBadge").textContent = label || appState.profile?.name || currentUserEmail || "Member PaceCraft";
+      }
+
+      hydrateAllInputs();
+      renderAll();
+      applyPreviewReadOnlyUI();
+      showPage("profile");
+      requestAnimationFrame(syncHeaderSpacer);
+    }
+
+    function exitToAuth() {
+      isPreviewMode = false;
+      currentUserEmail = "";
+      currentUserId = null;
+      registeredAccountName = "";
+      if (unsubProfile) {
+        unsubProfile();
+        unsubProfile = null;
+      }
+      resetSimulation();
+      closeHelpModal();
+      closeStrengthAnimModal();
+      $("navDrawerBackdrop")?.classList.add("hidden");
+      $("appShell")?.classList.add("hidden");
+      $("authScreen")?.classList.remove("hidden");
+    }
+
     function hydrateAllInputs() {
-      setInputSafe("profName", appState.profile.name);
-      setInputSafe("profTargetNote", appState.profile.targetNote);
+      setInputSafe("profName", appState.profile.name, true);
+      setInputSafe("profTargetNote", appState.profile.targetNote, true);
 
-      setInputSafe("hrAge", appState.hr.age);
-      setInputSafe("hrRest", appState.hr.rest);
-      setInputSafe("hrMethod", appState.hr.method);
+      setInputSafe("hrAge", appState.hr.age, true);
+      setInputSafe("hrRest", appState.hr.rest, true);
+      setInputSafe("hrMethod", appState.hr.method, true);
 
-      setInputSafe("vo2Method", appState.vo2.method);
-      setInputSafe("vo2Dist", appState.vo2.dist);
-      setInputSafe("vo2H", appState.vo2.h);
-      setInputSafe("vo2M", appState.vo2.m);
-      setInputSafe("vo2S", appState.vo2.s);
-      setInputSafe("vo2CooperMeters", appState.vo2.cooperMeters);
-      setInputSafe("vo2ManualVal", appState.vo2.manualVal);
-      setInputSafe("vo2Weeks", appState.vo2.weeks);
+      setInputSafe("vo2Method", appState.vo2.method, true);
+      setInputSafe("vo2Dist", appState.vo2.dist, true);
+      setInputSafe("vo2H", appState.vo2.h, true);
+      setInputSafe("vo2M", appState.vo2.m, true);
+      setInputSafe("vo2S", appState.vo2.s, true);
+      setInputSafe("vo2CooperMeters", appState.vo2.cooperMeters, true);
+      setInputSafe("vo2ManualVal", appState.vo2.manualVal, true);
+      setInputSafe("vo2Weeks", appState.vo2.weeks, true);
 
-      setInputSafe("tpTargetEvent", appState.race.targetDist);
-      setInputSafe("tpTargetH", appState.race.targetH);
-      setInputSafe("tpTargetM", appState.race.targetM);
-      setInputSafe("tpTargetS", appState.race.targetS);
-      setInputSafe("tpLevel", appState.race.level);
-      setInputSafe("tpCurDist", appState.race.curDist);
-      setInputSafe("tpCurH", appState.race.curH);
-      setInputSafe("tpCurM", appState.race.curM);
-      setInputSafe("tpCurS", appState.race.curS);
-      setInputSafe("tpWeeks", appState.race.weeks);
-      setInputSafe("tpMinMileage", appState.race.minMileage ?? 25);
-      setInputSafe("tpQualityCount", appState.race.qualityCount ?? 2);
-      setInputSafe("tpEasyCount", appState.race.easyCount ?? 2);
-      setInputSafe("tpLongRunKm", appState.race.longRunKm);
-      setInputSafe("tpFocus", appState.race.focus);
-      setInputSafe("tpStrengthCount", appState.race.strengthCount ?? 2);
-      setInputSafe("tpStrengthEquip", appState.race.strengthEquip || "dumbbell");
+      const r = appState.race;
+      setInputSafe("tpTargetEvent", r.targetDist, true);
+      setInputSafe("tpTargetH", r.targetH, true);
+      setInputSafe("tpTargetM", r.targetM, true);
+      setInputSafe("tpTargetS", r.targetS, true);
+      setInputSafe("tpLevel", r.level, true);
+      setInputSafe("tpCurDist", r.curDist, true);
+      setInputSafe("tpCurH", r.curH, true);
+      setInputSafe("tpCurM", r.curM, true);
+      setInputSafe("tpCurS", r.curS, true);
+      setInputSafe("tpWeeks", r.weeks, true);
+      setInputSafe("tpMinMileage", r.minMileage, true);
+      setInputSafe("tpQualityCount", r.qualityCount, true);
+      setInputSafe("tpEasyCount", r.easyCount, true);
+      setInputSafe("tpLongRunKm", r.longRunKm, true);
+      setInputSafe("tpFocus", r.focus, true);
+      setInputSafe("tpStrengthCount", r.strengthCount, true);
+      setInputSafe("tpStrengthEquip", r.strengthEquip, true);
 
-      setInputSafe("cpCurMeters", appState.cooper.curMeters);
-      setInputSafe("cpTargetMeters", appState.cooper.targetMeters);
-      setInputSafe("cpLevel", appState.cooper.level);
-      setInputSafe("cpWeeks", appState.cooper.weeks);
-      setInputSafe("cpMinMileage", appState.cooper.minMileage ?? 20);
-      setInputSafe("cpQualityCount", appState.cooper.qualityCount ?? 2);
-      setInputSafe("cpEasyCount", appState.cooper.easyCount ?? 1);
-      setInputSafe("cpLongRunKm", appState.cooper.longRunKm);
-      setInputSafe("cpStrengthCount", appState.cooper.strengthCount ?? 2);
-      setInputSafe("cpStrengthEquip", appState.cooper.strengthEquip || "dumbbell");
+      const c = appState.cooper;
+      setInputSafe("cpCurMeters", c.curMeters, true);
+      setInputSafe("cpTargetMeters", c.targetMeters, true);
+      setInputSafe("cpLevel", c.level, true);
+      setInputSafe("cpWeeks", c.weeks, true);
+      setInputSafe("cpMinMileage", c.minMileage, true);
+      setInputSafe("cpQualityCount", c.qualityCount, true);
+      setInputSafe("cpEasyCount", c.easyCount, true);
+      setInputSafe("cpLongRunKm", c.longRunKm, true);
+      setInputSafe("cpStrengthCount", c.strengthCount, true);
+      setInputSafe("cpStrengthEquip", c.strengthEquip, true);
     }
 
     function renderAll() {
@@ -4955,179 +5078,1686 @@
       applyPreviewReadOnlyUI();
     }
 
-    function switchAuthTab(tabName) {
-      ["login", "register", "activate"].forEach((t) => {
-        const btn = $(`authTabBtn-${t}`);
-        const pane = $(`authPane-${t}`);
-        const active = t === tabName;
-        if (pane) pane.classList.toggle("hidden", !active);
-        if (btn) {
-          btn.className = active
-            ? "auth-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/40"
-            : "auth-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent";
-        }
-      });
-    }
-
-    function showPage(pageName) {
-      document.querySelectorAll(".app-page").forEach((sec) => {
-        sec.classList.toggle("hidden", sec.id !== `page-${pageName}`);
-      });
-      document.querySelectorAll(".nav-item").forEach((btn) => {
-        const active = btn.dataset.page === pageName;
-        btn.className = active
-          ? "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35"
-          : "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/5 border border-transparent";
-      });
-      $("navDrawerBackdrop").classList.add("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function enterApp(mode, labelText = "") {
-      isPreviewMode = mode === "preview";
-
-      $("authScreen").classList.add("hidden");
-      $("appShell").classList.remove("hidden");
-
-      const banner = $("accessBanner");
-      if (isPreviewMode) {
-        banner.classList.remove("hidden");
-        $("accessBannerText").textContent = "Mode Pratinjau (Hanya Lihat — Profil Acak & Hanya Minggu 1)";
-        $("navUserBadge").textContent = "Mode Pratinjau";
-      } else {
-        banner.classList.add("hidden");
-        $("navUserBadge").textContent = labelText || currentUserEmail || "Member PaceCraft";
-      }
-
-      hydrateAllInputs();
-      renderAll();
-      showPage("profile");
-      requestAnimationFrame(syncHeaderSpacer);
-    }
-
-    function syncHeaderSpacer() {
-      const wrap = $("fixedHeaderWrap");
-      const spacer = $("headerSpacer");
-      if (!wrap || !spacer) return;
-      const h = Math.ceil(wrap.getBoundingClientRect().height);
-      if (h > 0) spacer.style.height = `${h}px`;
-    }
-
-    function exitToAuth() {
-      if (unsubProfile) { unsubProfile(); unsubProfile = null; }
-      isPreviewMode = false;
-      currentUserEmail = "";
-      currentUserId = null;
-      registeredAccountName = "";
-      $("appShell").classList.add("hidden");
-      $("authScreen").classList.remove("hidden");
-      $("navDrawerBackdrop").classList.add("hidden");
-    }
-
-    /* ==================== 14B. PANDUAN PETUNJUK PER HALAMAN (TOMBOL ?) ==================== */
     const HELP_GUIDES = {
       auth: {
-        title: "Cara Mendaftar & Masuk PaceCraft",
-        subtitle: "Ikuti 4 langkah mudah untuk mengaktifkan akses member selamanya.",
+        title: "Cara Mendaftar & Masuk Akun",
+        subtitle: "Langkah aktivasi akses member selamanya PaceCraft.",
         steps: [
-          { head: "1. Daftar di Tab \"Daftar 150K\"", text: "Pilih tab Daftar 150K, lakukan transfer sesuai nomor rekening atau E-Wallet yang tertera, lalu isi Nama Lengkap, Email Aktif, Nomor WhatsApp, dan Catatan Transfer." },
-          { head: "2. Kirim & Konfirmasi WhatsApp", text: "Tekan \"Kirim Pendaftaran Member\", lalu klik \"Konfirmasi WhatsApp\" untuk mengirim bukti transfer agar Admin segera menyetujui akun Anda." },
-          { head: "3. Buat Sandi di Tab \"Buat Sandi\"", text: "Setelah Admin menyetujui pendaftaran Anda, buka tab Buat Sandi, masukkan email yang didaftarkan, dan buat kata sandi baru (minimal 6 karakter)." },
-          { head: "4. Masuk & Coba Pratinjau", text: "Gunakan email & sandi Anda di tab Masuk. Jika lupa sandi, klik \"Lupa kata sandi?\". Anda juga bisa menekan \"Buka Mode Pratinjau\" untuk melihat contoh fitur terlebih dahulu." }
+          { h: "1. Daftar Member (Tab Daftar 150K)", p: "Pilih tab Daftar 150K, lakukan transfer sesuai rekening/E-Wallet tertera, lalu isi Nama Lengkap, Email aktif, No. WA, dan catatan transfer." },
+          { h: "2. Konfirmasi ke Admin via WhatsApp", p: "Tekan tombol Konfirmasi WhatsApp agar Admin segera menyetujui pendaftaran email Anda." },
+          { h: "3. Buat Kata Sandi (Tab Buat Sandi)", p: "Setelah disetujui Admin, buka tab Buat Sandi, masukkan email yang sama, dan buat kata sandi minimal 6 karakter." },
+          { h: "4. Masuk atau Coba Mode Pratinjau", p: "Gunakan tab Masuk untuk login penuh. Anda juga bisa menekan Buka Mode Pratinjau untuk melihat tampilan aplikasi terlebih dahulu." }
         ],
-        tip: "Tips: Pastikan email yang ditulis saat Daftar 150K sama persis dengan email yang dipakai di tab Buat Sandi."
+        tip: "Lupa kata sandi? Klik 'Lupa kata sandi?' pada tab Masuk untuk mengirim tautan reset ke email Anda."
       },
       profile: {
-        title: "Petunjuk Beranda & Profil Pelari",
-        subtitle: "Pusat ringkasan baseline kemampuan, program tersimpan, dan riwayat progres.",
+        title: "Panduan Beranda Pelari (Profil)",
+        subtitle: "Pusat ringkasan identitas, baseline, dan riwayat latihan Anda.",
         steps: [
-          { head: "1. Isi Identitas & Target Utama", text: "Tulis nama pelari dan catatan target pribadi Anda (misal: Sub-50 10K), lalu tekan \"Simpan Profil\" agar tersimpan di Cloud." },
-          { head: "2. Pantau Baseline & VO2 Max", text: "Kartu Baseline Race, Baseline 12 Menit, dan VO2 Max otomatis diperbarui dari halaman VO2 Max serta saat Anda menyelesaikan program latihan." },
-          { head: "3. Akses Cepat & Menu Garis 2", text: "Gunakan tombol Akses Cepat atau tombol menu garis 2 di pojok kanan atas untuk berpindah ke Zona HR, VO2 Max, Program Latihan, Kalkulator, dan Strategi Split." }
+          { h: "1. Identitas & Target Utama", p: "Nama pelari otomatis diambil dari data pendaftaran. Anda tetap dapat memperbarui nama dan catatan target utama lalu klik Simpan Profil." },
+          { h: "2. Pantau Baseline & VO2 Max", p: "Tiga kartu ringkasan menampilkan kemampuan dasar Race, Tes 12 Menit, dan nilai VO2 Max yang sedang aktif." },
+          { h: "3. Program Tersimpan & Riwayat", p: "Program yang Anda kunci dan hasil tes yang diselesaikan akan otomatis tercatat di bagian bawah profil." }
         ],
-        tip: "Tips: Setiap kali Anda menekan \"Selesaikan & Update Baseline\" di akhir program, catatan peningkatan akan otomatis muncul di kolom Riwayat Peningkatan."
+        tip: "Gunakan tombol menu garis-2 di pojok kanan atas untuk berpindah cepat antar fitur dan menyimpan data ke Cloud."
       },
       hr: {
-        title: "Petunjuk Input Zona Detak Jantung (HR)",
-        subtitle: "Menentukan 5 zona BPM agar intensitas Easy, Tempo, dan Interval tepat sasaran.",
+        title: "Panduan Pengisian Zona Detak Jantung (HR)",
+        subtitle: "Menentukan target BPM harian di seluruh jadwal latihan.",
         steps: [
-          { head: "1. Masukkan Umur", text: "Isi umur Anda saat ini. Sistem otomatis menghitung HR Max dengan rumus standar (220 − Umur)." },
-          { head: "2. Masukkan HR Istirahat (Resting HR)", text: "Isi detak jantung istirahat Anda (BPM). Ukur di pagi hari tepat setelah bangun tidur sebelum beranjak dari kasur, atau lihat data RHR di smartwatch." },
-          { head: "3. Pilih Metode Zona", text: "Karvonen (HRR) lebih akurat dan personal karena memperhitungkan HR Istirahat; % HR Max Standar cocok jika Anda belum mengetahui HR Istirahat." }
+          { h: "1. Masukkan Umur", p: "HR Max dihitung otomatis dengan rumus 220 − Umur." },
+          { h: "2. Masukkan HR Istirahat (RHR)", p: "Ukur denyut nadi pagi hari sesaat setelah bangun tidur (umumnya 45–75 BPM)." },
+          { h: "3. Pilih Metode Zona", p: "Karvonen (HRR) lebih akurat karena memperhitungkan detak jantung istirahat Anda." }
         ],
-        tip: "Tips: Hasil Zona Z1–Z5 otomatis terhubung ke setiap sesi lari di menu Program Latihan Race maupun Program 12 Menit."
+        tip: "Perubahan di halaman Zona HR langsung memperbarui target BPM di Program Latihan Race dan Program 12 Menit."
       },
       vo2: {
-        title: "Petunjuk Input VO2 Max & Kalibrasi",
-        subtitle: "Mengkalibrasi seluruh zona pace Easy, Tempo, Interval, dan Speed secara otomatis.",
+        title: "Panduan Input VO2 Max & Kalibrasi",
+        subtitle: "Mengkalibrasi zona pace fisiologis untuk seluruh menu latihan.",
         steps: [
-          { head: "1. Pilih Metode Pengukuran", text: "Pilih \"Hasil Lomba / Uji Jarak (VDOT)\" jika punya catatan waktu lari 3K/5K/10K, \"Tes Cooper 12 Menit\" jika punya hasil jarak 12 menit, atau \"Input Manual dari Jam\" untuk memasukkan angka VO2 Max dari Garmin/Apple/Coros." },
-          { head: "2. Isi Data Sesuai Metode", text: "Masukkan jarak & waktu (Jam | Menit | Detik), jarak meter 12 menit, atau nilai VO2 Max jam Anda. Kolom bernilai 0 boleh dibiarkan kosong." },
-          { head: "3. Atur Proyeksi Minggu", text: "Ubah angka Proyeksi (4–24 minggu) untuk melihat kurva perkiraan kenaikan VO2 Max serta prediksi waktu 5K & 10K." }
+          { h: "1. Pilih Metode Pengukuran", p: "Gunakan Hasil Lomba (VDOT), jarak Tes Cooper 12 Menit, atau masukkan angka langsung dari Smartwatch." },
+          { h: "2. Atur Durasi Proyeksi", p: "Tentukan jumlah minggu (4–24 minggu) untuk melihat kurva perkiraan peningkatan VO2 Max." },
+          { h: "3. Baca Zona Pace Fisiologis", p: "Pace Easy, Tempo, Interval VO2, dan Speed otomatis dihitung dan disinkronkan ke jadwal latihan." }
         ],
-        tip: "Tips: Setiap perubahan di halaman VO2 Max langsung mengkalibrasi kecepatan dan jeda istirahat di seluruh Program Latihan Anda."
+        tip: "Perbarui nilai VO2 Max tiap 4–6 minggu setelah uji kemampuan agar intensitas latihan selalu akurat."
       },
       race: {
-        title: "Petunjuk Program Latihan Race",
-        subtitle: "Menyusun jadwal progresif mingguan hingga Hari Pelaksanaan Race.",
+        title: "Panduan Program Latihan Race",
+        subtitle: "Menyusun jadwal progresif hingga Hari H lomba.",
         steps: [
-          { head: "1. Tentukan Target & Level", text: "Pilih jarak Event (5K, 10K, HM, FM), masukkan target waktu finis (Jam | Menit | Detik), lalu pilih Level Anda (Pemula, Menengah, atau Mahir)." },
-          { head: "2. Isi Kemampuan Saat Ini (Baseline)", text: "Masukkan jarak uji dan waktu terbaik Anda saat ini agar sistem menghitung progresi pace yang realistis dari Minggu 1 hingga Hari Race." },
-          { head: "3. Cek Saran Durasi & Struktur Mingguan", text: "Perhatikan kotak \"Saran Durasi Target\"—Anda bisa klik \"Terapkan X Mgg\" untuk durasi optimal. Atur Mileage Min, Long Run, jumlah Sesi Inti (+ 1 Long Run), Sesi Easy, serta Strength Training." },
-          { head: "4. Kunci, Ceklis & Lihat Animasi", text: "Klik \"Simpan & Kunci Program\" agar pengaturan tidak berubah tak sengaja. Centang sesi yang selesai, klik tombol \"Animasi\" di menu Strength untuk panduan gerakan, dan klik \"Selesaikan & Update Baseline\" setelah Hari Race." }
+          { h: "1. Isi Target Lomba & Kemampuan Saat Ini", p: "Pilih jarak event (5K/10K/HM/FM), target waktu finis, level pelari, serta catatan waktu terbaik saat ini." },
+          { h: "2. Cek Saran Durasi & Kesulitan", p: "Sistem otomatis menghitung rentang durasi ideal dan menyesuaikan tingkat kesulitan berdasarkan kombinasi Level × Durasi." },
+          { h: "3. Atur Struktur Mingguan & Strength", p: "Sesuaikan Mileage minimal, Long Run, jumlah sesi Inti, Easy, serta Strength Training (Bodyweight/Dumbbell/Gym)." },
+          { h: "4. Ceklis Sesi & Lihat Panduan Harian (?)", p: "Tekan ikon '?' di setiap kartu hari latihan untuk panduan Warm-Up, Inti, dan Cool-Down lengkap dengan animasinya." }
         ],
-        tip: "Tips: Minggu terakhir otomatis disusun sebagai Minggu Taper & Pelaksanaan Race (H-6 sampai Hari H) agar tubuh segar saat berlomba."
+        tip: "Minggu terakhir otomatis disusun sebagai Minggu Taper & Hari H Race. Setelah lomba selesai, klik 'Selesaikan & Update Baseline'."
       },
       cooper: {
-        title: "Petunjuk Program 12 Menit (Tes Cooper)",
-        subtitle: "Meningkatkan jarak tempuh tes lari 12 menit secara terukur dan aman.",
+        title: "Panduan Program 12 Menit (Tes Cooper)",
+        subtitle: "Meningkatkan jarak tempuh lari 12 menit secara terukur.",
         steps: [
-          { head: "1. Isi Jarak Saat Ini & Target 12 Menit", text: "Masukkan jarak tempuh 12 menit Anda sekarang (misal 2200 meter) dan target jarak yang ingin dicapai (misal 2400 meter)." },
-          { head: "2. Atur Level & Durasi Minggu", text: "Pilih Level dan Durasi (4–20 minggu). Tingkat kesulitan latihan otomatis menyesuaikan kombinasi Level × Durasi, dan Anda bisa mengikuti tombol Saran Durasi Optimal." },
-          { head: "3. Atur Sesi Inti, Easy & Strength", text: "Pilih jumlah Sesi Inti (+ 1 Long Run otomatis), Sesi Easy, serta Strength Training (Bodyweight, Dumbbell/KB, atau Gym/Barbell) lengkap dengan tombol Animasi gerakannya." },
-          { head: "4. Pelaksanaan Tes di Minggu Terakhir", text: "Minggu terakhir otomatis menjadi Minggu Taper (H-6 s.d. H-1) yang ditutup dengan kartu khusus HARI TES 12 MENIT lengkap dengan target pace dan split per 400m." }
+          { h: "1. Isi Jarak Saat Ini & Target (Meter)", p: "Contoh: Saat ini 2200 m dan target 2400 m. Sistem menghitung pace/km dan patokan split per 400m otomatis." },
+          { h: "2. Pilih Level & Durasi Minggu", p: "Perhatikan kotak Saran Durasi Target; Anda dapat menerapkan durasi optimal dalam 1 klik." },
+          { h: "3. Eksekusi Minggu Terakhir (Hari Tes)", p: "Minggu terakhir otomatis menjadi Minggu Taper (H-6 s.d. H-1) dengan puncak Pelaksanaan Tes 12 Menit di Hari Minggu." }
         ],
-        tip: "Tips: Setelah menyelesaikan Tes 12 Menit di Minggu terakhir, tekan \"Selesaikan & Update Baseline\" untuk mencatat rekor baru Anda."
+        tip: "Klik ikon '?' pada tiap sesi harian untuk melihat animasi gerakan Warm-Up, Inti, dan Cool-Down secara berurutan."
       },
       calculator: {
-        title: "Petunjuk Kalkulator Pace & Prediksi",
-        subtitle: "Konversi cepat antara jarak, waktu tempuh, pace rata-rata, dan split 400m.",
+        title: "Panduan Kalkulator Pace & Prediksi",
+        subtitle: "Konversi pace, kecepatan, split lintasan, dan prediksi jarak lain.",
         steps: [
-          { head: "1. Pilih Preset atau Isi Jarak", text: "Klik tombol preset cepat (1K, 3K, 5K, 10K, HM, FM) atau ketik jarak kustom dalam satuan kilometer." },
-          { head: "2. Masukkan Waktu Tempuh", text: "Isi kolom Jam, Menit, dan Detik dalam 1 deret. Jika bernilai 0, cukup biarkan kosong dan langsung ketik angkanya." },
-          { head: "3. Baca Hasil & Prediksi Riegel", text: "Sistem langsung menampilkan Pace Rata-Rata (/km), Kecepatan (km/jam), Split per 400m lintasan, serta estimasi waktu finis untuk jarak lomba lainnya." }
+          { h: "1. Pilih Preset atau Ketik Jarak", p: "Klik preset 1K–FM atau masukkan jarak custom dalam kilometer." },
+          { h: "2. Masukkan Waktu Tempuh", p: "Isi Jam, Menit, dan Detik (kolom 0 boleh dikosongkan)." },
+          { h: "3. Baca Hasil & Prediksi Riegel", p: "Pace rata-rata, km/jam, split 400m, dan estimasi waktu di jarak lain langsung tampil otomatis." }
         ],
-        tip: "Tips: Gunakan angka Split 400m sebagai patokan putaran lintasan atletik saat sesi interval atau tes 12 menit."
+        tip: "Gunakan nilai Split 400m sebagai patokan waktu tiap putaran saat berlatih di lintasan atletik."
       },
       split: {
-        title: "Petunjuk Strategi Split & Simulasi Pacer",
-        subtitle: "Merencanakan pembagian pace tiap kilometer dan menguji ritme lewat simulasi.",
+        title: "Panduan Strategi Split & Simulasi Pacer",
+        subtitle: "Merencanakan distribusi kecepatan per kilometer saat lomba.",
         steps: [
-          { head: "1. Pilih Jarak, Waktu & Strategi", text: "Tentukan jarak lomba dan target waktu finis, lalu pilih strategi: Negative Split (mulai terkontrol, makin cepat di akhir), Even Split (pace rata), atau Positive Split (cepat di awal)." },
-          { head: "2. Baca Tabel Split per KM", text: "Tabel menampilkan target pace tiap kilometer, waktu kumulatif yang harus dicapai di setiap patok KM, serta catatan strategi." },
-          { head: "3. Jalankan Simulasi Pacer", text: "Tekan \"Mulai Simulasi\" untuk melihat visualisasi pergerakan pacer sepanjang lintasan beserta perubahan pace aktifnya secara real-time." }
+          { h: "1. Tentukan Jarak & Target Waktu", p: "Pilih jarak lomba dan target waktu finis yang diinginkan." },
+          { h: "2. Pilih Strategi Split", p: "Negative Split (awal sabar, akhir cepat) paling disarankan untuk mencegah kehabisan tenaga di akhir." },
+          { h: "3. Jalankan Simulasi Pacer", p: "Tekan Mulai Simulasi untuk melihat pergerakan jarak, waktu kumulatif, dan pace aktif tiap kilometer." }
         ],
-        tip: "Tips: Untuk kebanyakan pelari 5K hingga Marathon, strategi Negative Split adalah yang paling aman untuk mencegah kehabisan tenaga di kilometer akhir."
+        tip: "Catat waktu kumulatif KM tengah (misal KM 5 pada 10K) sebagai patokan cek di jam lari saat hari lomba."
       }
     };
 
-    function openHelpModal(key) {
-      const data = HELP_GUIDES[key];
-      if (!data) return;
+    function openHelpModal(topicKey) {
+      stopSessionGuideAnims();
+      $("btnGuideAnimToggle")?.classList.add("hidden");
+      $("btnGuideAnimSpeed")?.classList.add("hidden");
+      const data = HELP_GUIDES[topicKey] || HELP_GUIDES.profile;
+      if ($("helpModalBadge")) $("helpModalBadge").textContent = "Panduan Pengisian";
       $("helpModalTitle").textContent = data.title;
       $("helpModalSubtitle").textContent = data.subtitle;
-      $("helpModalBody").innerHTML = data.steps.map((st) => `
-        <div class="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-          <div class="text-xs font-bold text-cyan-200">${escapeHtml(st.head)}</div>
-          <div class="text-xs text-slate-300 leading-relaxed">${escapeHtml(st.text)}</div>
+      $("helpModalBody").innerHTML = (data.steps || []).map((st) => `
+        <div class="p-3 rounded-xl bg-black/35 border border-white/10 space-y-1">
+          <div class="text-xs font-bold text-cyan-200">${escapeHtml(st.h)}</div>
+          <div class="text-xs text-slate-300 leading-relaxed">${escapeHtml(st.p)}</div>
         </div>
       `).join("");
       $("helpModalTip").textContent = data.tip || "";
       $("helpModalTip").classList.toggle("hidden", !data.tip);
+      $("helpGuideModal")?.classList.remove("hidden");
+    }
+
+    /* ==================== 14C. PANDUAN EKSEKUSI HARIAN & ANIMASI PER LANGKAH (WARM-UP, INTI & COOL-DOWN) ==================== */
+    const sessionGuideAnimState = {
+      active: false,
+      playing: true,
+      speed: 1,
+      lastTs: 0,
+      rafId: null,
+      items: []
+    };
+
+    const GUIDE_STEP_DURATION = 4.2; // detik per langkah tunggal
+    const GUIDE_SUBMOVE_DURATION = 3.8; // detik per variasi peregangan / drill agar mudah diikuti
+
+    // Helper untuk menormalkan daftar variasi gerakan (subMoves) pada setiap langkah
+    function getStepSubMoves(step) {
+      if (Array.isArray(step?.subMoves) && step.subMoves.length) return step.subMoves;
+      return [{ move: step?.move || "jog-z1", name: step?.label || "Gerakan" }];
+    }
+
+    // Renderer figur biomekanik kontras tinggi (tungkai depan cyan terang + sepatu emas, tungkai belakang biru redup)
+    function drawClearGuideFigure(ctx, p, opts = {}) {
+      const backCol = "rgba(96, 165, 250, 0.42)";
+      const frontCol = "#22d3ee";
+      const torsoCol = "#f1f5f9";
+      const gold = "#fbbf24";
+
+      // Bayangan lantai di bawah atlet agar posisi lompat/berdiri tampak jelas
+      if (opts.shadowX !== undefined) {
+        const lift = Math.max(0, opts.liftHeight || 0);
+        const rx = Math.max(10, 22 - lift * 0.28);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(opts.shadowX, 161, rx, 3.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(34, 211, 238, 0.16)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (opts.backDumbbellAt) drawDumbbellProp(ctx, opts.backDumbbellAt, !!opts.verticalDumbbell, true);
+
+      // Tungkai & lengan belakang
+      if (p.bKnee && p.bAnkle) {
+        drawSegment(ctx, p.hip, p.bKnee, 6, backCol);
+        drawSegment(ctx, p.bKnee, p.bAnkle, 5.2, backCol);
+        if (p.bToe) drawSegment(ctx, p.bAnkle, p.bToe, 5, "rgba(251, 191, 36, 0.45)");
+      }
+      if (p.bElbow && p.bHand) {
+        drawSegment(ctx, p.shoulder, p.bElbow, 4.8, backCol);
+        drawSegment(ctx, p.bElbow, p.bHand, 4.4, backCol);
+      }
+
+      // Batang tubuh (Torso) & Kepala
+      drawSegment(ctx, p.hip, p.shoulder, 7.5, torsoCol, true);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.head[0], p.head[1], 11.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#081428";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = "#22d3ee";
+      ctx.shadowBlur = 9;
+      ctx.fill();
+      ctx.stroke();
+      // Arah pandang kepala (visor kecil) agar orientasi tubuh jelas
+      ctx.beginPath();
+      ctx.arc(p.head[0] + (opts.faceLeft ? -4.5 : 4.5), p.head[1] - 1, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = gold;
+      ctx.fill();
+      ctx.restore();
+
+      // Tungkai & lengan depan (kontras tinggi)
+      drawSegment(ctx, p.hip, p.fKnee, 6.5, frontCol, true);
+      drawSegment(ctx, p.fKnee, p.fAnkle, 5.8, frontCol, true);
+      if (p.fToe) drawSegment(ctx, p.fAnkle, p.fToe, 5.5, gold, true);
+
+      drawSegment(ctx, p.shoulder, p.fElbow, 5.2, frontCol, true);
+      drawSegment(ctx, p.fElbow, p.fHand, 4.8, frontCol, true);
+
+      // Sorotan otot target (untuk peregangan statis/dinamis)
+      if (opts.highlightSeg) {
+        drawSegment(ctx, opts.highlightSeg[0], opts.highlightSeg[1], 7.5, "#34d399", true);
+      }
+
+      // Titik sendi menyala
+      drawJoint(ctx, p.hip, 4.8, gold);
+      drawJoint(ctx, p.shoulder, 4.4, "#38bdf8");
+      drawJoint(ctx, p.fKnee, 4.2, gold);
+      drawJoint(ctx, p.fAnkle, 3.6, "#22d3ee");
+      drawJoint(ctx, p.fElbow, 3.4, "#22d3ee");
+
+      if (opts.barbellAt) drawBarbellProp(ctx, opts.barbellAt);
+      if (opts.dumbbellAt) drawDumbbellProp(ctx, opts.dumbbellAt, !!opts.verticalDumbbell, false);
+    }
+
+    function drawMotionArrow(ctx, x1, y1, x2, y2, color = "#fbbf24") {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7 * Math.cos(ang - 0.45), y2 - 7 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 7 * Math.cos(ang + 0.45), y2 - 7 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawEffortMeter(ctx, level01, label, color = "#22d3ee") {
+      const bx = 286, by = 36, bw = 58, bh = 8;
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 6;
+      ctx.fillRect(bx + 1, by + 1, Math.max(4, (bw - 2) * clamp(level01, 0.08, 1)), bh - 2);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 9px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(label, bx + bw, by - 5);
+      ctx.restore();
+    }
+
+    function drawGuideRunner(ctx, t, opts = {}) {
+      const {
+        cadence = 2.0,
+        strideAmp = 0.62,
+        kneeLift = 0.45,
+        heelKick = 0.0,
+        lean = 8,
+        bounceAmp = 5.5,
+        speedLines = false,
+        effort = 0.5,
+        effortLabel = "Z2",
+        accentColor = "#22d3ee",
+        finishLine = false
+      } = opts;
+
+      const floorY = 160;
+      const a = t * cadence * Math.PI * 2;
+      const bob = -Math.abs(Math.sin(a)) * bounceAmp;
+
+      // Garis lintasan bergerak agar laju langkah langsung terasa
+      const scrollSpeed = cadence * (strideAmp * 92);
+      const offset = (t * scrollSpeed) % 48;
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.28)";
+      ctx.lineWidth = 2;
+      for (let gx = 350 - offset; gx > 14; gx -= 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, floorY + 5);
+        ctx.lineTo(gx - 20, floorY + 5);
+        ctx.stroke();
+      }
+
+      if (speedLines) {
+        ctx.strokeStyle = accentColor === "#fbbf24" ? "rgba(251, 191, 36, 0.42)" : "rgba(34, 211, 238, 0.36)";
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 4; i++) {
+          const ly = 44 + i * 24;
+          const lx = 340 - ((t * 240 + i * 91) % 320);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx - 30, ly);
+          ctx.stroke();
+        }
+      }
+
+      if (finishLine) {
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(262, 52);
+        ctx.lineTo(262, floorY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 9px 'JetBrains Mono', monospace";
+        ctx.fillText("FINIS", 248, 45);
+      }
+      ctx.restore();
+
+      const hip = [174, 96 + bob];
+      const shoulder = [hip[0] + lean, hip[1] - 42];
+      const head = [shoulder[0] + lean * 0.28, shoulder[1] - 16];
+
+      const buildLeg = (phase) => {
+        const swing = Math.sin(phase);
+        const lift = Math.max(0, Math.cos(phase));
+        const thighAng = swing * strideAmp - lift * kneeLift * 0.38;
+        const knee = [
+          hip[0] + Math.sin(thighAng) * 32,
+          hip[1] + Math.cos(thighAng) * 32 - lift * kneeLift * 14
+        ];
+        const shinBend = 0.2 + Math.max(0, -swing) * (0.95 + heelKick * 1.15) + lift * (0.55 + heelKick * 0.5);
+        const shinAng = thighAng - shinBend;
+        const ankle = [
+          knee[0] + Math.sin(shinAng) * 31,
+          Math.min(floorY - 2, knee[1] + Math.cos(shinAng) * 31)
+        ];
+        const toe = [ankle[0] + 12, Math.min(floorY, ankle[1] + 2)];
+        return { knee, ankle, toe };
+      };
+
+      const buildArm = (phase) => {
+        const swing = Math.sin(phase) * (strideAmp * 1.0);
+        const elbow = [
+          shoulder[0] + Math.sin(swing) * 22,
+          shoulder[1] + Math.cos(swing) * 22
+        ];
+        const foreAng = swing + 1.32;
+        const hand = [
+          elbow[0] + Math.sin(foreAng) * 19,
+          elbow[1] + Math.cos(foreAng) * 19
+        ];
+        return { elbow, hand };
+      };
+
+      const fLeg = buildLeg(a);
+      const bLeg = buildLeg(a + Math.PI);
+      const fArm = buildArm(a + Math.PI);
+      const bArm = buildArm(a);
+
+      drawClearGuideFigure(ctx, {
+        head, shoulder, hip,
+        fKnee: fLeg.knee, fAnkle: fLeg.ankle, fToe: fLeg.toe,
+        bKnee: bLeg.knee, bAnkle: bLeg.ankle, bToe: bLeg.toe,
+        fElbow: fArm.elbow, fHand: fArm.hand,
+        bElbow: bArm.elbow, bHand: bArm.hand
+      }, { shadowX: hip[0], liftHeight: -bob });
+
+      drawEffortMeter(ctx, effort, effortLabel, accentColor);
+    }
+
+    // Mesin animasi berjalan kaki biomekanis (fase double-support, lutut IK natural, lengan menggantung rileks)
+    function drawGuideWalker(ctx, t, opts = {}) {
+      const {
+        cadence = 0.88,
+        brisk = false,
+        effort = 0.14,
+        effortLabel = "JALAN Z1",
+        accentColor = "#34d399"
+      } = opts;
+
+      const floorY = 160;
+      const L1 = 32;
+      const L2 = 31;
+      const stepLen = brisk ? 21 : 16;
+      const stanceRatio = 0.58; // >50% agar selalu ada fase kedua kaki menapak (ciri khas berjalan)
+      const a = t * cadence * Math.PI * 2;
+
+      // Garis lantai bergerak sinkron dengan kecepatan langkah kaki menapak (tanpa foot-sliding)
+      const scrollSpeed = (stepLen * 2 * cadence) / stanceRatio;
+      const offset = (t * scrollSpeed) % 48;
+      ctx.save();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
+      ctx.lineWidth = 2;
+      for (let gx = 350 - offset; gx > 14; gx -= 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, floorY + 5);
+        ctx.lineTo(gx - 18, floorY + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Gerak pinggul pendulum terbalik (sedikit naik di mid-stance, turun halus saat tumit mendarat)
+      const hipX = 174;
+      const hipY = 100 + Math.cos(a * 2) * (brisk ? 2.1 : 1.5);
+      const lean = brisk ? 3.5 : 1.5;
+      const hip = [hipX, hipY];
+      const shoulder = [hipX + lean, hipY - 42];
+      const head = [shoulder[0] + lean * 0.25, shoulder[1] - 16];
+
+      const buildWalkLeg = (phase) => {
+        const u = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const c = u / (Math.PI * 2);
+        let ankleX, ankleY, toeX, toeY;
+
+        if (c < stanceRatio) {
+          // Fase menapak (Heel Strike -> Mid-Stance -> Toe-Off)
+          const sf = c / stanceRatio;
+          ankleX = hipX + stepLen - sf * (stepLen * 2);
+          if (sf < 0.14) {
+            const hf = sf / 0.14;
+            ankleY = floorY - 2;
+            toeX = ankleX + 11.5;
+            toeY = floorY - (1 - hf) * 4.5;
+          } else if (sf <= 0.80) {
+            ankleY = floorY - 2;
+            toeX = ankleX + 12;
+            toeY = floorY;
+          } else {
+            const tf = (sf - 0.80) / 0.20;
+            ankleY = floorY - 2 - tf * 5.5;
+            toeX = ankleX + 11;
+            toeY = floorY;
+          }
+        } else {
+          // Fase ayun rendah dekat lantai (clearance ringan, tidak menendang tinggi seperti jogging)
+          const wf = (c - stanceRatio) / (1 - stanceRatio);
+          ankleX = hipX - stepLen + easeInOut(wf) * (stepLen * 2);
+          const lift = Math.sin(wf * Math.PI) * (brisk ? 9.5 : 7);
+          ankleY = floorY - 2 - lift;
+          toeX = ankleX + 11.5;
+          toeY = Math.min(floorY, ankleY + 2 - Math.max(0, wf - 0.68) * 9);
+        }
+
+        // 2-bone Inverse Kinematics untuk tekukan lutut natural
+        const dx = ankleX - hip[0];
+        const dy = ankleY - hip[1];
+        const dist = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + 2, L1 + L2 - 0.4);
+        const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+        const alpha = Math.acos(cosA);
+        const kneeAng = Math.atan2(dy, dx) - alpha;
+        const knee = [
+          hip[0] + Math.cos(kneeAng) * L1,
+          hip[1] + Math.sin(kneeAng) * L1
+        ];
+        return { knee, ankle: [ankleX, ankleY], toe: [toeX, toeY] };
+      };
+
+      const buildWalkArm = (phase) => {
+        const armAmp = brisk ? 0.42 : 0.28;
+        const armSwing = -Math.cos(phase) * armAmp;
+        const elbow = [
+          shoulder[0] + Math.sin(armSwing) * 23,
+          shoulder[1] + Math.cos(armSwing) * 23
+        ];
+        const foreBend = (brisk ? 0.38 : 0.18) + Math.max(0, armSwing) * 0.25;
+        const foreAng = armSwing + foreBend;
+        const hand = [
+          elbow[0] + Math.sin(foreAng) * 20,
+          elbow[1] + Math.cos(foreAng) * 20
+        ];
+        return { elbow, hand };
+      };
+
+      const fLeg = buildWalkLeg(a);
+      const bLeg = buildWalkLeg(a + Math.PI);
+      const fArm = buildWalkArm(a);
+      const bArm = buildWalkArm(a + Math.PI);
+
+      drawClearGuideFigure(ctx, {
+        head, shoulder, hip,
+        fKnee: fLeg.knee, fAnkle: fLeg.ankle, fToe: fLeg.toe,
+        bKnee: bLeg.knee, bAnkle: bLeg.ankle, bToe: bLeg.toe,
+        fElbow: fArm.elbow, fHand: fArm.hand,
+        bElbow: bArm.elbow, bHand: bArm.hand
+      }, { shadowX: hipX, liftHeight: 0 });
+
+      drawEffortMeter(ctx, effort, effortLabel, accentColor);
+    }
+
+    function renderSessionGuideMoveFrame(ctx, w, h, moveKey, tSec, stepRatio, stepNum, totalSteps, subNum = 1, totalSubs = 1) {
+      ctx.clearRect(0, 0, w, h);
+
+      const vw = 360, vh = 190;
+      const s = Math.min(w / vw, h / vh);
+      const offX = (w - vw * s) / 2;
+      const offY = (h - vh * s) / 2;
+
+      ctx.save();
+      // Grid latar halus
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.065)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= w; gx += 28) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy <= h; gy += 28) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      ctx.translate(offX, offY);
+      ctx.scale(s, s);
+
+      // Garis lantai neon
+      const floorY = 160;
+      const flGrad = ctx.createLinearGradient(16, floorY, vw - 16, floorY);
+      flGrad.addColorStop(0, "rgba(34,211,238,0)");
+      flGrad.addColorStop(0.5, "rgba(34,211,238,0.55)");
+      flGrad.addColorStop(1, "rgba(251,191,36,0)");
+      ctx.strokeStyle = flGrad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(16, floorY);
+      ctx.lineTo(vw - 16, floorY);
+      ctx.stroke();
+
+      const interpPose = (a, b, f) => {
+        const out = {};
+        Object.keys(a).forEach((k) => { out[k] = lerpPt(a[k], b[k], f); });
+        return out;
+      };
+      const wave = (speed = 2.0) => easeInOut((Math.sin(tSec * speed - Math.PI / 2) + 1) / 2);
+
+      switch (moveKey) {
+        /* ---------- PEREGANGAN DINAMIS / MOBILITAS (PERLAHAN & LENGKAP) ---------- */
+        case "mob-ankle-circle": {
+          // Berdiri tegak, kaki depan sedikit terangkat, pergelangan kaki berputar jelas
+          const ang = tSec * 2.6;
+          const cx = 204, cy = 145;
+          const toe = [cx + Math.cos(ang) * 12, cy + Math.sin(ang) * 8];
+          const pose = {
+            head: [170, 36], shoulder: [170, 54], hip: [170, 96],
+            bKnee: [168, 128], bAnkle: [168, 158], bToe: [181, 159],
+            fKnee: [186, 124], fAnkle: [198, 145], fToe: toe,
+            fElbow: [182, 76], fHand: [184, 96], bElbow: [158, 76], bHand: [156, 96]
+          };
+          // Lingkaran arah putaran engkel
+          ctx.save();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 14, 10, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          drawClearGuideFigure(ctx, pose, { shadowX: 170 });
+          drawMotionArrow(ctx, cx + 15, cy - 12, cx + 22, cy - 2, "#fbbf24");
+          drawEffortMeter(ctx, 0.2, "PUTAR ENGKEL", "#22d3ee");
+          break;
+        }
+        case "mob-leg-swing":
+        case "walk-mobility": {
+          // Ayunan kaki dinamis perlahan & penuh dengan busur gerak
+          const f = wave(1.9);
+          const back = {
+            head: [176, 36], shoulder: [174, 54], hip: [174, 96],
+            bKnee: [172, 128], bAnkle: [172, 158], bToe: [185, 159],
+            fKnee: [148, 122], fAnkle: [124, 140], fToe: [115, 146],
+            fElbow: [192, 74], fHand: [208, 60], bElbow: [158, 74], bHand: [144, 88]
+          };
+          const fwd = {
+            head: [176, 36], shoulder: [174, 54], hip: [174, 96],
+            bKnee: [172, 128], bAnkle: [172, 158], bToe: [185, 159],
+            fKnee: [210, 92], fAnkle: [242, 82], fToe: [250, 74],
+            fElbow: [158, 74], fHand: [144, 88], bElbow: [192, 74], bHand: [208, 60]
+          };
+          ctx.save();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.38)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(174, 96, 68, 0.05, 2.35);
+          ctx.stroke();
+          ctx.restore();
+          drawClearGuideFigure(ctx, interpPose(back, fwd, f), { shadowX: 174 });
+          drawMotionArrow(ctx, 218, 126, 244, 96, "#fbbf24");
+          drawEffortMeter(ctx, 0.28, "AYUN KAKI", "#22d3ee");
+          break;
+        }
+        case "mob-hip-opener": {
+          // Rotasi pinggul (Open the Gate): angkat lutut ke tinggi pinggul lalu buka memutar
+          const cyc = (tSec * 0.55) % 1;
+          let pose;
+          const stand = {
+            head: [174, 36], shoulder: [174, 54], hip: [174, 96],
+            bKnee: [170, 128], bAnkle: [170, 158], bToe: [183, 159],
+            fKnee: [180, 128], fAnkle: [180, 158], fToe: [193, 159],
+            fElbow: [188, 76], fHand: [194, 96], bElbow: [160, 76], bHand: [154, 96]
+          };
+          const kneeUp = {
+            head: [174, 36], shoulder: [174, 54], hip: [174, 96],
+            bKnee: [170, 128], bAnkle: [170, 158], bToe: [183, 159],
+            fKnee: [208, 94], fAnkle: [206, 126], fToe: [219, 124],
+            fElbow: [188, 76], fHand: [202, 90], bElbow: [160, 76], bHand: [148, 92]
+          };
+          const openOut = {
+            head: [174, 36], shoulder: [174, 54], hip: [174, 96],
+            bKnee: [170, 128], bAnkle: [170, 158], bToe: [183, 159],
+            fKnee: [196, 102], fAnkle: [192, 134], fToe: [204, 136],
+            fElbow: [192, 74], fHand: [210, 84], bElbow: [156, 74], bHand: [140, 84]
+          };
+          if (cyc < 0.35) pose = interpPose(stand, kneeUp, easeInOut(cyc / 0.35));
+          else if (cyc < 0.70) pose = interpPose(kneeUp, openOut, easeInOut((cyc - 0.35) / 0.35));
+          else pose = interpPose(openOut, stand, easeInOut((cyc - 0.70) / 0.30));
+
+          // Busur rotasi pinggul
+          ctx.save();
+          ctx.strokeStyle = "rgba(34, 211, 238, 0.5)";
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(202, 100, 18, 12, -0.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          drawClearGuideFigure(ctx, pose, { shadowX: 174 });
+          drawMotionArrow(ctx, 218, 86, 218, 114, "#fbbf24");
+          drawEffortMeter(ctx, 0.26, "ROTASI PINGGUL", "#22d3ee");
+          break;
+        }
+        case "mob-lunge-reach":
+        case "walking-lunge": {
+          // Lunge dinamis perlahan + angkat lengan buka pinggul & dada
+          const f = wave(1.6);
+          const up = {
+            head: [180, 36], shoulder: [178, 54], hip: [176, 96],
+            fKnee: [198, 128], fAnkle: [206, 158], fToe: [220, 159],
+            bKnee: [154, 128], bAnkle: [140, 158], bToe: [150, 159],
+            fElbow: [186, 76], fHand: [196, 94], bElbow: [170, 76], bHand: [162, 94]
+          };
+          const low = {
+            head: [182, 60], shoulder: [180, 78], hip: [176, 122],
+            fKnee: [208, 124], fAnkle: [206, 158], fToe: [220, 159],
+            bKnee: [152, 152], bAnkle: [128, 156], bToe: [124, 159],
+            fElbow: [188, 56], fHand: [198, 30], bElbow: [178, 56], bHand: [188, 30]
+          };
+          drawClearGuideFigure(ctx, interpPose(up, low, f), { shadowX: 176 });
+          drawMotionArrow(ctx, 224, 86, 224, 46, "#fbbf24");
+          drawEffortMeter(ctx, 0.34, "LUNGE DINAMIS", "#22d3ee");
+          break;
+        }
+
+        /* ---------- DRILLS LARI (PERLAHAN, KONTROL PENUH & SANGAT JELAS) ---------- */
+        case "drill-high-knees": {
+          // High Knees lambat (~1 siklus/dtk) dengan garis referensi 90° sejajar pinggul
+          const a = tSec * 1.05 * Math.PI * 2;
+          const sVal = Math.sin(a); // +1: kaki depan naik, -1: kaki belakang naik
+          const fLift = Math.max(0, sVal);
+          const bLift = Math.max(0, -sVal);
+          const hop = -Math.abs(sVal) * 5;
+          const hip = [174, 96 + hop];
+          const shoulder = [176, 54 + hop];
+          const head = [177, 37 + hop];
+
+          // Garis panduan 90° sejajar pinggul
+          ctx.save();
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(154, 94);
+          ctx.lineTo(246, 94);
+          ctx.stroke();
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 8.5px 'JetBrains Mono', monospace";
+          ctx.fillText("90° PINGGUL", 214, 89);
+          ctx.restore();
+
+          const fKnee = lerpPt([174, 128 + hop], [208, 94 + hop], easeInOut(fLift));
+          const fAnkle = lerpPt([174, 158], [210, 124 + hop], easeInOut(fLift));
+          const fToe = lerpPt([187, 159], [223, 119 + hop], easeInOut(fLift)); // dorsifleksi jelas
+
+          const bKnee = lerpPt([172, 128 + hop], [204, 95 + hop], easeInOut(bLift));
+          const bAnkle = lerpPt([172, 158], [206, 125 + hop], easeInOut(bLift));
+          const bToe = lerpPt([185, 159], [219, 120 + hop], easeInOut(bLift));
+
+          // Lengan berlawanan mengayun 90°
+          const armPhase = easeInOut((sVal + 1) / 2);
+          const fElbow = lerpPt([188, 76 + hop], [160, 74 + hop], armPhase);
+          const fHand = lerpPt([204, 60 + hop], [176, 86 + hop], armPhase);
+          const bElbow = lerpPt([160, 74 + hop], [188, 76 + hop], armPhase);
+          const bHand = lerpPt([176, 86 + hop], [204, 60 + hop], armPhase);
+
+          drawClearGuideFigure(ctx, {
+            head, shoulder, hip, fKnee, fAnkle, fToe, bKnee, bAnkle, bToe, fElbow, fHand, bElbow, bHand
+          }, { shadowX: 174, liftHeight: -hop });
+          drawMotionArrow(ctx, 224, 134, 224, 98, "#fbbf24");
+          drawEffortMeter(ctx, 0.50, "HIGH KNEES", "#22d3ee");
+          break;
+        }
+        case "drill-butt-kicks": {
+          // Butt Kicks lambat (~1.05 siklus/dtk): paha tetap vertikal, tumit menendang rapat ke bokong
+          const a = tSec * 1.08 * Math.PI * 2;
+          const sVal = Math.sin(a);
+          const fKick = easeInOut(Math.max(0, sVal));
+          const bKick = easeInOut(Math.max(0, -sVal));
+          const hop = -Math.abs(sVal) * 4.5;
+          const hip = [174, 96 + hop];
+          const shoulder = [178, 54 + hop];
+          const head = [180, 37 + hop];
+
+          // Titik target bokong/glute
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(158, 102 + hop, 7, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+          ctx.setLineDash([2.5, 2.5]);
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 8.5px 'JetBrains Mono', monospace";
+          ctx.fillText("TUMIT → BOKONG", 84, 104);
+          ctx.restore();
+
+          // Paha tetap menghadap ke bawah, betis melipat ke belakang atas
+          const fKnee = lerpPt([176, 128 + hop], [178, 128 + hop], fKick);
+          const fAnkle = lerpPt([176, 158], [156, 103 + hop], fKick);
+          const fToe = lerpPt([189, 159], [146, 108 + hop], fKick);
+
+          const bKnee = lerpPt([172, 128 + hop], [174, 128 + hop], bKick);
+          const bAnkle = lerpPt([172, 158], [154, 104 + hop], bKick);
+          const bToe = lerpPt([185, 159], [144, 109 + hop], bKick);
+
+          const armPhase = easeInOut((sVal + 1) / 2);
+          const fElbow = lerpPt([164, 74 + hop], [190, 76 + hop], armPhase);
+          const fHand = lerpPt([180, 86 + hop], [206, 62 + hop], armPhase);
+          const bElbow = lerpPt([190, 76 + hop], [164, 74 + hop], armPhase);
+          const bHand = lerpPt([206, 62 + hop], [180, 86 + hop], armPhase);
+
+          drawClearGuideFigure(ctx, {
+            head, shoulder, hip, fKnee, fAnkle, fToe, bKnee, bAnkle, bToe, fElbow, fHand, bElbow, bHand
+          }, { shadowX: 174, liftHeight: -hop });
+          drawMotionArrow(ctx, 146, 146, 154, 112, "#fbbf24");
+          drawEffortMeter(ctx, 0.50, "BUTT KICKS", "#fbbf24");
+          break;
+        }
+        case "drill-a-skip":
+        case "a-skip-bounce": {
+          // A-Skip berirama perlahan (~1.0 siklus/dtk) dengan pantulan ganda jelas
+          const a = tSec * 1.0 * Math.PI * 2;
+          const sVal = Math.sin(a);
+          const fLift = easeInOut(Math.max(0, sVal));
+          const bLift = easeInOut(Math.max(0, -sVal));
+          const doubleHop = -Math.abs(Math.sin(a * 2)) * 9;
+          const hip = [174, 96 + doubleHop];
+          const shoulder = [177, 54 + doubleHop];
+          const head = [178, 37 + doubleHop];
+
+          const fKnee = lerpPt([176, 128 + doubleHop], [210, 93 + doubleHop], fLift);
+          const fAnkle = lerpPt([176, 158 + doubleHop * 0.4], [210, 124 + doubleHop], fLift);
+          const fToe = lerpPt([189, 159 + doubleHop * 0.4], [223, 118 + doubleHop], fLift);
+
+          const bKnee = lerpPt([172, 128 + doubleHop], [204, 94 + doubleHop], bLift);
+          const bAnkle = lerpPt([172, 158 + doubleHop * 0.4], [204, 125 + doubleHop], bLift);
+          const bToe = lerpPt([185, 159 + doubleHop * 0.4], [217, 119 + doubleHop], bLift);
+
+          const armPhase = easeInOut((sVal + 1) / 2);
+          const fElbow = lerpPt([190, 74 + doubleHop], [160, 74 + doubleHop], armPhase);
+          const fHand = lerpPt([208, 56 + doubleHop], [176, 86 + doubleHop], armPhase);
+          const bElbow = lerpPt([160, 74 + doubleHop], [190, 74 + doubleHop], armPhase);
+          const bHand = lerpPt([176, 86 + doubleHop], [208, 56 + doubleHop], armPhase);
+
+          drawClearGuideFigure(ctx, {
+            head, shoulder, hip, fKnee, fAnkle, fToe, bKnee, bAnkle, bToe, fElbow, fHand, bElbow, bHand
+          }, { shadowX: 174, liftHeight: -doubleHop });
+          drawMotionArrow(ctx, 224, 126, 224, 86, "#22d3ee");
+          drawEffortMeter(ctx, 0.54, "A-SKIP", "#22d3ee");
+          break;
+        }
+        case "drill-ankle-bounce": {
+          // Pantulan engkel elastis perlahan & jelas (lutut hampir lurus)
+          const cyc = (tSec * 1.25) % 1;
+          const jumpF = cyc < 0.45 ? easeInOut(cyc / 0.45) : easeInOut(1 - (cyc - 0.45) / 0.55);
+          const lift = jumpF * 20;
+          const pose = {
+            head: [176, 36 - lift], shoulder: [176, 54 - lift], hip: [176, 96 - lift],
+            fKnee: [180, 128 - lift], fAnkle: [178, 158 - lift], fToe: [192, 159 - lift - jumpF * 4],
+            bKnee: [170, 128 - lift], bAnkle: [168, 158 - lift], bToe: [182, 159 - lift - jumpF * 4],
+            fElbow: [164, 78 - lift], fHand: [192, 74 - lift - jumpF * 6],
+            bElbow: [158, 78 - lift], bHand: [186, 74 - lift - jumpF * 6]
+          };
+          drawClearGuideFigure(ctx, pose, { shadowX: 176, liftHeight: lift });
+          drawMotionArrow(ctx, 212, 156, 212, 126, "#fbbf24");
+          drawEffortMeter(ctx, 0.48, "ANKLE BOUNCE", "#fbbf24");
+          break;
+        }
+        case "jog-z1": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.38, strideAmp: 0.40, kneeLift: 0.25, lean: 5, bounceAmp: 4, effort: 0.28, effortLabel: "Z1–Z2", accentColor: "#22d3ee" });
+          break;
+        }
+        case "drills-hk-bk": {
+          const isButtKick = Math.floor(tSec / 2.2) % 2 === 1;
+          renderSessionGuideMoveFrame(ctx, w, h, isButtKick ? "drill-butt-kicks" : "drill-high-knees", tSec, stepRatio, stepNum, totalSteps, subNum, totalSubs);
+          ctx.restore();
+          return;
+        }
+        case "strides": {
+          const accel = clamp(stepRatio * 1.15, 0.2, 1);
+          drawGuideRunner(ctx, tSec, {
+            cadence: 1.75 + accel * 0.85,
+            strideAmp: 0.56 + accel * 0.28,
+            kneeLift: 0.52 + accel * 0.25,
+            lean: 10 + accel * 6,
+            bounceAmp: 6.5,
+            speedLines: true,
+            effort: 0.55 + accel * 0.30,
+            effortLabel: "STRIDE 85%",
+            accentColor: "#fbbf24"
+          });
+          break;
+        }
+        case "breath-ready": {
+          const br = wave(1.8);
+          const pose = {
+            head: [176, 36 - br * 2], shoulder: [176, 54 - br * 2], hip: [176, 96],
+            fKnee: [180, 128], fAnkle: [180, 158], fToe: [193, 159],
+            bKnee: [170, 128], bAnkle: [170, 158], bToe: [183, 159],
+            fElbow: [188, 78], fHand: [194, 98], bElbow: [164, 78], bHand: [160, 98]
+          };
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(176, 68, 14 + br * 16, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "rgba(34, 211, 238, 0.12)";
+          ctx.fill();
+          ctx.restore();
+          drawClearGuideFigure(ctx, pose, { shadowX: 176 });
+          drawEffortMeter(ctx, 0.2 + br * 0.15, br > 0.5 ? "TARIK NAPAS" : "HEMBUSKAN", "#34d399");
+          break;
+        }
+        case "glute-bridge": {
+          const f = wave(1.9);
+          const low = {
+            head: [104, 150], shoulder: [126, 155], hip: [178, 156],
+            fKnee: [222, 118], fAnkle: [236, 158], fToe: [250, 159],
+            bKnee: [214, 120], bAnkle: [228, 158], bToe: [242, 159],
+            fElbow: [152, 157], fHand: [182, 158], bElbow: [144, 157], bHand: [174, 158]
+          };
+          const high = {
+            head: [104, 150], shoulder: [126, 155], hip: [180, 116],
+            fKnee: [226, 114], fAnkle: [236, 158], fToe: [250, 159],
+            bKnee: [218, 116], bAnkle: [228, 158], bToe: [242, 159],
+            fElbow: [152, 157], fHand: [182, 158], bElbow: [144, 157], bHand: [174, 158]
+          };
+          drawClearGuideFigure(ctx, interpPose(low, high, f));
+          drawMotionArrow(ctx, 180, 144, 180, 102, "#fbbf24");
+          drawEffortMeter(ctx, 0.35, "GLUTE BRIDGE", "#22d3ee");
+          break;
+        }
+        case "bw-squat": {
+          const f = wave(1.8);
+          const up = {
+            head: [180, 36], shoulder: [178, 54], hip: [176, 96],
+            fKnee: [180, 128], fAnkle: [178, 158], fToe: [192, 159],
+            bKnee: [170, 128], bAnkle: [168, 158], bToe: [182, 159],
+            fElbow: [196, 72], fHand: [216, 68], bElbow: [188, 72], bHand: [208, 68]
+          };
+          const down = {
+            head: [172, 68], shoulder: [166, 86], hip: [140, 124],
+            fKnee: [194, 126], fAnkle: [178, 158], fToe: [192, 159],
+            bKnee: [184, 126], bAnkle: [168, 158], bToe: [182, 159],
+            fElbow: [194, 92], fHand: [220, 86], bElbow: [186, 92], bHand: [212, 86]
+          };
+          drawClearGuideFigure(ctx, interpPose(up, down, f), { shadowX: 176 });
+          drawMotionArrow(ctx, 122, 92, 122, 126, "#fbbf24");
+          drawEffortMeter(ctx, 0.42, "BW SQUAT", "#22d3ee");
+          break;
+        }
+        case "easy-run": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.50, strideAmp: 0.46, kneeLift: 0.30, lean: 6, bounceAmp: 4.5, effort: 0.36, effortLabel: "EASY Z2", accentColor: "#34d399" });
+          break;
+        }
+        case "long-steady": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.65, strideAmp: 0.54, kneeLift: 0.36, lean: 8, bounceAmp: 4.8, effort: 0.46, effortLabel: "LONG Z2", accentColor: "#22d3ee" });
+          break;
+        }
+        case "long-fast-finish": {
+          const kick = stepRatio > 0.45;
+          drawGuideRunner(ctx, tSec, {
+            cadence: kick ? 2.15 : 1.58,
+            strideAmp: kick ? 0.70 : 0.50,
+            kneeLift: kick ? 0.54 : 0.34,
+            lean: kick ? 13 : 7,
+            bounceAmp: kick ? 6 : 4.5,
+            speedLines: kick,
+            effort: kick ? 0.78 : 0.42,
+            effortLabel: kick ? "FINIS KUAT" : "EASY 75%",
+            accentColor: kick ? "#fbbf24" : "#22d3ee"
+          });
+          break;
+        }
+        case "tempo-steady": {
+          drawGuideRunner(ctx, tSec, { cadence: 2.05, strideAmp: 0.68, kneeLift: 0.52, lean: 12, bounceAmp: 5.8, speedLines: true, effort: 0.76, effortLabel: "TEMPO Z4", accentColor: "#22d3ee" });
+          break;
+        }
+        case "over-under": {
+          const isOver = Math.floor(tSec / 2.0) % 2 === 0;
+          drawGuideRunner(ctx, tSec, {
+            cadence: isOver ? 2.35 : 1.85,
+            strideAmp: isOver ? 0.76 : 0.60,
+            kneeLift: isOver ? 0.60 : 0.44,
+            lean: isOver ? 14 : 10,
+            bounceAmp: isOver ? 6.5 : 5,
+            speedLines: isOver,
+            effort: isOver ? 0.86 : 0.66,
+            effortLabel: isOver ? "OVER (CEPAT)" : "UNDER (TAHAN)",
+            accentColor: isOver ? "#fbbf24" : "#22d3ee"
+          });
+          break;
+        }
+        case "interval-fast": {
+          drawGuideRunner(ctx, tSec, { cadence: 2.55, strideAmp: 0.84, kneeLift: 0.74, lean: 16, bounceAmp: 7.2, speedLines: true, effort: 0.92, effortLabel: "VO2 MAX", accentColor: "#fbbf24" });
+          break;
+        }
+        case "interval-recovery": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.28, strideAmp: 0.36, kneeLift: 0.22, lean: 4, bounceAmp: 3.5, effort: 0.25, effortLabel: "JOG PULIH", accentColor: "#34d399" });
+          break;
+        }
+        case "fartlek-wave": {
+          const surge = Math.floor(tSec / 2.0) % 2 === 0;
+          drawGuideRunner(ctx, tSec, {
+            cadence: surge ? 2.55 : 1.45,
+            strideAmp: surge ? 0.82 : 0.44,
+            kneeLift: surge ? 0.70 : 0.30,
+            lean: surge ? 15 : 6,
+            bounceAmp: surge ? 7 : 4,
+            speedLines: surge,
+            effort: surge ? 0.90 : 0.38,
+            effortLabel: surge ? "SURGE CEPAT" : "FLOAT JOG",
+            accentColor: surge ? "#fbbf24" : "#22d3ee"
+          });
+          break;
+        }
+        case "race-start": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.98, strideAmp: 0.64, kneeLift: 0.48, lean: 10, bounceAmp: 5.2, speedLines: true, effort: 0.72, effortLabel: "START SABAR", accentColor: "#22d3ee" });
+          break;
+        }
+        case "race-cruise": {
+          drawGuideRunner(ctx, tSec, { cadence: 2.32, strideAmp: 0.76, kneeLift: 0.62, lean: 14, bounceAmp: 6.2, speedLines: true, effort: 0.85, effortLabel: "KUNCI PACE", accentColor: "#fbbf24" });
+          break;
+        }
+        case "race-kick": {
+          drawGuideRunner(ctx, tSec, { cadence: 2.75, strideAmp: 0.88, kneeLift: 0.78, lean: 17, bounceAmp: 7.5, speedLines: true, effort: 0.98, effortLabel: "KICK FINIS!", accentColor: "#fbbf24", finishLine: true });
+          break;
+        }
+        case "strength-squat": {
+          const f = wave(1.8);
+          const up = {
+            head: [180, 36], shoulder: [178, 54], hip: [176, 96],
+            fKnee: [180, 128], fAnkle: [178, 158], fToe: [192, 159],
+            bKnee: [170, 128], bAnkle: [168, 158], bToe: [182, 159],
+            fElbow: [192, 74], fHand: [204, 66], bElbow: [184, 74], bHand: [196, 66]
+          };
+          const down = {
+            head: [172, 68], shoulder: [166, 86], hip: [140, 124],
+            fKnee: [194, 126], fAnkle: [178, 158], fToe: [192, 159],
+            bKnee: [184, 126], bAnkle: [168, 158], bToe: [182, 159],
+            fElbow: [180, 106], fHand: [196, 94], bElbow: [172, 106], bHand: [188, 94]
+          };
+          const pose = interpPose(up, down, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 176, dumbbellAt: pose.fHand, verticalDumbbell: true });
+          drawMotionArrow(ctx, 118, f > 0.5 ? 124 : 92, 118, f > 0.5 ? 90 : 126, "#fbbf24");
+          drawEffortMeter(ctx, 0.75, "KONTROL 3-1", "#a78bfa");
+          break;
+        }
+        case "strength-lunge": {
+          const f = wave(1.8);
+          const up = {
+            head: [184, 36], shoulder: [182, 54], hip: [178, 96],
+            fKnee: [202, 128], fAnkle: [208, 158], fToe: [222, 159],
+            bKnee: [154, 126], bAnkle: [134, 158], bToe: [124, 159],
+            fElbow: [184, 80], fHand: [188, 106], bElbow: [172, 80], bHand: [176, 106]
+          };
+          const down = {
+            head: [184, 62], shoulder: [182, 80], hip: [174, 122],
+            fKnee: [210, 124], fAnkle: [208, 158], fToe: [222, 159],
+            bKnee: [154, 152], bAnkle: [134, 158], bToe: [124, 159],
+            fElbow: [184, 104], fHand: [188, 130], bElbow: [172, 104], bHand: [176, 130]
+          };
+          const pose = interpPose(up, down, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 178, dumbbellAt: pose.fHand, backDumbbellAt: pose.bHand });
+          drawMotionArrow(ctx, 238, 92, 238, 126, "#22d3ee");
+          drawEffortMeter(ctx, 0.74, "UNILATERAL", "#a78bfa");
+          break;
+        }
+        case "strength-plyo": {
+          const cyc = (tSec % 1.65) / 1.65;
+          const jumpF = cyc < 0.45 ? easeInOut(cyc / 0.45) : easeInOut(1 - (cyc - 0.45) / 0.55);
+          const dip = {
+            head: [172, 66], shoulder: [166, 84], hip: [148, 120],
+            fKnee: [188, 128], fAnkle: [176, 158], fToe: [190, 159],
+            bKnee: [178, 128], bAnkle: [166, 158], bToe: [180, 159],
+            fElbow: [146, 102], fHand: [132, 114], bElbow: [138, 102], bHand: [124, 114]
+          };
+          const air = {
+            head: [180, 22], shoulder: [178, 40], hip: [176, 80],
+            fKnee: [194, 100], fAnkle: [180, 126], fToe: [192, 132],
+            bKnee: [184, 102], bAnkle: [170, 128], bToe: [182, 134],
+            fElbow: [192, 34], fHand: [204, 18], bElbow: [182, 36], bHand: [194, 20]
+          };
+          drawClearGuideFigure(ctx, interpPose(dip, air, jumpF), { shadowX: 176, liftHeight: jumpF * 34 });
+          drawMotionArrow(ctx, 232, 126, 232, 74, "#fbbf24");
+          drawEffortMeter(ctx, 0.88, "EKSPLOSIF", "#fbbf24");
+          break;
+        }
+
+        /* ---------- PENDINGINAN & PEREGANGAN STATIS LENGKAP ---------- */
+        case "cd-jog": {
+          drawGuideRunner(ctx, tSec, { cadence: 1.20, strideAmp: 0.34, kneeLift: 0.20, lean: 4, bounceAmp: 3, effort: 0.22, effortLabel: "COOL Z1", accentColor: "#34d399" });
+          break;
+        }
+        case "cd-walk": {
+          drawGuideWalker(ctx, tSec, { cadence: 0.88, brisk: false, effort: 0.14, effortLabel: "JALAN SANTAI", accentColor: "#34d399" });
+          break;
+        }
+        case "brisk-walk": {
+          drawGuideWalker(ctx, tSec, { cadence: 1.08, brisk: true, effort: 0.24, effortLabel: "JALAN CEPAT", accentColor: "#22d3ee" });
+          break;
+        }
+        case "stretch-hamstring": {
+          // Peregangan Hamstring: tumit depan menapak, kaki lurus, pinggul dorong ke belakang
+          const f = wave(1.3);
+          const up = {
+            head: [166, 38], shoulder: [164, 56], hip: [160, 96],
+            bKnee: [158, 128], bAnkle: [156, 158], bToe: [170, 159],
+            fKnee: [184, 126], fAnkle: [212, 157], fToe: [218, 146],
+            fElbow: [176, 78], fHand: [192, 98], bElbow: [168, 78], bHand: [184, 98]
+          };
+          const reach = {
+            head: [208, 76], shoulder: [192, 84], hip: [150, 102],
+            bKnee: [160, 130], bAnkle: [156, 158], bToe: [170, 159],
+            fKnee: [184, 128], fAnkle: [214, 157], fToe: [220, 145],
+            fElbow: [200, 114], fHand: [212, 142], bElbow: [192, 114], bHand: [204, 142]
+          };
+          const pose = interpPose(up, reach, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 176, highlightSeg: [pose.hip, pose.fKnee] });
+          drawMotionArrow(ctx, 226, 98, 220, 134, "#34d399");
+          drawEffortMeter(ctx, 0.24, "HAMSTRING", "#34d399");
+          break;
+        }
+        case "stretch-calf": {
+          // Peregangan Betis & Achilles: tumpu ke dinding, kaki belakang lurus dengan tumit menempel lantai
+          const f = wave(1.25);
+          ctx.save();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(240, 34);
+          ctx.lineTo(240, floorY);
+          ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "bold 8.5px 'JetBrains Mono', monospace";
+          ctx.fillText("DINDING", 246, 56);
+          ctx.restore();
+
+          const start = {
+            head: [188, 44], shoulder: [184, 62], hip: [170, 102],
+            fKnee: [200, 126], fAnkle: [204, 158], fToe: [218, 159],
+            bKnee: [148, 130], bAnkle: [124, 158], bToe: [138, 159],
+            fElbow: [212, 74], fHand: [238, 72], bElbow: [206, 74], bHand: [238, 72]
+          };
+          const lean = {
+            head: [204, 48], shoulder: [198, 66], hip: [182, 106],
+            fKnee: [214, 126], fAnkle: [204, 158], fToe: [218, 159],
+            bKnee: [154, 132], bAnkle: [124, 158], bToe: [138, 159],
+            fElbow: [222, 82], fHand: [238, 72], bElbow: [216, 82], bHand: [238, 72]
+          };
+          const pose = interpPose(start, lean, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 174, highlightSeg: [pose.bKnee, pose.bAnkle] });
+          drawMotionArrow(ctx, 184, 92, 212, 92, "#34d399");
+          drawEffortMeter(ctx, 0.24, "BETIS & ACHILLES", "#34d399");
+          break;
+        }
+        case "stretch-quad": {
+          // Peregangan Paha Depan (Standing Quad Stretch): berdiri tegak, tarik tumit ke bokong
+          const f = wave(1.3);
+          const start = {
+            head: [176, 36], shoulder: [176, 54], hip: [176, 96],
+            bKnee: [174, 128], bAnkle: [174, 158], bToe: [187, 159],
+            fKnee: [178, 128], fAnkle: [164, 146], fToe: [154, 152],
+            fElbow: [164, 78], fHand: [160, 108], bElbow: [188, 78], bHand: [194, 98]
+          };
+          const hold = {
+            head: [176, 36], shoulder: [176, 54], hip: [176, 96],
+            bKnee: [174, 128], bAnkle: [174, 158], bToe: [187, 159],
+            fKnee: [178, 130], fAnkle: [154, 106], fToe: [144, 110],
+            fElbow: [162, 80], fHand: [154, 106], bElbow: [190, 76], bHand: [204, 86]
+          };
+          const pose = interpPose(start, hold, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 176, highlightSeg: [pose.hip, pose.fKnee] });
+          drawMotionArrow(ctx, 140, 138, 146, 106, "#34d399");
+          drawEffortMeter(ctx, 0.24, "PAHA DEPAN", "#34d399");
+          break;
+        }
+        case "stretch-hip-flexor":
+        case "stretch-calf-hip": {
+          // Peregangan Fleksor Pinggul (Kneeling Hip Flexor Stretch): lutut belakang di matras, dorong pinggul maju
+          const f = wave(1.25);
+          const start = {
+            head: [174, 54], shoulder: [172, 72], hip: [168, 114],
+            fKnee: [206, 118], fAnkle: [210, 158], fToe: [224, 159],
+            bKnee: [146, 155], bAnkle: [112, 157], bToe: [104, 154],
+            fElbow: [186, 90], fHand: [200, 108], bElbow: [160, 90], bHand: [168, 108]
+          };
+          const deep = {
+            head: [186, 52], shoulder: [184, 70], hip: [184, 116],
+            fKnee: [218, 118], fAnkle: [210, 158], fToe: [224, 159],
+            bKnee: [146, 155], bAnkle: [112, 157], bToe: [104, 154],
+            fElbow: [188, 46], fHand: [194, 24], bElbow: [178, 46], bHand: [184, 24]
+          };
+          const pose = interpPose(start, deep, f);
+          drawClearGuideFigure(ctx, pose, { shadowX: 178, highlightSeg: [pose.hip, pose.bKnee] });
+          drawMotionArrow(ctx, 184, 118, 214, 118, "#34d399");
+          drawEffortMeter(ctx, 0.22, "FLEKSOR PINGGUL", "#34d399");
+          break;
+        }
+        case "hydrate-recover":
+        default: {
+          const br = wave(1.6);
+          const pose = {
+            head: [176, 36 - br * 1.5], shoulder: [176, 54 - br * 1.5], hip: [176, 96],
+            fKnee: [180, 128], fAnkle: [180, 158], fToe: [193, 159],
+            bKnee: [170, 128], bAnkle: [170, 158], bToe: [183, 159],
+            fElbow: [192, 74], fHand: [194, 52 - br * 4], bElbow: [162, 78], bHand: [160, 98]
+          };
+          ctx.save();
+          ctx.fillStyle = "rgba(34, 211, 238, 0.75)";
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(pose.fHand[0] - 4, pose.fHand[1] - 12, 8, 14);
+          ctx.strokeRect(pose.fHand[0] - 4, pose.fHand[1] - 12, 8, 14);
+          ctx.restore();
+          drawClearGuideFigure(ctx, pose, { shadowX: 176 });
+          drawEffortMeter(ctx, 0.15 + br * 0.1, "HIDRASI & PULIH", "#34d399");
+          break;
+        }
+      }
+
+      // Bilah progres gerakan aktif di bagian bawah kanvas
+      const barY = vh - 6;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillRect(14, barY, vw - 28, 3);
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(14, barY, (vw - 28) * clamp(stepRatio, 0, 1), 3);
+
+      // Penanda nomor langkah & variasi gerakan di kanan bawah
+      ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
+      ctx.font = "bold 9.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      const footerTxt = totalSubs > 1
+        ? `Gerakan ${subNum}/${totalSubs} • Langkah ${stepNum}/${totalSteps}`
+        : `Langkah ${stepNum}/${totalSteps}`;
+      ctx.fillText(footerTxt, vw - 14, barY - 5);
+
+      ctx.restore();
+    }
+
+    function updateGuideStepHighlight(item) {
+      if (!item || !item.stepEls) return;
+      const curStep = item.steps[item.stepIdx];
+      const subs = getStepSubMoves(curStep);
+      const safeSubIdx = clamp(item.subIdx || 0, 0, subs.length - 1);
+      item.subIdx = safeSubIdx;
+      const curSub = subs[safeSubIdx];
+
+      if (item.badgeEl && curStep) {
+        item.badgeEl.textContent = subs.length > 1
+          ? `Langkah ${item.stepIdx + 1}/${item.steps.length} • ${curSub.name} (${safeSubIdx + 1}/${subs.length})`
+          : `Langkah ${item.stepIdx + 1}/${item.steps.length}: ${curStep.label}`;
+      }
+
+      item.stepEls.forEach((el, idx) => {
+        const active = idx === item.stepIdx;
+        el.className = active
+          ? "guide-step-row cursor-pointer p-2 rounded-lg border border-cyan-400/55 bg-cyan-500/15 transition flex items-start gap-2"
+          : "guide-step-row cursor-pointer p-2 rounded-lg border border-transparent hover:border-white/15 bg-black/25 transition flex items-start gap-2 opacity-80 hover:opacity-100";
+        const numBadge = el.querySelector(".guide-step-num");
+        if (numBadge) {
+          numBadge.className = active
+            ? "guide-step-num w-5 h-5 rounded-full bg-cyan-400 text-slate-950 font-mono-num text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 shadow-[0_0_10px_rgba(34,211,238,0.8)]"
+            : "guide-step-num w-5 h-5 rounded-full bg-white/10 text-slate-300 font-mono-num text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5";
+        }
+
+        // Sorot tombol variasi gerakan (sub-move pills) bila langkah memiliki >1 gerakan
+        el.querySelectorAll(".guide-sub-pill").forEach((pill) => {
+          const pSubIdx = parseInt(pill.dataset.guideSub, 10);
+          const pillActive = active && pSubIdx === safeSubIdx;
+          pill.className = pillActive
+            ? "guide-sub-pill px-2 py-0.5 rounded-md font-mono-num text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/60 shadow-[0_0_10px_-3px_rgba(251,191,36,0.7)] transition"
+            : "guide-sub-pill px-2 py-0.5 rounded-md font-mono-num text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10 hover:border-cyan-400/45 hover:text-cyan-200 transition";
+        });
+      });
+    }
+
+    function resizeSessionGuideCanvases() {
+      sessionGuideAnimState.items.forEach((item) => {
+        const rect = item.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        item.canvas.width = Math.round(rect.width * dpr);
+        item.canvas.height = Math.round(rect.height * dpr);
+        const ctx = item.canvas.getContext("2d");
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+
+    function sessionGuideAnimLoop(ts) {
+      if (!sessionGuideAnimState.active) return;
+      if (!sessionGuideAnimState.lastTs) sessionGuideAnimState.lastTs = ts;
+      const dt = Math.min(0.08, (ts - sessionGuideAnimState.lastTs) / 1000);
+      sessionGuideAnimState.lastTs = ts;
+
+      sessionGuideAnimState.items.forEach((item) => {
+        const curStep = item.steps[item.stepIdx];
+        const subs = getStepSubMoves(curStep);
+        const dur = subs.length > 1 ? GUIDE_SUBMOVE_DURATION : GUIDE_STEP_DURATION;
+
+        if (sessionGuideAnimState.playing) {
+          item.stepElapsed += dt;
+          item.animTime += dt * sessionGuideAnimState.speed;
+          if (item.stepElapsed >= dur) {
+            item.stepElapsed = 0;
+            if (item.subIdx + 1 < subs.length) {
+              item.subIdx += 1;
+            } else {
+              item.subIdx = 0;
+              item.stepIdx = (item.stepIdx + 1) % item.steps.length;
+            }
+            updateGuideStepHighlight(item);
+          }
+        }
+        const rect = item.canvas.getBoundingClientRect();
+        const ctx = item.canvas.getContext("2d");
+        const activeStep = item.steps[item.stepIdx];
+        const activeSubs = getStepSubMoves(activeStep);
+        const activeSub = activeSubs[clamp(item.subIdx, 0, activeSubs.length - 1)];
+        const activeDur = activeSubs.length > 1 ? GUIDE_SUBMOVE_DURATION : GUIDE_STEP_DURATION;
+
+        if (ctx && rect.width && rect.height && activeSub) {
+          renderSessionGuideMoveFrame(
+            ctx, rect.width, rect.height,
+            activeSub.move,
+            item.animTime,
+            item.stepElapsed / activeDur,
+            item.stepIdx + 1,
+            item.steps.length,
+            item.subIdx + 1,
+            activeSubs.length
+          );
+        }
+      });
+
+      sessionGuideAnimState.rafId = requestAnimationFrame(sessionGuideAnimLoop);
+    }
+
+    function startSessionGuideAnims(sections) {
+      stopSessionGuideAnims();
+      const canvases = Array.from(document.querySelectorAll(".session-guide-canvas"));
+      if (!canvases.length) return;
+
+      sessionGuideAnimState.items = canvases.map((canvas, secIdx) => {
+        const sec = sections[secIdx];
+        const card = canvas.closest("[data-guide-sec-card]");
+        const item = {
+          secIdx,
+          canvas,
+          steps: sec?.steps || [],
+          stepIdx: 0,
+          subIdx: 0,
+          stepElapsed: 0,
+          animTime: 0,
+          badgeEl: canvas.parentElement?.querySelector(".guide-anim-phase") || null,
+          stepEls: card ? Array.from(card.querySelectorAll(".guide-step-row")) : []
+        };
+        updateGuideStepHighlight(item);
+        return item;
+      });
+
+      sessionGuideAnimState.active = true;
+      sessionGuideAnimState.playing = true;
+      sessionGuideAnimState.speed = 1;
+      sessionGuideAnimState.lastTs = 0;
+
+      const btnToggle = $("btnGuideAnimToggle");
+      if (btnToggle) {
+        btnToggle.classList.remove("hidden");
+        btnToggle.textContent = "Jeda Animasi";
+      }
+      const btnSpeed = $("btnGuideAnimSpeed");
+      if (btnSpeed) {
+        btnSpeed.classList.remove("hidden");
+        btnSpeed.textContent = "1x";
+      }
+
+      requestAnimationFrame(() => {
+        resizeSessionGuideCanvases();
+        sessionGuideAnimState.rafId = requestAnimationFrame(sessionGuideAnimLoop);
+      });
+    }
+
+    function stopSessionGuideAnims() {
+      sessionGuideAnimState.active = false;
+      sessionGuideAnimState.items = [];
+      if (sessionGuideAnimState.rafId) {
+        cancelAnimationFrame(sessionGuideAnimState.rafId);
+        sessionGuideAnimState.rafId = null;
+      }
+    }
+
+    function buildSessionExecutionGuide(entry) {
+      const { kind, weekNum, phase, session: s } = entry;
+      const titleLow = String(s.title || "").toLowerCase();
+      const mainLow = String(s.main || "").toLowerCase();
+      const tagLow = String(s.tag || "").toLowerCase();
+
+      const subtitle = s.type === "strength"
+        ? `Minggu ${weekNum} (${phase}) • ${s.metaText}`
+        : `Minggu ${weekNum} (${phase}) • Total ${s.km.toFixed(1)} km • Target HR ${s.hrText}`;
+
+      let wuSteps = [];
+      let mainSteps = [];
+      let cdSteps = [];
+      let tip = "";
+
+      if (s.type === "strength") {
+        if (titleLow.includes("plyo") || titleLow.includes("strength c")) {
+          wuSteps = [
+            {
+              label: "Skip, A-Skip & Ankle Bounce",
+              text: `Lakukan aktivasi berurutan secara perlahan dan elastis: ${s.wu}.`,
+              subMoves: [
+                { move: "drill-ankle-bounce", name: "Ankle Bounce" },
+                { move: "drill-a-skip", name: "A-Skip Perlahan" }
+              ]
+            },
+            {
+              label: "Mobilitas Dinamis Engkel & Pinggul",
+              text: "Putar pergelangan kaki, buka pinggul, dan ayunkan kaki agar sendi hangat sebelum mulai melompat.",
+              subMoves: [
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" }
+              ]
+            }
+          ];
+          mainSteps = [
+            { move: "strength-plyo", label: "Tolakan & Pantulan Elastis", text: "Jalankan gerakan 1 hingga 5 secara berurutan; prioritaskan pantulan ringan dan pendaratan empuk (lutut sejajar ujung jari kaki)." },
+            { move: "breath-ready", label: "Istirahat Penuh Antar Set", text: "Gunakan jeda Rest penuh antar set agar tenaga ledak (power) tetap maksimal, bukan sekadar lelah." },
+            { move: "strength-lunge", label: "Stabilisasi & Kontrol", text: "Pada gerakan stabilisasi satu kaki, tahan mendarat stabil 2 detik. Tekan tombol \"Animasi\" di kartu latihan untuk detail tiap gerakan." }
+          ];
+          tip = "Tips Hari Ini: Sesi Plyometrics melatih elastisitas tendon agar langkah lari makin hemat energi. Hentikan set lebih awal bila pendaratan mulai terasa berat.";
+        } else if (titleLow.includes("unilateral") || titleLow.includes("strength b")) {
+          wuSteps = [
+            {
+              label: "Mobilitas Pinggul & Ayunan Kaki",
+              text: `Lakukan rangkaian aktivasi secara perlahan: ${s.wu}.`,
+              subMoves: [
+                { move: "mob-hip-opener", name: "Hip Circle / Pinggul" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" },
+                { move: "mob-ankle-circle", name: "Putar Engkel" }
+              ]
+            },
+            { move: "mob-lunge-reach", label: "Walking Lunge Aktivasi", text: "Lakukan lunge tanpa beban dengan dada tegak untuk mengaktifkan pinggul dan keseimbangan satu kaki." }
+          ];
+          mainSteps = [
+            { move: "strength-lunge", label: "Gerakan Satu Kaki Terkontrol", text: "Jalankan gerakan 1–5 berurutan; mulai dari kaki yang lebih lemah terlebih dahulu, jaga panggul rata dan lutut tidak kolaps ke dalam." },
+            { move: "breath-ready", label: "Tempo & Jeda Rest", text: "Ikuti tempo turun 2–3 detik lalu dorong naik bertenaga, serta patuhi jeda Rest antar set. Tekan tombol \"Animasi\" pada tiap gerakan untuk detail alatnya." }
+          ];
+          tip = "Tips Hari Ini: Latihan unilateral sangat penting bagi pelari untuk mencegah cedera lutut/pinggul dan menjaga kestabilan langkah saat lelah.";
+        } else {
+          wuSteps = [
+            {
+              label: "Mobilitas Sendi & Glute Bridge",
+              text: `Awali aktivasi perlahan: ${s.wu}.`,
+              subMoves: [
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" },
+                { move: "glute-bridge", name: "Glute Bridge" }
+              ]
+            },
+            { move: "bw-squat", label: "Bodyweight Squat Pemanasan", text: "Lakukan 1 set pemanasan ringan (~50% beban) 6–8 repetisi untuk memastikan postur aman sebelum beban kerja." }
+          ];
+          mainSteps = [
+            { move: "strength-squat", label: "Angkat Beban Terkontrol", text: "Selesaikan gerakan 1–5 berurutan; kencangkan perut (bracing), turunkan beban perlahan 2–3 detik lalu dorong kuat naik." },
+            { move: "breath-ready", label: "Atur RPE & Jeda Rest", text: "Sesuaikan beban agar 1–2 repetisi terakhir menantang namun teknik tetap rapi, lalu istirahat sesuai kolom Rest. Tekan \"Animasi\" pada tiap gerakan untuk melihat alatnya." }
+          ];
+          tip = "Tips Hari Ini: Kualitas gerakan lebih penting daripada beban terlalu berat. Jika digabung dengan hari lari, beri jeda minimal 4–6 jam atau lakukan setelah lari.";
+        }
+        cdSteps = [
+          {
+            label: "Peregangan Statis Lengkap",
+            text: `Lakukan pendinginan: ${s.cd}. Tahan tiap gerakan 20–30 detik per sisi tanpa memantul.`,
+            subMoves: [
+              { move: "stretch-hip-flexor", name: "Fleksor Pinggul" },
+              { move: "stretch-hamstring", name: "Hamstring" },
+              { move: "stretch-calf", name: "Betis & Achilles" }
+            ]
+          },
+          { move: "hydrate-recover", label: "Hidrasi & Nutrisi Protein", text: "Penuhi cairan tubuh dan asupan protein dalam 30–60 menit pasca latihan untuk pemulihan otot." }
+        ];
+      } else {
+        // ---- 1. WARM-UP SESI LARI (BERURUTAN & SEMUA VARIASI GERAKAN DITAMPILKAN) ----
+        if (s.type === "test") {
+          wuSteps = [
+            {
+              label: "Peregangan Dinamis (3 Gerakan)",
+              text: "Mulai 25–30 menit sebelum start dengan mobilitas dinamis perlahan: putar engkel, ayunan kaki, dan rotasi pinggul.",
+              subMoves: [
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" }
+              ]
+            },
+            { move: "jog-z1", label: `Jog Ringan ${s.wuKm.toFixed(1)} km`, text: `Lakukan jog sangat ringan ${s.wuKm.toFixed(1)} km di Zona 1–2 (napas rileks, jangan menguras energi).` },
+            {
+              label: "Drills Aktivasi (High Knees & Butt Kicks)",
+              text: "Lakukan drills singkat dengan teknik rapi: High Knees (lutut 90° sejajar pinggul) lalu Butt Kicks (tumit menyentuh bokong).",
+              subMoves: [
+                { move: "drill-high-knees", name: "High Knees" },
+                { move: "drill-butt-kicks", name: "Butt Kicks" }
+              ]
+            },
+            { move: "strides", label: "3×60m Strides", text: "Tutup dengan 3×60m strides mulus, lalu selesai 8–10 menit sebelum start agar detak jantung kembali tenang." }
+          ];
+        } else if (s.wuKm > 0) {
+          wuSteps = [
+            {
+              label: "Peregangan Dinamis (4 Gerakan)",
+              text: "Awali 3–5 menit mobilitas dinamis secara berurutan: putar engkel, ayunan kaki, rotasi pinggul, dan lunge dinamis — hindari peregangan statis lama sebelum lari.",
+              subMoves: [
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" },
+                { move: "mob-lunge-reach", name: "Lunge Dinamis" }
+              ]
+            },
+            { move: "jog-z1", label: `Jog Pemanasan ${s.wuKm.toFixed(1)} km`, text: `Lanjutkan jog santai ${s.wuKm.toFixed(1)} km di Zona 1–2 (pace percakapan nyaman) untuk menaikkan suhu otot bertahap.` },
+            {
+              label: "Drills Lari (High Knees, Butt Kicks & A-Skip)",
+              text: "Lakukan drills 2×20m secara terkontrol: High Knees (angkat lutut 90°), Butt Kicks (tumit ke bokong), dan A-Skip ringan untuk menyiapkan mekanik lari cepat.",
+              subMoves: [
+                { move: "drill-high-knees", name: "High Knees" },
+                { move: "drill-butt-kicks", name: "Butt Kicks" },
+                { move: "drill-a-skip", name: "A-Skip" }
+              ]
+            },
+            { move: "strides", label: "Strides & Siap Inti", text: "Lakukan strides 60–80m (~85% kecepatan puncak, jalan balik pulih), lalu jeda 2 menit atur napas sebelum masuk Inti." }
+          ];
+        } else if (s.type === "long") {
+          wuSteps = [
+            {
+              label: "Jalan Cepat & Peregangan Dinamis",
+              text: "Lakukan 5–10 menit jalan cepat diikuti mobilitas dinamis lengkap: putar engkel, rotasi pinggul, ayunan kaki, dan lunge dinamis.",
+              subMoves: [
+                { move: "brisk-walk", name: "Jalan Cepat" },
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" },
+                { move: "mob-lunge-reach", name: "Lunge Dinamis" }
+              ]
+            },
+            { move: "jog-z1", label: "1–2 km Pertama Sangat Santai", text: "Jadikan 1–2 km awal lebih pelan 10–15 dtk/km dari Easy Pace agar jantung dan sendi beradaptasi halus." }
+          ];
+        } else {
+          wuSteps = [
+            {
+              label: "Peregangan Dinamis Ringan (3 Gerakan)",
+              text: "Lakukan 5 menit mobilitas dinamis: putar engkel, rotasi pinggul (open the gate), dan ayunan kaki perlahan.",
+              subMoves: [
+                { move: "mob-ankle-circle", name: "Putar Engkel" },
+                { move: "mob-hip-opener", name: "Rotasi Pinggul" },
+                { move: "mob-leg-swing", name: "Ayunan Kaki" }
+              ]
+            },
+            { move: "jog-z1", label: "5 Menit Awal Rileks", text: "Mulai 5 menit pertama dengan langkah pendek dan napas tenang agar detak jantung naik bertahap ke target HR." }
+          ];
+        }
+
+        // ---- 2. INTI SESI LARI (BERURUTAN) ----
+        if (s.type === "test") {
+          if (kind === "cooper") {
+            mainSteps = [
+              { move: "race-start", label: "Menit 0–3: Start Terkontrol", text: "Start dengan kepala dingin! Jangan langsung sprint di 1–2 menit awal agar laktat tidak menumpuk terlalu dini." },
+              { move: "race-cruise", label: "Menit 3–9: Kunci Pace Target", text: "Kunci ritme stabil sesuai patokan split per 400m; cek waktu tiap putaran 400m untuk menjaga konsistensi." },
+              { move: "race-kick", label: "Menit 9–12: Dorong Finis Maksimal", text: "Di 3 menit terakhir, pertahankan postur tegak, ayunkan lengan aktif, dan dorong sekuat tenaga hingga waktu habis." }
+            ];
+            tip = "Tips Hari Tes 12 Menit: Makan karbohidrat ringan 2–3 jam sebelum tes dan catat jarak akhirmu lewat tombol \"Selesaikan & Update Baseline\"!";
+          } else {
+            mainSteps = [
+              { move: "race-start", label: "30% Awal: Sabar & Terkontrol", text: "Tahan euforia di awal lomba! Jaga 30% jarak pertama sedikit lebih sabar dari avg pace target agar energi utuh." },
+              { move: "race-cruise", label: "50% Tengah: Kunci Ritme", text: "Kunci pace target dengan cadence stabil dan bahu rileks; ambil air di water station secara teratur." },
+              { move: "race-kick", label: "20% Akhir: Kick Finis", text: `Keluarkan sisa tenaga untuk mempercepat langkah hingga finis sambil menjaga ritme napas di zona ${s.hrText}.` }
+            ];
+            tip = "Tips Hari Race: Jangan memakai sepatu/nutrisi baru saat hari lomba. Setelah finis, catat waktu resmimu di tombol \"Selesaikan & Update Baseline\"!";
+          }
+        } else if (titleLow.includes("sharpener")) {
+          mainSteps = [
+            { move: "race-cruise", label: "Repetisi Tepat di Pace Target", text: "Lari tiap repetisi tepat di pace target (jangan lebih cepat) untuk menjaga ketajaman saraf tanpa menimbulkan lelah." },
+            { move: "interval-recovery", label: "Pemulihan Penuh 2 Menit", text: "Manfaatkan jog sangat pelan/jalan 2 menit penuh antar repetisi agar detak jantung benar-benar segar." }
+          ];
+          tip = "Tips Taper: Sesi ini harus berakhir dengan perasaan 'masih bisa tambah 2 rep lagi'. Simpan tenaga terbaikmu untuk Hari H!";
+        } else if (titleLow.includes("cut-down")) {
+          mainSteps = [
+            { move: "tempo-steady", label: "Paruh Awal: Terkontrol", text: "Mulai paruh pertama dengan ritme terkontrol di pace awal menu—tahan godaan untuk langsung ngebut." },
+            { move: "race-kick", label: "Paruh Akhir: Menajam", text: "Di paruh kedua (atau repetisi akhir), tingkatkan cadence dan ayunan lengan secara halus hingga pace menajam." }
+          ];
+          tip = "Tips Cut-Down: Fokus utama adalah mengakhiri sesi lebih cepat dan lebih kuat daripada saat memulainya.";
+        } else if (titleLow.includes("over-under")) {
+          mainSteps = [
+            { move: "over-under", label: "Pergantian Over ↔ Under", text: "Lakukan pergantian segmen 'Over' (sedikit lebih cepat) dan 'Under' (sedikit lebih lambat) secara BERKELANJUTAN tanpa berhenti." },
+            { move: "tempo-steady", label: "Olah Laktat Saat Bergerak", text: "Saat fase Under (2 mnt), jangan jatuh ke jog pelan—tetap lari mantap sambil merilekskan napas agar tubuh belajar mengolah laktat." }
+          ];
+          tip = "Tips Over-Under: Gunakan auto-lap/timer 2 menit pada jam lari agar pergantian pace tepat waktu.";
+        } else if (titleLow.includes("mona") || titleLow.includes("fartlek") || titleLow.includes("billat")) {
+          mainSteps = [
+            { move: "fartlek-wave", label: "Segmen Cepat ↔ Float Jog", text: "Jalankan pergantian segmen cepat dan segmen jeda secara mengalir tanpa berhenti total sesuai durasi pada kartu menu." },
+            { move: "interval-fast", label: "Jaga Teknik di Rep Pendek", text: "Pada durasi pendek (30 dtk / 15 dtk), dorong langkah lebih lincah namun jaga bahu rileks dan tetap float jog di jeda." }
+          ];
+          tip = "Tips Fartlek/Billat: Tetap bergerak aktif (float jog) selama jeda agar konsumsi oksigen bertahan tinggi di zona VO2 Max.";
+        } else if (titleLow.includes("cruise") || tagLow.includes("threshold")) {
+          mainSteps = [
+            { move: "tempo-steady", label: "Tempo Stabil (Comfortably Hard)", text: `Lari berkelanjutan pada usaha mantap menantang (masih bisa mengucap 3–4 kata pendek) dengan HR stabil di ${s.hrText}.` },
+            { move: "race-cruise", label: "Tahan Pace & Napas Teratur", text: "Jaga pace rata dari menit pertama hingga akhir dengan pernapasan ritmis dan bahu rileks." }
+          ];
+          tip = "Tips Tempo/Threshold: Tempo yang tepat membuatmu selesai dengan rasa lelah yang puas, bukan terkapar kehabisan napas.";
+        } else if (s.type === "quality") {
+          mainSteps = [
+            { move: "interval-fast", label: "Fase Repetisi Cepat", text: `Jalankan tiap repetisi interval konsisten di pace target (HR ${s.hrText}) dengan postur sedikit condong dari engkel—jangan terlalu kencang di 2 rep awal.` },
+            { move: "interval-recovery", label: "Fase Jog Pemulihan Antar Rep", text: "Selama jeda antar repetisi, lakukan jog sangat pelan (jangan duduk/berhenti total) agar sirkulasi darah lancar dan laktat cepat terurai." }
+          ];
+          tip = "Tips Interval: Jika pace di 2 rep terakhir melambat >10 dtk/km, tambahkan jeda jog 15–20 detik agar kualitas kecepatan terjaga.";
+        } else if (s.type === "long") {
+          if (titleLow.includes("fast-finish")) {
+            mainSteps = [
+              { move: "long-steady", label: "75% Awal: Easy Santai Z2", text: "Jalankan 75% jarak awal benar-benar santai di Easy Pace (Zona 2) untuk menabung energi." },
+              { move: "long-fast-finish", label: "25% Akhir: Finis Kuat", text: "Memasuki 25% jarak terakhir, tingkatkan ritme bertahap menuju pace lebih kuat untuk melatih efisiensi saat lelah." },
+              { move: "hydrate-recover", label: "Hidrasi Berkala", text: "Minum air/elektrolit sedikit demi sedikit tiap 20–30 menit (dan gel energi bila durasi >75 menit)." }
+            ];
+          } else if (titleLow.includes("negative-split")) {
+            mainSteps = [
+              { move: "long-steady", label: "Paruh 1: Sabar & Rendah HR", text: "Tahan pace paruh pertama sedikit lebih santai dan terkendali agar detak jantung tetap tenang di Zona 2." },
+              { move: "long-fast-finish", label: "Paruh 2: Menajam Halus", text: "Memasuki paruh kedua, percepat langkah secara halus tanpa memaksa sehingga separuh akhir lebih cepat dari paruh awal." }
+            ];
+          } else {
+            mainSteps = [
+              { move: "long-steady", label: `Lari Stabil ${s.km.toFixed(1)} km (Z2)`, text: `Pertahankan ritme konsisten sepanjang ${s.km.toFixed(1)} km di Zona 2 (${s.hrText})—masih sanggup berbicara dalam kalimat penuh.` },
+              { move: "hydrate-recover", label: "Jaga Hidrasi Tiap 20–30 Mnt", text: "Minum air/elektrolit berkala setiap 20–30 menit agar performa tidak turun akibat dehidrasi." }
+            ];
+          }
+          tip = "Tips Long Run: Jika HR mulai merangkak naik di kilometer akhir (cardiac drift), turunkan sedikit pace agar tetap aman di zona aerobik.";
+        } else {
+          const hasStrides = titleLow.includes("strides") || mainLow.includes("strides");
+          mainSteps = [
+            { move: "easy-run", label: "Lari Santai Pace Percakapan", text: `Berlari rileks dengan detak jantung terkontrol di ${s.hrText}. Fokus langkah ringan, bahu rileks, dan napas tenang.` }
+          ];
+          if (hasStrides) {
+            mainSteps.push({
+              move: "strides",
+              label: "Akhiri dengan Strides 60–80m",
+              text: "Di akhir sesi, lakukan akselerasi mulus 60–80m (~85% kecepatan puncak, bukan sprint penuh), tahan 2–3 dtk, melambat, lalu jalan balik 45–60 dtk."
+            });
+          }
+          tip = titleLow.includes("pre-race") || titleLow.includes("pre-test")
+            ? "Tips H-1: Sesi ini hanya melancarkan aliran darah & meredakan gugup. Jika kaki terasa sangat berat, istirahat total tetap pilihan tepat."
+            : "Tips Easy Run: 80% kemajuan pelari berasal dari konsistensi Easy Run yang benar-benar santai.";
+        }
+
+        // ---- 3. COOL-DOWN SESI LARI (BERURUTAN & SEMUA PEREGANGAN STATIS DITAMPILKAN) ----
+        const staticStretchStep = {
+          label: "Peregangan Statis Lengkap (4 Gerakan)",
+          text: "Tahan masing-masing peregangan 20–30 detik per sisi tanpa memantul: Hamstring, Betis, Paha Depan (Quad), dan Fleksor Pinggul.",
+          subMoves: [
+            { move: "stretch-hamstring", name: "Hamstring" },
+            { move: "stretch-calf", name: "Betis" },
+            { move: "stretch-quad", name: "Paha Depan (Quad)" },
+            { move: "stretch-hip-flexor", name: "Fleksor Pinggul" }
+          ]
+        };
+
+        if (s.cdKm > 0) {
+          cdSteps = [
+            { move: "cd-jog", label: `Jog Sangat Pelan ${s.cdKm.toFixed(1)} km`, text: `Jangan langsung berhenti mendadak! Lanjutkan jog sangat pelan ${s.cdKm.toFixed(1)} km di Zona 1 hingga detak jantung turun bertahap.` },
+            { move: "cd-walk", label: "Jalan Santai 3–5 Menit", text: "Tutup dengan jalan santai 3–5 menit hingga napas kembali tenang." },
+            staticStretchStep,
+            { move: "hydrate-recover", label: "Rehidrasi & Pemulihan", text: "Segera minum air/elektrolit untuk mengganti cairan dan mempercepat pemulihan otot." }
+          ];
+        } else {
+          cdSteps = [
+            { move: "cd-walk", label: "Jalan Santai 5 Menit", text: "Turunkan kecepatan di 200m terakhir, lalu jalan santai 5 menit hingga napas dan HR tenang." },
+            staticStretchStep,
+            { move: "hydrate-recover", label: "Rehidrasi & Pemulihan", text: "Minum air/elektrolit secukupnya setelah selesai peregangan." }
+          ];
+        }
+      }
+
+      return {
+        title: `${s.day}: ${s.title}`,
+        subtitle,
+        sections: [
+          {
+            label: s.type === "strength" ? "1. Warm-Up & Aktivasi" : "1. Warm-Up (Pemanasan)",
+            badge: s.wuKm > 0 ? `${s.wuKm.toFixed(1)} km` : (s.type === "strength" ? "Aktivasi" : "Mobilitas"),
+            summary: s.wu,
+            steps: wuSteps,
+            borderClass: "border-cyan-400/35 bg-cyan-950/20",
+            titleClass: "text-cyan-200",
+            badgeClass: "bg-cyan-500/20 text-cyan-200 border-cyan-400/35"
+          },
+          {
+            label: s.type === "test" ? "2. Eksekusi Tes / Race (Inti)" : (s.type === "strength" ? "2. Inti Strength Training" : "2. Inti Latihan (Main Set)"),
+            badge: s.type === "strength"
+              ? `${(s.exercises || []).length} Gerakan`
+              : `${(s.mainKm ?? s.km).toFixed(1)} km`,
+            summary: s.type === "strength"
+              ? (s.exercises || []).map((ex, i) => `${i + 1}. ${ex.name} (${ex.setsReps})`).join(" • ")
+              : s.main,
+            steps: mainSteps,
+            borderClass: "border-amber-400/35 bg-amber-950/15",
+            titleClass: "text-amber-200",
+            badgeClass: "bg-amber-500/20 text-amber-200 border-amber-400/35"
+          },
+          {
+            label: "3. Cool-Down (Pendinginan)",
+            badge: s.cdKm > 0 ? `${s.cdKm.toFixed(1)} km` : "Pemulihan",
+            summary: s.cd,
+            steps: cdSteps,
+            borderClass: "border-emerald-400/35 bg-emerald-950/20",
+            titleClass: "text-emerald-200",
+            badgeClass: "bg-emerald-500/20 text-emerald-200 border-emerald-400/35"
+          }
+        ],
+        tip
+      };
+    }
+
+    function openSessionGuideModal(key) {
+      const entry = renderedSessionGuides[key];
+      if (!entry) return;
+      const guide = buildSessionExecutionGuide(entry);
+      if ($("helpModalBadge")) $("helpModalBadge").textContent = "Panduan Eksekusi Sesi";
+      $("helpModalTitle").textContent = guide.title;
+      $("helpModalSubtitle").textContent = guide.subtitle;
+      $("helpModalBody").innerHTML = guide.sections.map((sec, secIdx) => `
+        <div data-guide-sec-card="${secIdx}" class="p-3.5 rounded-xl border ${sec.borderClass} space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold ${sec.titleClass}">${escapeHtml(sec.label)}</div>
+            <span class="px-2 py-0.5 rounded-md border font-mono-num text-[10px] font-bold shrink-0 ${sec.badgeClass}">${escapeHtml(sec.badge)}</span>
+          </div>
+          <div class="relative rounded-xl overflow-hidden bg-[#040a16] border border-white/15">
+            <span class="guide-anim-phase absolute top-2 left-2 z-10 px-2.5 py-0.5 rounded-md bg-black/80 border border-cyan-400/40 font-mono-num text-[10px] font-bold text-cyan-200">Memuat animasi...</span>
+            <canvas class="session-guide-canvas block w-full h-[175px] sm:h-[195px]"></canvas>
+          </div>
+          <div class="p-2 rounded-lg bg-black/40 border border-white/5 text-[11px] text-slate-200 leading-relaxed">
+            <span class="text-slate-400 font-semibold">Menu Hari Ini:</span> ${escapeHtml(sec.summary)}
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Urutan Gerakan (klik langkah / variasi untuk lihat animasinya):</div>
+            ${sec.steps.map((st, stIdx) => {
+              const subs = getStepSubMoves(st);
+              const subPillsHtml = subs.length > 1
+                ? `<div class="flex flex-wrap gap-1 mt-1.5">${subs.map((sm, smIdx) => `
+                    <button type="button" class="guide-sub-pill px-2 py-0.5 rounded-md font-mono-num text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10 transition" data-guide-sec="${secIdx}" data-guide-step="${stIdx}" data-guide-sub="${smIdx}">${smIdx + 1}. ${escapeHtml(sm.name)}</button>
+                  `).join("")}</div>`
+                : "";
+              return `
+                <div class="guide-step-row cursor-pointer p-2 rounded-lg border border-transparent bg-black/25 transition flex items-start gap-2" data-guide-sec="${secIdx}" data-guide-step="${stIdx}">
+                  <span class="guide-step-num w-5 h-5 rounded-full bg-white/10 text-slate-300 font-mono-num text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${stIdx + 1}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs text-slate-200 leading-relaxed">
+                      <strong class="text-white">${escapeHtml(st.label)}:</strong> ${escapeHtml(st.text)}
+                    </div>
+                    ${subPillsHtml}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+      $("helpModalTip").textContent = guide.tip || "";
+      $("helpModalTip").classList.toggle("hidden", !guide.tip);
       $("helpGuideModal").classList.remove("hidden");
+      startSessionGuideAnims(guide.sections);
     }
 
     function closeHelpModal() {
+      stopSessionGuideAnims();
+      $("btnGuideAnimToggle")?.classList.add("hidden");
+      $("btnGuideAnimSpeed")?.classList.add("hidden");
       $("helpGuideModal")?.classList.add("hidden");
     }
 
@@ -5298,6 +6928,11 @@
 
       $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
       document.addEventListener("click", (e) => {
+        const sessGuideBtn = e.target.closest("[data-sess-guide]");
+        if (sessGuideBtn) {
+          openSessionGuideModal(sessGuideBtn.dataset.sessGuide);
+          return;
+        }
         const helpBtn = e.target.closest("[data-help]");
         if (helpBtn) {
           openHelpModal(helpBtn.dataset.help);
@@ -5329,6 +6964,44 @@
 
       $("btnCloseHelpModal")?.addEventListener("click", closeHelpModal);
       $("btnGotItHelpModal")?.addEventListener("click", closeHelpModal);
+      $("helpModalBody")?.addEventListener("click", (e) => {
+        const subBtn = e.target.closest("[data-guide-sub]");
+        if (subBtn && sessionGuideAnimState.active) {
+          e.stopPropagation();
+          const secIdx = parseInt(subBtn.dataset.guideSec, 10);
+          const stepIdx = parseInt(subBtn.dataset.guideStep, 10);
+          const subIdx = parseInt(subBtn.dataset.guideSub, 10);
+          const item = sessionGuideAnimState.items[secIdx];
+          if (!item || !item.steps[stepIdx]) return;
+          item.stepIdx = stepIdx;
+          item.subIdx = subIdx;
+          item.stepElapsed = 0;
+          item.animTime = 0;
+          updateGuideStepHighlight(item);
+          return;
+        }
+        const row = e.target.closest("[data-guide-sec][data-guide-step]");
+        if (!row || !sessionGuideAnimState.active) return;
+        const secIdx = parseInt(row.dataset.guideSec, 10);
+        const stepIdx = parseInt(row.dataset.guideStep, 10);
+        const item = sessionGuideAnimState.items[secIdx];
+        if (!item || !item.steps[stepIdx]) return;
+        item.stepIdx = stepIdx;
+        item.subIdx = 0;
+        item.stepElapsed = 0;
+        item.animTime = 0;
+        updateGuideStepHighlight(item);
+      });
+      $("btnGuideAnimToggle")?.addEventListener("click", () => {
+        if (!sessionGuideAnimState.active) return;
+        sessionGuideAnimState.playing = !sessionGuideAnimState.playing;
+        $("btnGuideAnimToggle").textContent = sessionGuideAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+      });
+      $("btnGuideAnimSpeed")?.addEventListener("click", () => {
+        if (!sessionGuideAnimState.active) return;
+        sessionGuideAnimState.speed = sessionGuideAnimState.speed === 1 ? 0.6 : 1;
+        $("btnGuideAnimSpeed").textContent = sessionGuideAnimState.speed === 1 ? "1x" : "0.6x Lambat";
+      });
       $("helpGuideModal")?.addEventListener("click", (e) => {
         if (e.target === $("helpGuideModal")) closeHelpModal();
       });
@@ -5355,6 +7028,7 @@
       window.addEventListener("resize", () => {
         syncHeaderSpacer();
         if (strengthAnimState.open) resizeStrengthCanvas();
+        if (sessionGuideAnimState.active) resizeSessionGuideCanvases();
       });
 
       if (typeof ResizeObserver !== "undefined" && $("fixedHeaderWrap")) {
