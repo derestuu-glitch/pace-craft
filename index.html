@@ -973,7 +973,7 @@
             </button>
             <button type="button" data-goto="vo2" class="btn-ghost p-3.5 rounded-xl text-left">
               <div class="text-xs font-bold text-white">VO2 Max</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">VDOT, Cooper &amp; Jam</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Tes 12 Menit &amp; Jam</div>
             </button>
             <button type="button" data-goto="training" class="btn-ghost p-3.5 rounded-xl text-left">
               <div class="text-xs font-bold text-white">Program Latihan</div>
@@ -1084,8 +1084,7 @@
             <div class="sm:col-span-2">
               <label for="vo2Method" class="field-label">Metode Pengukuran VO2 Max</label>
               <select id="vo2Method" class="hud-input w-full rounded-xl px-3 text-sm">
-                <option value="vdot" selected>Hasil Lomba / Uji Jarak (VDOT)</option>
-                <option value="cooper">Tes Cooper 12 Menit</option>
+                <option value="cooper" selected>Tes Cooper 12 Menit</option>
                 <option value="manual">Input Manual dari Jam (Smartwatch)</option>
               </select>
             </div>
@@ -1095,39 +1094,19 @@
             </div>
           </div>
 
-          <!-- Input VDOT -->
-          <div id="vo2VdotInputs" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3.5 rounded-xl bg-black/30 border border-white/10">
-            <div>
-              <label for="vo2Dist" class="field-label">Jarak (km)</label>
-              <input id="vo2Dist" type="number" step="0.1" min="0.8" max="42.2" value="5" class="hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
+          <!-- Input Cooper 12 Menit -->
+          <div id="vo2CooperInputs" class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-1.5">
+            <label for="vo2CooperMeters" class="field-label text-cyan-300">Jarak Tempuh Tes 12 Menit (Meter)</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="vo2CooperMeters" type="number" min="800" max="5000" step="10" value="2400" class="hud-input w-full sm:w-56 rounded-xl px-3.5 text-sm font-mono-num" />
             </div>
-            <div class="sm:col-span-3 grid grid-cols-3 gap-2.5">
-              <div>
-                <label for="vo2H" class="field-label">Jam</label>
-                <input id="vo2H" type="number" min="0" max="6" value="" placeholder="0" class="hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="vo2M" class="field-label">Menit</label>
-                <input id="vo2M" type="number" min="0" max="59" value="26" class="hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="vo2S" class="field-label">Detik</label>
-                <input id="vo2S" type="number" min="0" max="59" value="30" class="hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Input Cooper -->
-          <div id="vo2CooperInputs" class="hidden p-3.5 rounded-xl bg-black/30 border border-white/10">
-            <label for="vo2CooperMeters" class="field-label">Jarak Tempuh Tes 12 Menit (Meter)</label>
-            <input id="vo2CooperMeters" type="number" min="800" max="4800" step="10" value="2450" class="hud-input w-full sm:w-64 rounded-xl px-3.5 text-sm font-mono-num" />
           </div>
 
           <!-- Input Manual dari Jam (Smartwatch) -->
           <div id="vo2ManualInputs" class="hidden p-3.5 rounded-xl bg-black/30 border border-cyan-400/25 space-y-1.5">
             <label for="vo2ManualVal" class="field-label text-cyan-300">Nilai VO2 Max dari Smartwatch</label>
             <div class="flex items-center gap-3">
-              <input id="vo2ManualVal" type="number" min="20" max="85" step="0.1" value="44.0" class="hud-input w-40 rounded-xl px-3.5 text-sm font-mono-num" />
+              <input id="vo2ManualVal" type="number" min="20" max="85" step="0.1" value="42.4" class="hud-input w-40 rounded-xl px-3.5 text-sm font-mono-num" />
               <span class="text-xs text-slate-400 font-mono-num">ml/kg/min</span>
             </div>
           </div>
@@ -1158,8 +1137,11 @@
 
           <!-- Zona Pace Kalibrasi VO2 Max -->
           <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Zona Pace Fisiologis</div>
-            <div id="vo2PaceZonesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono-num"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Zona Pace Latihan (% vVO₂max)</div>
+              <div id="vo2Base100Badge" class="font-mono-num text-[11px] text-cyan-300 font-semibold">100% vVO₂max: 5:00/km</div>
+            </div>
+            <div id="vo2PaceZonesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono-num"></div>
           </div>
 
           <!-- Grafik Kurva Proyeksi SVG -->
@@ -1173,42 +1155,39 @@
         </div>
       </section>
 
-      <!-- HALAMAN 4: PROGRAM LATIHAN (RACE & 12 MENIT) -->
+      <!-- HALAMAN 4: PROGRAM LATIHAN (TERPADU: RACE & 12 MENIT COOPER) -->
       <section id="page-training" class="app-page hidden space-y-4">
-        <!-- Sub-Tab Switcher -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl hud-card">
-          <button type="button" id="subTabRace" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35">Program Latihan Race</button>
-          <button type="button" id="subTabCooper" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent">Program 12 Menit (Cooper)</button>
-        </div>
-
-        <!-- SUB-PANEL A: PROGRAM LATIHAN RACE -->
         <div id="panelRace" class="space-y-4">
           <div class="hud-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
               <div class="flex items-start justify-between gap-3 w-full sm:w-auto">
                 <div>
-                  <h2 class="text-lg font-extrabold text-white tracking-tight">Program Latihan Race</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Jadwal progresif mingguan terkalibrasi VO2 Max &amp; Strength Training.</p>
+                  <h2 id="trainingPanelTitle" class="text-lg font-extrabold text-white tracking-tight">Program Latihan</h2>
+                  <p id="trainingPanelSubtitle" class="text-xs text-slate-400 mt-0.5">Pilih target Race (5K–FM) atau Tes 12 Menit (Cooper), terkalibrasi VO2 Max &amp; Strength.</p>
                 </div>
-                <button type="button" data-help="race" aria-label="Petunjuk Program Latihan Race" title="Petunjuk Program Latihan Race" class="help-btn sm:hidden">?</button>
+                <button type="button" data-help="race" aria-label="Petunjuk Program Latihan" title="Petunjuk Program Latihan" class="help-btn sm:hidden">?</button>
               </div>
               <div class="flex items-center gap-2">
                 <span id="raceLevelBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-[11px] font-semibold text-amber-300">Level: Menengah</span>
-                <button type="button" data-help="race" aria-label="Petunjuk Program Latihan Race" title="Petunjuk Program Latihan Race" class="help-btn hidden sm:inline-flex">?</button>
+                <button type="button" data-help="race" aria-label="Petunjuk Program Latihan" title="Petunjuk Program Latihan" class="help-btn hidden sm:inline-flex">?</button>
               </div>
             </div>
 
-            <!-- Grup 1: Target Event, Waktu & Level -->
+            <!-- Grup 1: Jenis / Target Program & Level -->
             <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Target Lomba &amp; Level</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="trainingTargetHeading" class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Target Program &amp; Level</div>
+                <span id="tpTargetAvgPaceBadge" class="px-2.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 font-mono-num text-[11px] font-bold text-cyan-200">Pace Rata-Rata: 5:00/km</span>
+              </div>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <div>
-                  <label for="tpTargetEvent" class="field-label">Jarak Event</label>
+                  <label for="tpTargetEvent" class="field-label">Jenis / Jarak</label>
                   <select id="tpTargetEvent" class="race-lockable hud-input w-full rounded-xl px-3 text-sm">
                     <option value="5">5K (5 km)</option>
                     <option value="10" selected>10K (10 km)</option>
                     <option value="21.0975">HM (21.1K)</option>
                     <option value="42.195">FM (42.2K)</option>
+                    <option value="cooper12">Tes 12 Menit (Cooper)</option>
                   </select>
                 </div>
                 <div class="sm:order-last">
@@ -1219,7 +1198,8 @@
                     <option value="mahir">Mahir</option>
                   </select>
                 </div>
-                <div class="col-span-2 sm:col-span-3 grid grid-cols-3 gap-2.5">
+                <!-- Target Waktu untuk Mode Race -->
+                <div id="raceTargetTimeGroup" class="col-span-2 sm:col-span-3 grid grid-cols-3 gap-2.5">
                   <div>
                     <label for="tpTargetH" class="field-label">Jam</label>
                     <input id="tpTargetH" type="number" min="0" max="8" value="" placeholder="0" class="race-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
@@ -1233,13 +1213,22 @@
                     <input id="tpTargetS" type="number" min="0" max="59" value="" placeholder="0" class="race-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
                   </div>
                 </div>
+                <!-- Target Meter untuk Mode Tes 12 Menit (Cooper) -->
+                <div id="cooperTargetMeterGroup" class="hidden col-span-2 sm:col-span-3">
+                  <label for="cpTargetMeters" class="field-label text-cyan-300">Target Jarak 12 Menit (Meter)</label>
+                  <input id="cpTargetMeters" type="number" min="600" max="5000" step="10" value="2800" class="race-lockable hud-input w-full rounded-xl px-3.5 text-sm font-mono-num" />
+                </div>
               </div>
             </div>
 
-            <!-- Grup 2: Kemampuan Saat Ini -->
+            <!-- Grup 2: Kemampuan Saat Ini (Baseline) -->
             <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kemampuan Saat Ini (Baseline)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kemampuan Saat Ini (Baseline)</div>
+                <span id="tpBaseAvgPaceBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 font-mono-num text-[11px] font-bold text-amber-200">Pace Rata-Rata: 5:36/km</span>
+              </div>
+              <!-- Baseline Race -->
+              <div id="raceBaselineGroup" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <div>
                   <label for="tpCurDist" class="field-label">Jarak Uji (km)</label>
                   <input id="tpCurDist" type="number" step="0.1" min="1" max="42.2" value="5" class="race-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
@@ -1256,6 +1245,18 @@
                   <div>
                     <label for="tpCurS" class="field-label">Detik</label>
                     <input id="tpCurS" type="number" min="0" max="59" value="" placeholder="0" class="race-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
+                  </div>
+                </div>
+              </div>
+              <!-- Baseline Tes 12 Menit (Cooper) -->
+              <div id="cooperBaselineGroup" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="cpCurMeters" class="field-label">Jarak Saat Ini — 12 Menit (Meter)</label>
+                  <input id="cpCurMeters" type="number" min="500" max="4800" step="10" value="2400" class="race-lockable hud-input w-full rounded-xl px-3.5 text-sm font-mono-num" />
+                </div>
+                <div class="flex items-end">
+                  <div class="w-full h-10 px-3.5 rounded-xl bg-black/35 border border-white/10 flex items-center text-xs text-slate-400">
+                    Tes Cooper: lari maksimal sejauh mungkin selama <strong class="text-cyan-300 mx-1">12 menit</strong>.
                   </div>
                 </div>
               </div>
@@ -1277,7 +1278,7 @@
                   <label for="tpLongRunKm" class="field-label">Long Run (km)</label>
                   <input id="tpLongRunKm" type="number" min="1" step="0.5" value="16" class="race-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
                 </div>
-                <div>
+                <div id="tpFocusWrap">
                   <label for="tpFocus" class="field-label">Spesialisasi</label>
                   <select id="tpFocus" class="race-lockable hud-input w-full rounded-xl px-3 text-sm">
                     <option value="balanced" selected>Seimbang</option>
@@ -1324,15 +1325,14 @@
             </div>
 
             <!-- Ringkasan Kalibrasi VO2 Max -->
-            <div class="p-3 rounded-xl bg-black/35 border border-cyan-400/20 space-y-1">
+            <div class="p-3 rounded-xl bg-black/35 border border-cyan-400/20">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span id="raceVo2HudMain" class="font-semibold text-cyan-200">VO2 Max 43.2 • Intensitas Menengah</span>
                 <span id="raceScheduleSummary" class="font-mono-num text-[11px] font-semibold text-amber-300">5 Lari + 2 Strength</span>
               </div>
-              <div id="raceVo2HudPaces" class="font-mono-num text-[11px] text-slate-400">Zona Pace VO2: ...</div>
             </div>
 
-            <!-- Saran Durasi & Tingkat Kesulitan (Race) -->
+            <!-- Saran Durasi & Tingkat Kesulitan -->
             <div id="raceDurationAdviceBox" class="p-3.5 rounded-xl bg-black/35 border border-amber-400/25 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
@@ -1342,7 +1342,6 @@
                 <button type="button" id="btnApplyRaceRecWeeks" data-rec-weeks="10" class="race-lockable btn-ghost px-2.5 py-1 rounded-lg text-[11px] text-cyan-200 border-cyan-400/30">Terapkan 10 Mgg</button>
               </div>
               <div id="raceDurationAdviceText" class="text-xs text-slate-200 leading-relaxed">Saran durasi ideal sedang dihitung...</div>
-              <div id="raceDiffDetail" class="font-mono-num text-[11px] text-slate-400">Kalibrasi Level + Durasi: ...</div>
             </div>
 
             <!-- Progress Bar & Tombol Aksi -->
@@ -1358,145 +1357,16 @@
               </div>
 
               <div class="flex flex-wrap gap-2">
-                <button type="button" id="btnLockRace" class="btn-primary px-4 py-2 rounded-xl text-xs">Simpan &amp; Kunci Program</button>
-                <button type="button" id="btnUnlockRace" class="hidden btn-ghost px-4 py-2 rounded-xl text-xs">Buat Baru / Buka Kunci</button>
+                <button type="button" id="btnLockRace" class="btn-primary px-4 py-2 rounded-xl text-xs">Simpan Program</button>
+                <button type="button" id="btnNewProgram" class="btn-ghost px-4 py-2 rounded-xl text-xs text-cyan-200 border-cyan-400/35">+ Tambah Program Baru</button>
                 <button type="button" id="btnCompleteRace" class="btn-gold px-4 py-2 rounded-xl text-xs">Selesaikan &amp; Update Baseline</button>
                 <button type="button" id="btnCopyRace" class="btn-ghost px-4 py-2 rounded-xl text-xs">Salin Jadwal</button>
               </div>
             </div>
           </div>
 
-          <!-- Daftar Accordion Mingguan Race -->
+          <!-- Daftar Accordion Mingguan -->
           <div id="raceWeeksContainer" class="space-y-2.5"></div>
-        </div>
-
-        <!-- SUB-PANEL B: PROGRAM 12 MENIT (COOPER) -->
-        <div id="panelCooper" class="hidden space-y-4">
-          <div class="hud-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
-              <div class="flex items-start justify-between gap-3 w-full sm:w-auto">
-                <div>
-                  <h2 class="text-lg font-extrabold text-white tracking-tight">Program 12 Menit (Tes Cooper)</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Progresi kecepatan VO2 Max mingguan menuju target jarak 12 menit.</p>
-                </div>
-                <button type="button" data-help="cooper" aria-label="Petunjuk Program 12 Menit" title="Petunjuk Program 12 Menit" class="help-btn sm:hidden">?</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="cooperLevelBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-[11px] font-semibold text-amber-300">Level: Menengah</span>
-                <button type="button" data-help="cooper" aria-label="Petunjuk Program 12 Menit" title="Petunjuk Program 12 Menit" class="help-btn hidden sm:inline-flex">?</button>
-              </div>
-            </div>
-
-            <!-- Input Target & Kemampuan 12 Menit -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div>
-                <label for="cpCurMeters" class="field-label">Saat Ini (Meter)</label>
-                <input id="cpCurMeters" type="number" min="500" max="4800" step="10" value="2400" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="cpTargetMeters" class="field-label text-cyan-300">Target (Meter)</label>
-                <input id="cpTargetMeters" type="number" min="600" max="5000" step="10" value="2800" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="cpLevel" class="field-label">Level Pelari</label>
-                <select id="cpLevel" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm">
-                  <option value="pemula">Pemula</option>
-                  <option value="menengah" selected>Menengah</option>
-                  <option value="mahir">Mahir</option>
-                </select>
-              </div>
-              <div>
-                <label for="cpWeeks" class="field-label">Durasi (Mgg)</label>
-                <input id="cpWeeks" type="number" min="4" max="20" value="8" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="cpMinMileage" class="field-label">Mileage Min (km)</label>
-                <input id="cpMinMileage" type="number" min="5" max="150" value="20" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="cpLongRunKm" class="field-label">Long Run (km)</label>
-                <input id="cpLongRunKm" type="number" min="1" step="0.5" value="10" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm font-mono-num" />
-              </div>
-              <div>
-                <label for="cpQualityCount" class="field-label">Sesi Inti (+ Long Run)</label>
-                <select id="cpQualityCount" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm">
-                  <option value="1">1 Sesi + 1 Long Run</option>
-                  <option value="2" selected>2 Sesi + 1 Long Run</option>
-                  <option value="3">3 Sesi + 1 Long Run</option>
-                </select>
-              </div>
-              <div>
-                <label for="cpEasyCount" class="field-label">Sesi Easy / Mgg</label>
-                <select id="cpEasyCount" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm">
-                  <option value="0">0 Sesi</option>
-                  <option value="1" selected>1 Sesi</option>
-                  <option value="2">2 Sesi</option>
-                  <option value="3">3 Sesi</option>
-                </select>
-              </div>
-              <div class="col-span-1 sm:col-span-2">
-                <label for="cpStrengthCount" class="field-label text-violet-300">Strength / Mgg</label>
-                <select id="cpStrengthCount" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm">
-                  <option value="0">Nonaktif</option>
-                  <option value="1">1 Sesi</option>
-                  <option value="2" selected>2 Sesi</option>
-                  <option value="3">3 Sesi</option>
-                </select>
-              </div>
-              <div class="col-span-1 sm:col-span-2">
-                <label for="cpStrengthEquip" class="field-label text-violet-300">Alat Strength</label>
-                <select id="cpStrengthEquip" class="cooper-lockable hud-input w-full rounded-xl px-3 text-sm">
-                  <option value="bodyweight">Bodyweight</option>
-                  <option value="dumbbell" selected>Dumbbell / KB</option>
-                  <option value="gym">Gym / Barbell</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- HUD Sinkronisasi VO2 Max (Cooper) -->
-            <div class="p-3 rounded-xl bg-black/35 border border-cyan-400/20 space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="cooperVo2HudMain" class="font-semibold text-cyan-200">VO2 Max 43.2 • Intensitas Menengah</span>
-                <span id="cooperScheduleSummary" class="font-mono-num text-[11px] font-semibold text-amber-300">4 Lari + 2 Strength</span>
-              </div>
-              <div id="cooperVo2HudPaces" class="font-mono-num text-[11px] text-slate-400">Zona Pace VO2: ...</div>
-            </div>
-
-            <!-- Saran Durasi & Tingkat Kesulitan (12 Menit) -->
-            <div id="cooperDurationAdviceBox" class="p-3.5 rounded-xl bg-black/35 border border-amber-400/25 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Saran Durasi Target</span>
-                  <span id="cooperDiffBadge" class="px-2 py-0.5 rounded-md border text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border-emerald-400/35">Kesulitan: Ideal</span>
-                </div>
-                <button type="button" id="btnApplyCooperRecWeeks" data-rec-weeks="8" class="cooper-lockable btn-ghost px-2.5 py-1 rounded-lg text-[11px] text-cyan-200 border-cyan-400/30">Terapkan 8 Mgg</button>
-              </div>
-              <div id="cooperDurationAdviceText" class="text-xs text-slate-200 leading-relaxed">Saran durasi ideal sedang dihitung...</div>
-              <div id="cooperDiffDetail" class="font-mono-num text-[11px] text-slate-400">Kalibrasi Level + Durasi: ...</div>
-            </div>
-
-            <!-- Progress Bar & Tombol Aksi Cooper -->
-            <div class="space-y-3 pt-1">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-400 font-medium">Progres Penyelesaian</span>
-                  <span id="cooperProgressLabel" class="font-mono-num font-bold text-emerald-300">0% (0/0 Sesi)</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
-                  <div id="cooperProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="btnLockCooper" class="btn-primary px-4 py-2 rounded-xl text-xs">Simpan &amp; Kunci Program</button>
-                <button type="button" id="btnUnlockCooper" class="hidden btn-ghost px-4 py-2 rounded-xl text-xs">Buat Baru / Buka Kunci</button>
-                <button type="button" id="btnCompleteCooper" class="btn-gold px-4 py-2 rounded-xl text-xs">Selesaikan &amp; Update Baseline</button>
-                <button type="button" id="btnCopyCooper" class="btn-ghost px-4 py-2 rounded-xl text-xs">Salin Jadwal</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="cooperWeeksContainer" class="space-y-2.5"></div>
         </div>
       </section>
 
@@ -1700,24 +1570,115 @@
               <input id="admName" type="text" class="hud-input w-full rounded-lg px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">E-Wallet</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Info E-Wallet</label>
               <input id="admEwallet" type="text" class="hud-input w-full rounded-lg px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">No. WhatsApp (Format 628...)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Nomor WhatsApp Admin (628...)</label>
               <input id="admWa" type="text" class="hud-input w-full rounded-lg px-3 py-2 text-xs font-mono-num" />
             </div>
           </div>
           <button type="button" id="btnSaveAdminPay" class="btn-primary w-full py-2.5 rounded-xl text-xs">Simpan Pengaturan Pembayaran</button>
-          <!-- Diagnostik Error Firestore -->
-          <div id="adminErrorBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-[11px] text-rose-200 leading-relaxed"></div>
+          <div id="adminErrorBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] text-rose-200 leading-relaxed"></div>
         </div>
 
-        <!-- Daftar Permintaan Pendaftaran -->
+        <!-- Daftar Permintaan Pendaftaran Member -->
         <div class="space-y-2.5">
           <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">Permintaan Pendaftaran Member</h4>
-          <div id="adminReqList" class="space-y-2 text-xs text-slate-400">Belum ada permintaan pendaftaran.</div>
+          <div id="adminReqList" class="space-y-2 text-xs text-slate-400">Memuat data pendaftaran...</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL POP-UP AKSES CEPAT (LANGSUNG DI BERANDA) ==================== -->
+  <div id="quickAccessModal" class="hidden fixed inset-0 z-[104] bg-black/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
+    <div class="help-modal-card hud-card rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+      <!-- Header Pop-up Akses Cepat -->
+      <div class="p-3.5 sm:p-4 border-b border-white/10 bg-black/45 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold uppercase tracking-wider text-cyan-200">Akses Cepat</span>
+          </div>
+          <h3 id="quickModalTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Fitur PaceCraft</h3>
+          <p id="quickModalSubtitle" class="text-[11px] text-slate-400 truncate">Gunakan fitur langsung dari Beranda.</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnQuickModalFull" class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] text-cyan-200 border-cyan-400/30">Layar Penuh</button>
+          <button type="button" id="btnCloseQuickModal" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">Tutup</button>
+        </div>
+      </div>
+
+      <!-- Konten Fitur Interaktif -->
+      <div id="quickAccessModalBody" class="p-3 sm:p-4 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL POP-UP PROGRAM TERSIMPAN (LANGSUNG DI BERANDA) ==================== -->
+  <div id="savedProgramModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="help-modal-card hud-card rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+      <!-- Header Pop-up Program Tersimpan -->
+      <div class="p-4 border-b border-white/10 bg-black/45 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="spModalKindBadge" class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold uppercase tracking-wider text-cyan-200">Program Race</span>
+              <span id="spModalDateBadge" class="font-mono-num text-[10px] text-slate-400"></span>
+            </div>
+            <h3 id="spModalTitle" class="text-base sm:text-lg font-extrabold text-white leading-snug truncate">Program Tersimpan</h3>
+            <p id="spModalSubtitle" class="text-[11px] text-slate-400 mt-0.5">Ceklis sesi langsung di sini tanpa pindah halaman.</p>
+          </div>
+          <button type="button" id="btnCloseSavedProgModal" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 shrink-0">Tutup</button>
+        </div>
+
+        <!-- Progress Bar Real-Time -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-medium">Progres Penyelesaian</span>
+            <span id="spModalProgressLabel" class="font-mono-num font-bold text-emerald-300">0% (0/0 Sesi)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-black/55 overflow-hidden border border-white/10">
+            <div id="spModalProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Jadwal Mingguan Interaktif (Bisa Langsung Ceklis, Buka ?, & Animasi) -->
+      <div id="spModalWeeksContainer" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+
+      <!-- Footer Tombol Aksi Pop-up -->
+      <div class="p-3.5 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnSpModalCopy" class="btn-ghost px-3 py-2 rounded-xl text-xs">Salin Jadwal</button>
+          <button type="button" id="btnSpModalComplete" class="btn-gold px-3.5 py-2 rounded-xl text-xs">Selesaikan &amp; Update Baseline</button>
+          <button type="button" id="btnSpModalDelete" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-400/35 hover:bg-rose-500/25 transition">Hapus</button>
+        </div>
+        <button type="button" id="btnSpModalDone" class="btn-primary px-4 py-2 rounded-xl text-xs">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PEMBERITAHUAN PROGRAM BERHASIL DISIMPAN ==================== -->
+  <div id="programSavedModal" class="hidden fixed inset-0 z-[112] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="help-modal-card hud-card rounded-2xl w-full max-w-md overflow-hidden border border-emerald-400/45 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(52,211,153,0.45)]">
+      <div class="p-4 border-b border-white/10 bg-black/40 flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+            ✓ Program Tersimpan
+          </span>
+          <h3 class="text-base font-extrabold text-white leading-snug">Program Berhasil Disimpan!</h3>
+        </div>
+        <button type="button" id="btnCloseProgramSavedModal" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 shrink-0">Tutup</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="programSavedModalTitle" class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-xs font-bold text-cyan-200 font-mono-num"></div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Program latihan Anda sudah tersimpan dan dapat langsung diakses, dilihat jadwal lengkapnya, serta diceklis progresnya melalui daftar <strong class="text-white">Program Tersimpan</strong> di halaman <strong class="text-cyan-300">Beranda (Profil)</strong>.
+        </p>
+      </div>
+      <div class="p-3.5 border-t border-white/10 bg-black/35 flex flex-wrap gap-2">
+        <button type="button" id="btnStayAfterSave" class="btn-ghost flex-1 py-2.5 px-3 rounded-xl text-xs">Tetap di Sini</button>
+        <button type="button" id="btnGoHomeAfterSave" class="btn-primary flex-1 py-2.5 px-3 rounded-xl text-xs">Buka Halaman Beranda</button>
       </div>
     </div>
   </div>
@@ -2014,6 +1975,7 @@
     /* ==================== 2. STATE APLIKASI ==================== */
     function createDefaultState() {
       return {
+        trainingMode: "race",
         profile: {
           name: "Pelari PaceCraft",
           targetNote: "Konsisten dan bebas cedera",
@@ -2021,10 +1983,9 @@
         },
         hr: { age: 28, rest: 58, method: "hrr" },
         vo2: {
-          method: "vdot",
-          dist: 5, h: 0, m: 26, s: 30,
-          cooperMeters: 2450,
-          manualVal: 44.0,
+          method: "cooper",
+          cooperMeters: 2400,
+          manualVal: 42.4,
           weeks: 12
         },
         race: {
@@ -2070,7 +2031,13 @@
     let lastLocalEditAt = 0;
     let lastRaceCopyText = "";
     let lastCooperCopyText = "";
+    let lastRaceWeeksData = [];
+    let lastCooperWeeksData = [];
+    let activePopupProgId = null;
+    let quickPopupPageId = null;
+    let quickPopupPlaceholder = null;
     let completeTargetKind = "race";
+    let completeTargetProgId = null;
     const renderedSessionGuides = {};
 
     const memoryRequests = [];
@@ -2127,6 +2094,7 @@
       };
 
       return {
+        trainingMode: "race",
         profile: {
           name: p.name,
           targetNote: p.note,
@@ -2164,9 +2132,8 @@
 
       const writeButtons = [
         "btnSaveProfileTop", "btnSaveCloudManual",
-        "btnLockRace", "btnUnlockRace", "btnCompleteRace",
-        "btnLockCooper", "btnUnlockCooper", "btnCompleteCooper",
-        "btnApplyRaceRecWeeks", "btnApplyCooperRecWeeks"
+        "btnLockRace", "btnUnlockRace", "btnNewProgram", "btnCompleteRace",
+        "btnApplyRaceRecWeeks"
       ];
       writeButtons.forEach((id) => {
         const b = $(id);
@@ -2178,19 +2145,65 @@
       if (!isPreviewMode) applyLockUI();
     }
 
+    function isCooperMode() {
+      const selVal = $("tpTargetEvent")?.value;
+      if (selVal) return selVal === "cooper12";
+      return appState.trainingMode === "cooper";
+    }
+
+    function syncTrainingModeUI() {
+      const cooper = $("tpTargetEvent")?.value === "cooper12";
+      appState.trainingMode = cooper ? "cooper" : "race";
+
+      $("raceTargetTimeGroup")?.classList.toggle("hidden", cooper);
+      $("cooperTargetMeterGroup")?.classList.toggle("hidden", !cooper);
+      $("raceBaselineGroup")?.classList.toggle("hidden", cooper);
+      $("cooperBaselineGroup")?.classList.toggle("hidden", !cooper);
+      $("tpFocusWrap")?.classList.toggle("hidden", cooper);
+
+      const weeksInp = $("tpWeeks");
+      if (weeksInp) weeksInp.max = cooper ? "20" : "24";
+
+      const titleEl = $("trainingPanelTitle");
+      if (titleEl) titleEl.textContent = cooper ? "Program Latihan — Tes 12 Menit (Cooper)" : "Program Latihan";
+      const subEl = $("trainingPanelSubtitle");
+      if (subEl) {
+        subEl.textContent = cooper
+          ? "Progresi kecepatan VO2 Max mingguan menuju target jarak lari 12 menit."
+          : "Pilih target Race (5K–FM) atau Tes 12 Menit (Cooper), terkalibrasi VO2 Max & Strength.";
+      }
+      applyLockUI();
+    }
+
+    function hydrateTrainingSharedInputs(mode) {
+      const src = mode === "cooper" ? appState.cooper : appState.race;
+      setInputSafe("tpLevel", src.level, true);
+      setInputSafe("tpWeeks", src.weeks, true);
+      setInputSafe("tpMinMileage", src.minMileage, true);
+      setInputSafe("tpQualityCount", src.qualityCount, true);
+      setInputSafe("tpEasyCount", src.easyCount, true);
+      setInputSafe("tpLongRunKm", src.longRunKm, true);
+      setInputSafe("tpStrengthCount", src.strengthCount, true);
+      setInputSafe("tpStrengthEquip", src.strengthEquip, true);
+      if (mode !== "cooper") {
+        setInputSafe("tpFocus", appState.race.focus, true);
+      }
+    }
+
+    function switchTrainingProgramMode(targetMode) {
+      const isCooper = targetMode === "cooper";
+      appState.trainingMode = isCooper ? "cooper" : "race";
+      setInputSafe("tpTargetEvent", isCooper ? "cooper12" : String(appState.race.targetDist || 10), true);
+      hydrateTrainingSharedInputs(appState.trainingMode);
+      renderActiveTrainingPlan();
+    }
+
     function applyLockUI() {
       if (isPreviewMode) return;
       document.querySelectorAll(".race-lockable").forEach((el) => {
-        el.disabled = !!appState.race.locked;
+        el.disabled = false;
       });
-      $("btnLockRace")?.classList.toggle("hidden", !!appState.race.locked);
-      $("btnUnlockRace")?.classList.toggle("hidden", !appState.race.locked);
-
-      document.querySelectorAll(".cooper-lockable").forEach((el) => {
-        el.disabled = !!appState.cooper.locked;
-      });
-      $("btnLockCooper")?.classList.toggle("hidden", !!appState.cooper.locked);
-      $("btnUnlockCooper")?.classList.toggle("hidden", !appState.cooper.locked);
+      $("btnLockRace")?.classList.remove("hidden");
     }
 
     function goToSubscribe(prefillEmail = "") {
@@ -2243,9 +2256,14 @@
             const parsed = JSON.parse(snap.data().stateJson);
             const def = createDefaultState();
             appState = {
+              trainingMode: parsed.trainingMode === "cooper" ? "cooper" : "race",
               profile: { ...def.profile, ...(parsed.profile || {}) },
               hr: { ...def.hr, ...(parsed.hr || {}) },
-              vo2: { ...def.vo2, ...(parsed.vo2 || {}) },
+              vo2: {
+                ...def.vo2,
+                ...(parsed.vo2 || {}),
+                method: parsed.vo2?.method === "manual" ? "manual" : "cooper"
+              },
               race: { ...def.race, ...(parsed.race || {}) },
               cooper: { ...def.cooper, ...(parsed.cooper || {}) },
               savedPrograms: Array.isArray(parsed.savedPrograms) ? parsed.savedPrograms : []
@@ -2455,34 +2473,48 @@
       return "Dasar / Pemula";
     }
 
+    // Perhitungan 6 Zona Pace Latihan berbasis % vVO2max (acuan 12 mnt 2400 m = 5:00/km)
+    function computePaceZonesFromBase100(basePace100) {
+      const b = clamp(basePace100, 150, 540);
+      return {
+        base100: b,
+        easy:     { fast: b / 0.75, slow: b / 0.65, mid: b / 0.70,  pct: "65–75%" },
+        long:     { fast: b / 0.75, slow: b / 0.65, mid: b / 0.70,  pct: "65–75%" },
+        steady:   { fast: b / 0.85, slow: b / 0.80, mid: b / 0.825, pct: "80–85%" },
+        tempo:    { fast: b / 0.90, slow: b / 0.85, mid: b / 0.875, pct: "85–90%" },
+        interval: { fast: b / 1.00, slow: b / 0.95, mid: b / 0.975, pct: "95–100%" },
+        speed:    { fast: b / 1.15, slow: b / 1.05, mid: b / 1.10,  pct: "105–115%" }
+      };
+    }
+
+    function fmtZoneRange(z) {
+      return `${fmtPace(z.fast)}–${fmtPace(z.slow)}/km`;
+    }
+
     function getVo2TrainingCalibration() {
-      const method = $("vo2Method")?.value || appState.vo2.method || "vdot";
-      let score = 42.5;
+      const rawMethod = $("vo2Method")?.value || appState.vo2.method || "cooper";
+      const method = rawMethod === "manual" ? "manual" : "cooper";
+      let score = 42.4;
+      let equivCooperMeters = 2400;
 
       if (method === "manual") {
-        score = clamp(numVal("vo2ManualVal", appState.vo2.manualVal || 44), 20, 85);
-      } else if (method === "cooper") {
-        const m = clamp(numVal("vo2CooperMeters", appState.vo2.cooperMeters || 2450), 800, 4800);
-        score = clamp((m - 504.9) / 44.73, 20, 85);
+        score = clamp(numVal("vo2ManualVal", appState.vo2.manualVal || 42.4), 20, 85);
+        equivCooperMeters = clamp(score * 44.73 + 504.9, 800, 5200);
       } else {
-        const d = Math.max(0.8, numVal("vo2Dist", appState.vo2.dist || 5));
-        const h = Math.max(0, numVal("vo2H", 0));
-        const m = Math.max(0, numVal("vo2M", 0));
-        const s = Math.max(0, numVal("vo2S", 0));
-        const total = Math.max(120, h * 3600 + m * 60 + s);
-        score = computeVdotFromRace(d, total);
+        equivCooperMeters = clamp(numVal("vo2CooperMeters", appState.vo2.cooperMeters || 2400), 800, 5000);
+        score = clamp((equivCooperMeters - 504.9) / 44.73, 20, 85);
       }
 
-      const disc = 0.182258 * 0.182258 - 4 * 0.000104 * (-4.60 - score);
-      const vVo2 = (-0.182258 + Math.sqrt(Math.max(0.01, disc))) / (2 * 0.000104);
-      const vVo2Pace = 60000 / Math.max(110, vVo2);
-
+      // 100% vVO2max pace (untuk 2400 m dalam 12 menit = 300 dtk/km = 5:00/km)
+      const vVo2Pace = 720 / (equivCooperMeters / 1000);
+      const zoneRanges = computePaceZonesFromBase100(vVo2Pace);
       const paces = {
-        easy: vVo2Pace / 0.72,
-        marathon: vVo2Pace / 0.81,
-        tempo: vVo2Pace / 0.87,
-        interval: vVo2Pace / 0.97,
-        speed: vVo2Pace / 1.04
+        easy: zoneRanges.easy.mid,
+        long: zoneRanges.long.mid,
+        steady: zoneRanges.steady.mid,
+        tempo: zoneRanges.tempo.mid,
+        interval: zoneRanges.interval.mid,
+        speed: zoneRanges.speed.mid
       };
 
       const intensityFactor = clamp(0.84 + (score - 35) * 0.012, 0.80, 1.25);
@@ -2495,8 +2527,10 @@
       return {
         method,
         score,
+        equivCooperMeters,
         cat: getVo2Category(score),
         vVo2Pace,
+        zoneRanges,
         paces,
         intensityFactor,
         intensityTier,
@@ -2507,21 +2541,17 @@
     }
 
     function renderVo2() {
-      const method = $("vo2Method")?.value || appState.vo2.method || "vdot";
+      const rawMethod = $("vo2Method")?.value || appState.vo2.method || "cooper";
+      const method = rawMethod === "manual" ? "manual" : "cooper";
       const weeks = clamp(Math.round(numVal("vo2Weeks", appState.vo2.weeks || 12)), 4, 24);
 
-      $("vo2VdotInputs").classList.toggle("hidden", method !== "vdot");
-      $("vo2CooperInputs").classList.toggle("hidden", method !== "cooper");
-      $("vo2ManualInputs").classList.toggle("hidden", method !== "manual");
+      $("vo2CooperInputs")?.classList.toggle("hidden", method !== "cooper");
+      $("vo2ManualInputs")?.classList.toggle("hidden", method !== "manual");
 
       appState.vo2 = {
         method,
-        dist: numVal("vo2Dist", 5),
-        h: numVal("vo2H", 0),
-        m: numVal("vo2M", 0),
-        s: numVal("vo2S", 0),
-        cooperMeters: numVal("vo2CooperMeters", 2450),
-        manualVal: numVal("vo2ManualVal", 44.0),
+        cooperMeters: numVal("vo2CooperMeters", 2400),
+        manualVal: numVal("vo2ManualVal", 42.4),
         weeks
       };
 
@@ -2538,23 +2568,35 @@
       $("vo2TierOut").textContent = cal.intensityTier;
       $("vo2ProjEnd").textContent = `Proyeksi: ${projEnd.toFixed(1)}`;
       $("vo2CurveLabel").textContent = `${weeks} Minggu (${cal.score.toFixed(1)} → ${projEnd.toFixed(1)})`;
+      if ($("vo2Base100Badge")) {
+        $("vo2Base100Badge").textContent = `100% vVO₂max: ${fmtPace(cal.vVo2Pace)}/km (${Math.round(cal.equivCooperMeters)} m)`;
+      }
 
+      const zr = cal.zoneRanges;
       $("vo2PaceZonesGrid").innerHTML = `
         <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/25">
-          <div class="text-[10px] text-emerald-300 font-sans font-bold">Easy / Aerobic</div>
-          <div class="text-sm font-bold text-white mt-0.5">${fmtPace(cal.paces.easy)}/km</div>
+          <div class="text-[10px] text-emerald-300 font-sans font-bold">Easy Run (${zr.easy.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.easy)}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-teal-500/10 border border-teal-400/25">
+          <div class="text-[10px] text-teal-300 font-sans font-bold">Long Run (${zr.long.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.long)}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-400/25">
+          <div class="text-[10px] text-sky-300 font-sans font-bold">Steady Run (${zr.steady.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.steady)}</div>
         </div>
         <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-400/25">
-          <div class="text-[10px] text-cyan-300 font-sans font-bold">Tempo / Threshold</div>
-          <div class="text-sm font-bold text-white mt-0.5">${fmtPace(cal.paces.tempo)}/km</div>
+          <div class="text-[10px] text-cyan-300 font-sans font-bold">Tempo Run (${zr.tempo.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.tempo)}</div>
         </div>
         <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/25">
-          <div class="text-[10px] text-amber-300 font-sans font-bold">Interval VO2</div>
-          <div class="text-sm font-bold text-white mt-0.5">${fmtPace(cal.paces.interval)}/km</div>
+          <div class="text-[10px] text-amber-300 font-sans font-bold">Interval VO₂max (${zr.interval.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.interval)}</div>
         </div>
         <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-400/25">
-          <div class="text-[10px] text-rose-300 font-sans font-bold">Speed / Rep</div>
-          <div class="text-sm font-bold text-white mt-0.5">${fmtPace(cal.paces.speed)}/km</div>
+          <div class="text-[10px] text-rose-300 font-sans font-bold">Repetition / Speed (${zr.speed.pct})</div>
+          <div class="text-sm font-bold text-white mt-0.5">${fmtZoneRange(zr.speed)}</div>
         </div>
       `;
 
@@ -3815,6 +3857,96 @@
       return { label: "Menengah", repScale: 1.0, deloadEvery: 4, volStart: 0.75, lrStart: 0.68, restDelta: 0, paceSafeSec: 0 };
     }
 
+    /* ==================== 8B. KALIBRASI PACE LATIHAN (% vVO2MAX PROGRESIF SESUAI TARGET) ==================== */
+    function buildGoalVo2PaceModel({ kind, targetDist = 10, targetSec = 3000, targetMeters = 2800, curDist = 5, curSec = 1680, curMeters = 2400, vo2Cal, diff }) {
+      const vo2Cur = vo2Cal.score;
+      const startBase100 = vo2Cal.vVo2Pace; // 100% vVO2max saat ini (mis. 2400 m -> 5:00/km)
+
+      let targetPace = 300;
+      let targetVo2 = vo2Cur;
+      let targetBase100 = startBase100;
+      let startPace = startBase100;
+
+      if (kind === "cooper") {
+        targetPace = 720 / (targetMeters / 1000);
+        targetVo2 = clamp((targetMeters - 504.9) / 44.73, 20, 85);
+        targetBase100 = targetPace;
+        // Mulai dari yang tidak lebih cepat dari target agar progresi selalu menajam atau stabil
+        startPace = Math.max(targetPace, 720 / (curMeters / 1000));
+      } else {
+        targetPace = targetSec / targetDist;
+        targetVo2 = computeVdotFromRace(targetDist, targetSec);
+        const targetEquivMeters = clamp(targetVo2 * 44.73 + 504.9, 800, 5200);
+        targetBase100 = 720 / (targetEquivMeters / 1000);
+        const eventPct = targetDist <= 5.5 ? 0.935 : targetDist <= 12 ? 0.895 : targetDist <= 25 ? 0.840 : 0.795;
+        const vo2PredGoalPace = startBase100 / eventPct;
+        const baselineEquivPace = (curSec * Math.pow(targetDist / curDist, 1.06)) / targetDist;
+        // Jika baseline lebih lambat dari target, jangkar minggu awal tidak boleh lebih cepat dari targetPace
+        const blendedStart = baselineEquivPace * 0.50 + vo2PredGoalPace * 0.50;
+        startPace = baselineEquivPace > targetPace
+          ? Math.max(targetPace, Math.min(baselineEquivPace, blendedStart < targetPace ? baselineEquivPace : blendedStart))
+          : targetPace;
+      }
+
+      const vo2Gap = targetVo2 - vo2Cur;
+      let readinessLabel = "VO2 Max Siap";
+      let readinessClass = "bg-emerald-500/15 text-emerald-300 border-emerald-400/35";
+      if (vo2Gap > 7.0) {
+        readinessLabel = `Gap VO2 +${vo2Gap.toFixed(1)} (Agresif • Bertahap)`;
+        readinessClass = "bg-rose-500/20 text-rose-300 border-rose-400/40";
+      } else if (vo2Gap > 3.5) {
+        readinessLabel = `Gap VO2 +${vo2Gap.toFixed(1)} (Menantang)`;
+        readinessClass = "bg-amber-500/20 text-amber-300 border-amber-400/40";
+      } else if (vo2Gap > 0.5) {
+        readinessLabel = `Gap VO2 +${vo2Gap.toFixed(1)} (Realistis)`;
+        readinessClass = "bg-cyan-500/15 text-cyan-200 border-cyan-400/35";
+      }
+
+      // Acuan pace % vVO2max TIDAK BOLEH melambat dari Minggu 1 ke Puncak:
+      // - Bila target menuntut VO2 Max lebih tinggi (targetBase100 < startBase100), menajam bertahap dengan batas aman.
+      // - Bila VO2 Max data sudah >= kebutuhan target, pertahankan & tingkatkan halus (~2%) agar kebugaran tetap naik.
+      const safetyAtten = vo2Gap > 0 ? clamp(1 - Math.max(0, vo2Gap - 5) * 0.04, 0.65, 1.0) : 1.0;
+      const effectiveTargetBase100 = targetBase100 < startBase100
+        ? startBase100 + (targetBase100 - startBase100) * safetyAtten
+        : startBase100 * 0.98;
+
+      const getWeekPaces = (trainProg, isTaper, totalWeeks) => {
+        const progFrac = totalWeeks <= 2 ? 1 : clamp(trainProg, 0, 1);
+        const wkBase100 = isTaper
+          ? effectiveTargetBase100
+          : (startBase100 + (effectiveTargetBase100 - startBase100) * progFrac);
+        const zones = computePaceZonesFromBase100(wkBase100);
+        const wkRacePace = isTaper
+          ? targetPace
+          : (startPace + (targetPace - startPace) * progFrac);
+
+        return {
+          wkBase100,
+          wkRacePace,
+          zones,
+          pEasy: zones.easy.mid,
+          pLong: zones.long.mid,
+          pSteady: zones.steady.mid,
+          pTempo: zones.tempo.mid,
+          pInt: zones.interval.mid,
+          pSpeed: zones.speed.mid
+        };
+      };
+
+      return {
+        vo2Cur,
+        targetVo2,
+        vo2Gap,
+        readinessLabel,
+        readinessClass,
+        startBase100,
+        targetBase100: effectiveTargetBase100,
+        startPace,
+        targetPace,
+        getWeekPaces
+      };
+    }
+
     function evaluateDurationAndDifficulty({ kind, gapPct, weeks, level, eventDistKm = 10 }) {
       const lvl = getLevelProfile(level);
       const maxW = kind === "race" ? 24 : 20;
@@ -3891,7 +4023,7 @@
       return slots;
     }
 
-    function renderWeeksAccordion(containerId, weeksData, kind, checkedMap) {
+    function renderWeeksAccordion(containerId, weeksData, kind, checkedMap, options = {}) {
       const el = $(containerId);
       if (!el) return;
 
@@ -3905,6 +4037,7 @@
 
       const visibleWeeks = isPreviewMode ? weeksData.slice(0, 1) : weeksData;
       const prefix = kind === "race" ? "r" : "c";
+      const progIdAttr = options.progId ? ` data-prog-id="${escapeHtml(options.progId)}"` : "";
 
       let html = visibleWeeks.map((wk, wIdx) => {
         const sessHtml = wk.sessions.map((s, dIdx) => {
@@ -3918,7 +4051,8 @@
           }
 
           const key = `${prefix}-w${wk.weekNum}-d${dIdx}`;
-          renderedSessionGuides[key] = {
+          const guideKey = options.progId ? `sp-${options.progId}-${key}` : key;
+          renderedSessionGuides[guideKey] = {
             kind,
             weekNum: wk.weekNum,
             phase: wk.phase,
@@ -3960,7 +4094,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <label class="flex items-start gap-2.5 cursor-pointer">
                     <input type="checkbox" class="sess-check mt-0.5 accent-yellow-400 w-4 h-4 rounded"
-                      data-sess-kind="${kind}" data-sess-key="${key}" ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
+                      data-sess-kind="${kind}" data-sess-key="${key}"${progIdAttr} ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
                     <div>
                       <div class="text-xs font-bold ${checked ? "line-through text-emerald-300" : "text-white"}">${escapeHtml(s.day)}: ${escapeHtml(s.title)}</div>
                       <div class="text-[11px] font-mono-num text-violet-300 mt-0.5">${escapeHtml(s.metaText)}</div>
@@ -3968,7 +4102,7 @@
                   </label>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
-                    <button type="button" data-sess-guide="${key}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
+                    <button type="button" data-sess-guide="${guideKey}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
                   </div>
                 </div>
                 <div class="pl-6 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
@@ -4001,7 +4135,7 @@
               <div class="flex items-start justify-between gap-2">
                 <label class="flex items-start gap-2.5 cursor-pointer">
                   <input type="checkbox" class="sess-check mt-0.5 accent-cyan-400 w-4 h-4 rounded"
-                    data-sess-kind="${kind}" data-sess-key="${key}" ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
+                    data-sess-kind="${kind}" data-sess-key="${key}"${progIdAttr} ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
                   <div>
                     <div class="text-xs font-bold ${checked ? "line-through text-emerald-300" : (s.type === "test" ? "text-amber-200" : "text-white")}">${escapeHtml(s.day)}: ${escapeHtml(s.title)}</div>
                     <div class="text-[11px] font-mono-num text-cyan-300 mt-0.5">Total ${s.km.toFixed(1)} km • Target HR: ${escapeHtml(s.hrText)}</div>
@@ -4009,7 +4143,7 @@
                 </label>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
-                  <button type="button" data-sess-guide="${key}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
+                  <button type="button" data-sess-guide="${guideKey}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
                 </div>
               </div>
               <div class="pl-6 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
@@ -4062,10 +4196,16 @@
         });
       });
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      const lbl = $(kind === "race" ? "raceProgressLabel" : "cooperProgressLabel");
-      const bar = $(kind === "race" ? "raceProgressBar" : "cooperProgressBar");
+      const lbl = $("raceProgressLabel");
+      const bar = $("raceProgressBar");
       if (lbl) lbl.textContent = `${pct}% (${done}/${total} Sesi)`;
       if (bar) bar.style.width = `${pct}%`;
+    }
+
+    function renderActiveTrainingPlan() {
+      syncTrainingModeUI();
+      if (isCooperMode()) renderCooperPlan();
+      else renderTrainingPlan();
     }
 
     /* ==================== 9. PROGRAM LATIHAN RACE (PROGRESIF + VO2 SYNC + STRENGTH) ==================== */
@@ -4104,17 +4244,26 @@
       const targetSec = Math.max(300, targetH * 3600 + targetM * 60 + targetS);
       const targetPace = targetSec / targetDist;
       const curSec = Math.max(120, curH * 3600 + curM * 60 + curS);
+      const curAvgPace = curSec / curDist;
+      if ($("tpTargetAvgPaceBadge")) $("tpTargetAvgPaceBadge").textContent = `Pace Rata-Rata: ${fmtPace(targetPace)}/km`;
+      if ($("tpBaseAvgPaceBadge")) $("tpBaseAvgPaceBadge").textContent = `Pace Rata-Rata: ${fmtPace(curAvgPace)}/km`;
+
       const equivStartSec = curSec * Math.pow(targetDist / curDist, 1.06);
-      const startPace = equivStartSec / targetDist;
+      const baseStartPace = equivStartSec / targetDist;
+      const eventPct = targetDist <= 5.5 ? 0.935 : targetDist <= 12 ? 0.895 : targetDist <= 25 ? 0.840 : 0.795;
+      const vo2PredStartPace = vo2Cal.vVo2Pace / eventPct;
+      const startPace = baseStartPace * 0.55 + vo2PredStartPace * 0.45;
       const gapPct = Math.max(0, ((startPace - targetPace) / Math.max(1, startPace)) * 100);
       const diff = evaluateDurationAndDifficulty({
         kind: "race", gapPct, weeks, level, eventDistKm: targetDist
       });
+      const paceModel = buildGoalVo2PaceModel({
+        kind: "race", targetDist, targetSec, curDist, curSec, vo2Cal, diff
+      });
 
       $("raceLevelBadge").textContent = `Level: ${lvl.label} • ${diff.difficultyLabel}`;
-      $("raceVo2HudMain").textContent = `VO2 Max ${vo2Cal.score.toFixed(1)} (${vo2Cal.cat}) • Intensitas ${vo2Cal.intensityTier}`;
+      $("raceVo2HudMain").textContent = `VO2 Max Data ${vo2Cal.score.toFixed(1)} (${vo2Cal.cat}) • Intensitas ${vo2Cal.intensityTier}`;
       $("raceScheduleSummary").textContent = `${qualityCount + easyCount + 1} Lari (${qualityCount} Inti + 1 LR + ${easyCount} Easy)${strengthCount > 0 ? ` + ${strengthCount} Strength` : ""}`;
-      $("raceVo2HudPaces").textContent = `Zona Pace VO2: Easy ${fmtPace(vo2Cal.paces.easy)} • Tempo ${fmtPace(vo2Cal.paces.tempo)} • Interval ${fmtPace(vo2Cal.paces.interval)} • Speed ${fmtPace(vo2Cal.paces.speed)}`;
 
       const raceDiffBadge = $("raceDiffBadge");
       if (raceDiffBadge) {
@@ -4124,10 +4273,6 @@
       const raceAdvText = $("raceDurationAdviceText");
       if (raceAdvText) {
         raceAdvText.innerHTML = `Saran durasi: <strong class="font-mono-num text-amber-300">${diff.recMin}–${diff.recMax} Minggu</strong> (Optimal <strong class="font-mono-num text-cyan-300">${diff.recIdeal} Mgg</strong> • Gap kecepatan ${gapPct.toFixed(1)}%). ${escapeHtml(diff.adviceNote)}`;
-      }
-      const raceDiffDetail = $("raceDiffDetail");
-      if (raceDiffDetail) {
-        raceDiffDetail.textContent = `Faktor Level (${lvl.label}) × Durasi (${weeks} mgg) = Indeks Kesulitan ${Math.round(diff.combinedDiff * 100)}% • Volume ${Math.round(diff.volScale * 100)}% • Jeda ${diff.restAdjSec >= 0 ? "+" : ""}${diff.restAdjSec} dtk`;
       }
       const btnApplyRace = $("btnApplyRaceRecWeeks");
       if (btnApplyRace) {
@@ -4148,21 +4293,25 @@
         const isTaper = w === weeks;
         const isPreTaper = w === weeks - 1 && weeks >= 4;
         const isDeload = weeks >= 6 && !isTaper && !isPreTaper && w % lvl.deloadEvery === 0;
+        const phase = isTaper
+          ? "Taper & Hari Race"
+          : isDeload
+            ? "Deload (Pemulihan)"
+            : isPreTaper
+              ? "Peak / Pra-Taper"
+              : trainProg < 0.35
+                ? "Fondasi Aerobik"
+                : trainProg < 0.72
+                  ? "Build / Peningkatan"
+                  : "Peak Spesifik";
 
-        let phase = "Fondasi Aerobik";
-        if (isTaper) phase = `Taper & Pelaksanaan Race (${distLabel})`;
-        else if (isDeload) phase = "Deload (Pemulihan)";
-        else if (isPreTaper || prog >= 0.72) phase = "Puncak & Simulasi Race Pace";
-        else if (w > 1) phase = "Pengembangan Intensitas & Ritme";
-
-        const paceFrac = weeks <= 2 ? 1 : (diff.startPaceFrac + (1 - diff.startPaceFrac) * trainProg);
-        const wkRacePace = isTaper ? targetPace : (startPace + (targetPace - startPace) * paceFrac);
-        const pEasy = Math.max(wkRacePace + 45, (vo2Cal.paces.easy * 0.5) + ((wkRacePace + 58) * 0.5));
-        const pTempo = (targetDist <= 10
-          ? wkRacePace + (targetDist <= 5 ? 16 : 6)
-          : Math.min(wkRacePace - 10, (wkRacePace * 0.75 + vo2Cal.paces.tempo * 0.25))) + diff.paceAdjSec;
-        const pInt = Math.max(145, (targetDist <= 5 ? wkRacePace - 8 : pTempo - 16) + Math.round(diff.paceAdjSec * 0.7));
-        const pSpeed = Math.max(138, pInt - 12);
+        const { wkRacePace, zones, pEasy, pSteady, pTempo, pInt, pSpeed } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
+        const rEasy = fmtZoneRange(zones.easy);
+        const rLong = fmtZoneRange(zones.long);
+        const rSteady = fmtZoneRange(zones.steady);
+        const rTempo = fmtZoneRange(zones.tempo);
+        const rInt = fmtZoneRange(zones.interval);
+        const rSpeed = fmtZoneRange(zones.speed);
 
         let finalSessions = [];
 
@@ -4248,18 +4397,18 @@
                 const exactKm = +(reps * fastKm + (reps - 1) * jogKm).toFixed(1);
                 return {
                   tag: "Interval VO2", t: "Norwegian 4×4 Menit / VO2 Interval", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×4 mnt di pace ${fmtPace(pInt)}/km (jog pemulihan ${restJog + 30} dtk antar rep)`
+                  m: `${reps}×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan ${restJog + 30} dtk antar rep)`
                 };
               }
               case 1: {
-                const avgTempoPace = pTempo + 1.5;
+                const avgTempoPace = pTempo;
                 const maxMin = isDeload ? 28 : clamp(Math.round(48 * diff.repMult), 30, 60);
                 let tempoMin = clamp(Math.round((adjTargetKm * avgTempoPace) / 60), 12, maxMin);
                 if (tempoMin % 2 !== 0) tempoMin += 1;
                 const exactKm = +((tempoMin * 60) / avgTempoPace).toFixed(1);
                 return {
                   tag: "Threshold", t: "Cut-Down Tempo Progresif", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${tempoMin} mnt tempo (${tempoMin / 2} mnt awal ${fmtPace(pTempo + 8)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(pTempo - 5)}/km)`
+                  m: `${tempoMin} mnt tempo (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km)`
                 };
               }
               case 2: {
@@ -4274,17 +4423,17 @@
                 }
                 return {
                   tag: "Speed", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm,
-                  m: `Piramida ${seq} di pace ${fmtPace(pInt)}–${fmtPace(pSpeed)}/km (istirahat jog 200m antar rep)`
+                  m: `Piramida ${seq} di zona Speed/Rep ${rSpeed} (istirahat jog 200m antar rep)`
                 };
               }
               case 3: {
-                const blockKm = (120 / (pTempo - 8)) + (120 / (pTempo + 12));
+                const blockKm = (120 / zones.tempo.fast) + (120 / zones.steady.slow);
                 const maxBlocks = isDeload ? 5 : clamp(Math.round(8 * diff.repMult), 5, 10);
                 const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, maxBlocks);
                 const exactKm = +(blocks * blockKm).toFixed(1);
                 return {
                   tag: "Lactate", t: "Over-Under Lactate Clearance", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${blocks} blok × (2 mnt pace ${fmtPace(pTempo - 8)}/km + 2 mnt pace ${fmtPace(pTempo + 12)}/km tanpa berhenti)`
+                  m: `${blocks} blok × (2 mnt Tempo ${fmtPace(zones.tempo.fast)}/km + 2 mnt Steady ${fmtPace(zones.steady.slow)}/km tanpa berhenti)`
                 };
               }
               case 4: {
@@ -4293,7 +4442,7 @@
                 const exactKm = +(rounds * roundKm).toFixed(1);
                 return {
                   tag: "Fartlek", t: "Mona Fartlek (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${rounds > 1 ? "2 set × (" : ""}2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk${rounds > 1 ? ")" : ""} cepat di ${fmtPace(pInt)}/km dengan float jog durasi sama`
+                  m: `${rounds > 1 ? "2 set × (" : ""}2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk${rounds > 1 ? ")" : ""} cepat di ${rInt} dengan float jog ${rEasy}`
                 };
               }
               case 5: {
@@ -4303,7 +4452,7 @@
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
                   tag: "VO2 Speed", t: "Billat 30-30s vVO2max", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×(30 dtk cepat ${fmtPace(pSpeed)}/km + 30 dtk jog aktif ${fmtPace(pEasy)}/km)`
+                  m: `${reps}×(30 dtk cepat ${rSpeed} + 30 dtk jog aktif ${rEasy})`
                 };
               }
               default: {
@@ -4331,10 +4480,10 @@
             if (slot === "long") {
               const lrStyle = w % 3 === 0 ? "Fast-Finish Long Run" : w % 3 === 1 ? "Aerobic Steady Long Run" : "Negative-Split Long Run";
               const lrDetail = w % 3 === 0
-                ? `${(wkLrKm * 0.75).toFixed(1)} km easy ${fmtPace(pEasy)}/km + ${(wkLrKm * 0.25).toFixed(1)} km finis kuat di ${fmtPace(pTempo + 8)}/km`
+                ? `${(wkLrKm * 0.75).toFixed(1)} km Long Run ${rLong} + ${(wkLrKm * 0.25).toFixed(1)} km finis kuat Steady ${rSteady}`
                 : w % 3 === 2
-                  ? `Paruh 1 di ${fmtPace(pEasy + 6)}/km, Paruh 2 menajam ke ${fmtPace(pEasy - 10)}/km`
-                  : `Lari stabil ${wkLrKm.toFixed(1)} km di pace ${fmtPace(pEasy)}/km, jaga irama napas`;
+                  ? `Paruh 1 Long Run santai ${fmtPace(zones.long.slow)}/km, Paruh 2 menajam ke Steady ${rSteady}`
+                  : `Lari stabil ${wkLrKm.toFixed(1)} km di zona Long Run ${rLong}, jaga irama napas`;
               return {
                 day, type: "long", tag: "Long Run", title: lrStyle,
                 km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str,
@@ -4352,7 +4501,7 @@
                 title: addStrides ? "Easy Run + 4×80m Strides" : "Recovery Aerobic Run",
                 km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "5 mnt mobilitas sendi + pemanasan dinamis",
-                main: `${eKm.toFixed(1)} km santai di pace ${fmtPace(pEasy)}/km${addStrides ? " diakhiri 4×80m strides lincah" : " fokus pemulihan otot"}`,
+                main: `${eKm.toFixed(1)} km santai di zona Easy ${rEasy}${addStrides ? " diakhiri 4×80m strides lincah" : " fokus pemulihan otot"}`,
                 cd: "5 mnt jalan santai + peregangan ringan"
               };
             }
@@ -4383,7 +4532,7 @@
         const totalKm = finalSessions.reduce((a, b) => a + (b.km || 0), 0);
         const paceHint = isTaper
           ? `Hari Race: ${distLabel} target ${fmtHMS(targetSec)} (${fmtPace(targetPace)}/km)`
-          : `Target Progresi Pace: ${fmtPace(wkRacePace)}/km`;
+          : `Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt}`;
         weeksData.push({ weekNum: w, phase, totalKm, paceHint, sessions: finalSessions });
 
         copyLines.push(`\nMinggu ${w} [${phase}] — ${totalKm.toFixed(1)} km (${paceHint})`);
@@ -4406,23 +4555,24 @@
       }
 
       lastRaceCopyText = copyLines.join("\n");
+      lastRaceWeeksData = weeksData;
       renderWeeksAccordion("raceWeeksContainer", weeksData, "race", appState.race.checked || {});
       updateProgressBar("race", weeksData, appState.race.checked || {});
       renderProfileSummary();
     }
 
-    /* ==================== 10. PROGRAM 12 MENIT / COOPER (PROGRESIF + VO2 SYNC + STRENGTH + MINGGU TES) ==================== */
+    /* ==================== 10. PROGRAM 12 MENIT / COOPER (TERPADU DI HALAMAN PROGRAM LATIHAN) ==================== */
     function renderCooperPlan() {
       const curMeters = Math.max(500, numVal("cpCurMeters", appState.cooper.curMeters || 2400));
       const targetMeters = Math.max(600, numVal("cpTargetMeters", appState.cooper.targetMeters || 2800));
-      const level = $("cpLevel")?.value || appState.cooper.level || "menengah";
-      const weeks = clamp(Math.round(numVal("cpWeeks", appState.cooper.weeks || 8)), 4, 20);
-      const minMileage = Math.max(5, numVal("cpMinMileage", appState.cooper.minMileage || 20));
-      const qualityCount = clamp(Math.round(numVal("cpQualityCount", appState.cooper.qualityCount || 2)), 1, 3);
-      const easyCount = clamp(Math.round(numVal("cpEasyCount", appState.cooper.easyCount ?? 1)), 0, 3);
-      const longRunKm = Math.max(1, numVal("cpLongRunKm", appState.cooper.longRunKm || 10));
-      const strengthCount = clamp(Math.round(numVal("cpStrengthCount", appState.cooper.strengthCount ?? 2)), 0, 3);
-      const strengthEquip = $("cpStrengthEquip")?.value || appState.cooper.strengthEquip || "dumbbell";
+      const level = $("tpLevel")?.value || appState.cooper.level || "menengah";
+      const weeks = clamp(Math.round(numVal("tpWeeks", appState.cooper.weeks || 8)), 4, 20);
+      const minMileage = Math.max(5, numVal("tpMinMileage", appState.cooper.minMileage || 20));
+      const qualityCount = clamp(Math.round(numVal("tpQualityCount", appState.cooper.qualityCount || 2)), 1, 3);
+      const easyCount = clamp(Math.round(numVal("tpEasyCount", appState.cooper.easyCount ?? 1)), 0, 3);
+      const longRunKm = Math.max(1, numVal("tpLongRunKm", appState.cooper.longRunKm || 10));
+      const strengthCount = clamp(Math.round(numVal("tpStrengthCount", appState.cooper.strengthCount ?? 2)), 0, 3);
+      const strengthEquip = $("tpStrengthEquip")?.value || appState.cooper.strengthEquip || "dumbbell";
 
       appState.cooper = {
         ...appState.cooper,
@@ -4437,33 +4587,37 @@
       const vo2Cal = getVo2TrainingCalibration();
 
       const targetPace = 720 / (targetMeters / 1000);
+      const curAvgPace = 720 / (curMeters / 1000);
+      if ($("tpTargetAvgPaceBadge")) $("tpTargetAvgPaceBadge").textContent = `Pace Rata-Rata: ${fmtPace(targetPace)}/km`;
+      if ($("tpBaseAvgPaceBadge")) $("tpBaseAvgPaceBadge").textContent = `Pace Rata-Rata: ${fmtPace(curAvgPace)}/km`;
+
       const targetLap400 = targetPace * 0.4;
       const targetLaps = (targetMeters / 400).toFixed(1);
-      const gapMeters = Math.max(0, targetMeters - curMeters);
-      const gapPct = (gapMeters / Math.max(500, curMeters)) * 100;
+      const vo2PredCooperMeters = clamp(Math.round((vo2Cal.score * 44.73 + 504.9) / 10) * 10, 800, 4800);
+      const blendedCurMeters = Math.round((curMeters * 0.55 + vo2PredCooperMeters * 0.45) / 10) * 10;
+      const gapMeters = Math.max(0, targetMeters - blendedCurMeters);
+      const gapPct = (gapMeters / Math.max(500, blendedCurMeters)) * 100;
       const diff = evaluateDurationAndDifficulty({
         kind: "cooper", gapPct, weeks, level
       });
+      const paceModel = buildGoalVo2PaceModel({
+        kind: "cooper", targetMeters, curMeters, vo2Cal, diff
+      });
 
-      $("cooperLevelBadge").textContent = `Level: ${lvl.label} • ${diff.difficultyLabel}`;
-      $("cooperVo2HudMain").textContent = `Target ${targetMeters} m (${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m) • Tes di Minggu ${weeks}`;
-      $("cooperScheduleSummary").textContent = `${qualityCount + easyCount + 1} Lari (${qualityCount} Inti + 1 LR + ${easyCount} Easy)${strengthCount > 0 ? ` + ${strengthCount} Strength` : ""}`;
-      $("cooperVo2HudPaces").textContent = `VO2 Max ${vo2Cal.score.toFixed(1)} • Easy ${fmtPace(vo2Cal.paces.easy)} • Tempo ${fmtPace(vo2Cal.paces.tempo)} • Interval ${fmtPace(vo2Cal.paces.interval)} • Speed ${fmtPace(vo2Cal.paces.speed)}`;
+      $("raceLevelBadge").textContent = `Level: ${lvl.label} • ${diff.difficultyLabel}`;
+      $("raceVo2HudMain").textContent = `Target ${targetMeters} m (${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m) • Tes di Minggu ${weeks}`;
+      $("raceScheduleSummary").textContent = `${qualityCount + easyCount + 1} Lari (${qualityCount} Inti + 1 LR + ${easyCount} Easy)${strengthCount > 0 ? ` + ${strengthCount} Strength` : ""}`;
 
-      const cpDiffBadge = $("cooperDiffBadge");
+      const cpDiffBadge = $("raceDiffBadge");
       if (cpDiffBadge) {
         cpDiffBadge.className = `px-2 py-0.5 rounded-md border text-[10px] font-bold ${diff.badgeClass}`;
         cpDiffBadge.textContent = `${diff.statusLabel} • Kesulitan ${diff.difficultyLabel}`;
       }
-      const cpAdvText = $("cooperDurationAdviceText");
+      const cpAdvText = $("raceDurationAdviceText");
       if (cpAdvText) {
         cpAdvText.innerHTML = `Saran durasi: <strong class="font-mono-num text-amber-300">${diff.recMin}–${diff.recMax} Minggu</strong> (Optimal <strong class="font-mono-num text-cyan-300">${diff.recIdeal} Mgg</strong> • Kenaikan +${gapMeters}m / ${gapPct.toFixed(1)}%). ${escapeHtml(diff.adviceNote)}`;
       }
-      const cpDiffDetail = $("cooperDiffDetail");
-      if (cpDiffDetail) {
-        cpDiffDetail.textContent = `Faktor Level (${lvl.label}) × Durasi (${weeks} mgg) = Indeks Kesulitan ${Math.round(diff.combinedDiff * 100)}% • Volume ${Math.round(diff.volScale * 100)}% • Jeda ${diff.restAdjSec >= 0 ? "+" : ""}${diff.restAdjSec} dtk`;
-      }
-      const btnApplyCooper = $("btnApplyCooperRecWeeks");
+      const btnApplyCooper = $("btnApplyRaceRecWeeks");
       if (btnApplyCooper) {
         btnApplyCooper.dataset.recWeeks = String(diff.recIdeal);
         btnApplyCooper.textContent = weeks === diff.recIdeal ? `Sudah Optimal (${diff.recIdeal} Mgg)` : `Terapkan ${diff.recIdeal} Mgg`;
@@ -4481,21 +4635,28 @@
         const isTaper = w === weeks;
         const isPreTaper = w === weeks - 1 && weeks >= 4;
         const isDeload = weeks >= 6 && !isTaper && !isPreTaper && w % lvl.deloadEvery === 0;
+        const phase = isTaper
+          ? "Taper & Hari Tes 12 Menit"
+          : isDeload
+            ? "Deload (Pemulihan)"
+            : isPreTaper
+              ? "Peak / Pra-Taper"
+              : trainProg < 0.35
+                ? "Fondasi Kecepatan"
+                : trainProg < 0.72
+                  ? "Build VO2 Max"
+                  : "Peak Spesifik 12 Menit";
 
-        let phase = "Adaptasi & Fondasi Kecepatan";
-        if (isTaper) phase = "Taper & Pelaksanaan Tes 12 Menit";
-        else if (isDeload) phase = "Deload (Pemulihan)";
-        else if (isPreTaper || prog >= 0.70) phase = "Puncak & Simulasi Pace Target";
-        else if (w > 1) phase = "Peningkatan VO2 Max Spesifik";
-
-        const distFrac = weeks <= 2 ? 1 : (diff.startPaceFrac + (1 - diff.startPaceFrac) * trainProg);
+        const { wkRacePace: wkCooperPace, zones, pEasy, pSteady, pTempo, pInt, pSpeed: pFast } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
+        const rEasy = fmtZoneRange(zones.easy);
+        const rLong = fmtZoneRange(zones.long);
+        const rSteady = fmtZoneRange(zones.steady);
+        const rTempo = fmtZoneRange(zones.tempo);
+        const rInt = fmtZoneRange(zones.interval);
+        const rSpeed = fmtZoneRange(zones.speed);
         const wkTargetMeters = isTaper
           ? targetMeters
-          : Math.round((curMeters + (targetMeters - curMeters) * distFrac) / 10) * 10;
-        const wkCooperPace = 720 / (wkTargetMeters / 1000);
-        const pEasy = Math.max(wkCooperPace + 60, (vo2Cal.paces.easy * 0.5) + ((wkCooperPace + 70) * 0.5));
-        const pTempo = wkCooperPace + 18 + diff.paceAdjSec;
-        const pFast = Math.max(140, wkCooperPace - 10 + Math.round(diff.paceAdjSec * 0.7));
+          : Math.round(((720 / wkCooperPace) * 1000) / 10) * 10;
 
         let finalSessions = [];
 
@@ -4578,7 +4739,7 @@
                 const exactKm = +(reps * 0.4 + (reps - 1) * jogKm).toFixed(1);
                 return {
                   tag: "Cooper 400m", t: "Track Repeats 400m Spesifik 12 Mnt", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×400m di pace ${fmtPace(wkCooperPace - 4 + Math.round(diff.paceAdjSec * 0.5))}/km (~${fmtHMS((wkCooperPace - 4 + Math.round(diff.paceAdjSec * 0.5)) * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)`
+                  m: `${reps}×400m di zona Interval VO₂max ${rInt} (~${fmtHMS(zones.interval.fast * 0.4)}–${fmtHMS(zones.interval.slow * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)`
                 };
               }
               case 1: {
@@ -4599,7 +4760,7 @@
                 const exactKm = +(reps * 0.8 + (reps - 1) * jogKm).toFixed(1);
                 return {
                   tag: "Cut-Down 800", t: "Cut-Down 800m VO2 Max", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×800m mulai ${fmtPace(wkCooperPace + 4)}/km menajam ke ${fmtPace(wkCooperPace - 5 + Math.round(diff.paceAdjSec * 0.5))}/km (jog ${Math.max(75, restSec + 25)} dtk antar rep)`
+                  m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog ${Math.max(75, restSec + 25)} dtk antar rep)`
                 };
               }
               case 3: {
@@ -4608,7 +4769,7 @@
                 const exactKm = +((tempoMin * 60) / pTempo).toFixed(1);
                 return {
                   tag: "Threshold", t: `Cruise Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
-                  m: `${tempoMin} mnt stabil di pace ${fmtPace(pTempo)}/km`
+                  m: `${tempoMin} mnt stabil di zona Tempo ${rTempo}`
                 };
               }
               case 4: {
@@ -4616,7 +4777,7 @@
                 const exactKm = +(sets * 2.6).toFixed(1);
                 return {
                   tag: "Speed Ladder", t: "Speed Ladder (200-400-600-400-200m)", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${sets} set × (200m–400m–600m–400m–200m) di pace ${fmtPace(pFast)}/km (rest jog 200m antar rep)`
+                  m: `${sets} set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (rest jog 200m antar rep)`
                 };
               }
               case 5: {
@@ -4626,7 +4787,7 @@
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
                   tag: "Billat 30-30", t: "Billat 30-30s Aerobic Speed", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×(30 dtk di ${fmtPace(pFast)}/km + 30 dtk jog ${fmtPace(pEasy)}/km)`
+                  m: `${reps}×(30 dtk di Speed ${rSpeed} + 30 dtk jog ${rEasy})`
                 };
               }
               default: {
@@ -4636,7 +4797,7 @@
                 const exactKm = +(reps * 1.0 + (reps - 1) * jogKm).toFixed(1);
                 return {
                   tag: "1000m Repeats", t: "1000m Spesifik Pace Cooper", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×1000m di pace ${fmtPace(wkCooperPace)}/km (jog pemulihan ${Math.max(90, restSec + 45)} dtk antar rep)`
+                  m: `${reps}×1000m di zona Interval VO₂max ${rInt} (jog pemulihan ${Math.max(90, restSec + 45)} dtk antar rep)`
                 };
               }
             }
@@ -4653,7 +4814,7 @@
                 day, type: "long", tag: "Long Run", title: "Aerobic Endurance Long Run",
                 km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "10 mnt mobilitas dinamis & jalan cepat",
-                main: `${wkLrKm.toFixed(1)} km stabil di pace ${fmtPace(pEasy)}/km untuk memperbesar kapasitas aerobik`,
+                main: `${wkLrKm.toFixed(1)} km stabil di zona Long Run ${rLong} (opsional 20% akhir Steady ${rSteady})`,
                 cd: "5 mnt jalan santai + peregangan"
               };
             }
@@ -4663,7 +4824,7 @@
                 day, type: "easy", tag: "Easy / Recovery", title: "Easy Run + 4×60m Strides",
                 km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "5 mnt mobilitas pinggul & engkel",
-                main: `${eKm.toFixed(1)} km santai di pace ${fmtPace(pEasy)}/km + 4×60m strides cepat rileks`,
+                main: `${eKm.toFixed(1)} km santai di zona Easy ${rEasy} + 4×60m strides cepat rileks`,
                 cd: "5 mnt peregangan ringan"
               };
             }
@@ -4694,7 +4855,7 @@
         const totalKm = finalSessions.reduce((a, b) => a + (b.km || 0), 0);
         const paceHint = isTaper
           ? `Hari Tes: ${targetMeters} m (${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m)`
-          : `Target Progresi ~${wkTargetMeters} m (${fmtPace(wkCooperPace)}/km)`;
+          : `~${wkTargetMeters} m • Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt}`;
         weeksData.push({ weekNum: w, phase, totalKm, paceHint, sessions: finalSessions });
 
         copyLines.push(`\nMinggu ${w} [${phase}] — ${totalKm.toFixed(1)} km (${paceHint})`);
@@ -4717,12 +4878,121 @@
       }
 
       lastCooperCopyText = copyLines.join("\n");
-      renderWeeksAccordion("cooperWeeksContainer", weeksData, "cooper", appState.cooper.checked || {});
+      lastCooperWeeksData = weeksData;
+      renderWeeksAccordion("raceWeeksContainer", weeksData, "cooper", appState.cooper.checked || {});
       updateProgressBar("cooper", weeksData, appState.cooper.checked || {});
       renderProfileSummary();
     }
 
     /* ==================== 11. PROFIL, BASELINE & PROGRAM TERSIMPAN ==================== */
+    function ensureSavedProgramData(prog) {
+      if (!prog) return null;
+      if (!Array.isArray(prog.weeksData) || !prog.weeksData.length) {
+        // Fallback untuk program lama / Mode Pratinjau yang belum menyimpan snapshot weeksData
+        if (prog.kind === "cooper") {
+          if (!lastCooperWeeksData.length) {
+            const prevMode = appState.trainingMode;
+            renderCooperPlan();
+            if (prevMode !== "cooper") renderTrainingPlan();
+          }
+          prog.weeksData = JSON.parse(JSON.stringify(lastCooperWeeksData));
+          prog.copyText = prog.copyText || lastCooperCopyText;
+          prog.checked = prog.checked || { ...(appState.cooper.checked || {}) };
+          prog.config = prog.config || { ...appState.cooper };
+        } else {
+          if (!lastRaceWeeksData.length) {
+            const prevMode = appState.trainingMode;
+            renderTrainingPlan();
+            if (prevMode === "cooper") renderCooperPlan();
+          }
+          prog.weeksData = JSON.parse(JSON.stringify(lastRaceWeeksData));
+          prog.copyText = prog.copyText || lastRaceCopyText;
+          prog.checked = prog.checked || { ...(appState.race.checked || {}) };
+          prog.config = prog.config || { ...appState.race };
+        }
+      }
+      if (!prog.checked || typeof prog.checked !== "object") prog.checked = {};
+      return prog;
+    }
+
+    function computeProgramProgress(prog) {
+      const weeksData = Array.isArray(prog?.weeksData) ? prog.weeksData : [];
+      const checkedMap = prog?.checked || {};
+      const prefix = prog?.kind === "cooper" ? "c" : "r";
+      let total = 0;
+      let done = 0;
+      weeksData.forEach((wk) => {
+        (wk.sessions || []).forEach((s, dIdx) => {
+          if (s.type === "rest") return;
+          total++;
+          if (checkedMap[`${prefix}-w${wk.weekNum}-d${dIdx}`]) done++;
+        });
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { total, done, pct };
+    }
+
+    function renderSavedProgramModalBody(prog) {
+      if (!prog) return;
+      ensureSavedProgramData(prog);
+      const isCooper = prog.kind === "cooper";
+      const stats = computeProgramProgress(prog);
+
+      $("spModalKindBadge").textContent = isCooper ? "Program 12 Menit (Cooper)" : "Program Race";
+      $("spModalKindBadge").className = isCooper
+        ? "px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold uppercase tracking-wider text-amber-200"
+        : "px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold uppercase tracking-wider text-cyan-200";
+      $("spModalDateBadge").textContent = prog.createdAt ? `Disimpan: ${prog.createdAt}` : "";
+      $("spModalTitle").textContent = prog.title || "Program Tersimpan";
+      $("spModalSubtitle").textContent = prog.subtitle || "Ceklis sesi latihan langsung dari Beranda tanpa pindah halaman.";
+      $("spModalProgressLabel").textContent = `${stats.pct}% (${stats.done}/${stats.total} Sesi)`;
+      $("spModalProgressBar").style.width = `${stats.pct}%`;
+
+      renderWeeksAccordion("spModalWeeksContainer", prog.weeksData || [], prog.kind === "cooper" ? "cooper" : "race", prog.checked || {}, { progId: prog.id });
+
+      // Reset tombol hapus & sesuaikan mode pratinjau
+      const delBtn = $("btnSpModalDelete");
+      if (delBtn) {
+        delBtn.dataset.confirmDelete = "0";
+        delBtn.textContent = "Hapus";
+        delBtn.disabled = isPreviewMode;
+        delBtn.classList.toggle("opacity-45", isPreviewMode);
+      }
+      const compBtn = $("btnSpModalComplete");
+      if (compBtn) {
+        compBtn.disabled = isPreviewMode;
+      }
+    }
+
+    function openSavedProgramModal(progId) {
+      const prog = (appState.savedPrograms || []).find((p) => p.id === progId);
+      if (!prog) {
+        showToast("Program tersimpan tidak ditemukan", "error");
+        return;
+      }
+      activePopupProgId = prog.id;
+      // Kosongkan dulu agar Minggu 1 terbuka rapi saat pertama kali membuka program berbeda
+      const wrap = $("spModalWeeksContainer");
+      if (wrap) wrap.innerHTML = "";
+      renderSavedProgramModalBody(prog);
+      $("savedProgramModal")?.classList.remove("hidden");
+    }
+
+    function closeSavedProgramModal() {
+      activePopupProgId = null;
+      $("savedProgramModal")?.classList.add("hidden");
+    }
+
+    function openProgramSavedModal(progTitle) {
+      const titleEl = $("programSavedModalTitle");
+      if (titleEl) titleEl.textContent = progTitle || "Program Latihan";
+      $("programSavedModal")?.classList.remove("hidden");
+    }
+
+    function closeProgramSavedModal() {
+      $("programSavedModal")?.classList.add("hidden");
+    }
+
     function renderProfileSummary() {
       const displayName = String(appState.profile?.name || registeredAccountName || "Pelari PaceCraft").trim() || "Pelari PaceCraft";
       const targetNote = String(appState.profile?.targetNote || "").trim();
@@ -4757,17 +5027,37 @@
       const saved = appState.savedPrograms || [];
       $("savedProgCount").textContent = `${saved.length} Program`;
       if (!saved.length) {
-        $("savedProgramsList").innerHTML = `<div class="p-3 rounded-xl bg-black/30 border border-white/5 text-slate-400">Belum ada program yang disimpan. Klik "Simpan &amp; Kunci Program" di menu Program Latihan.</div>`;
+        $("savedProgramsList").innerHTML = `<div class="p-3 rounded-xl bg-black/30 border border-white/5 text-slate-400">Belum ada program yang disimpan. Klik "Simpan Program" di menu Program Latihan.</div>`;
       } else {
-        $("savedProgramsList").innerHTML = saved.map((p) => `
-          <div class="p-3 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-white font-bold">${escapeHtml(p.title)}</div>
-              <div class="text-[11px] text-slate-400">${p.kind === "race" ? "Program Race" : "Program 12 Menit"} • ${escapeHtml(p.createdAt || "")}</div>
+        $("savedProgramsList").innerHTML = saved.map((p) => {
+          const hasWeeks = Array.isArray(p.weeksData) && p.weeksData.length > 0;
+          const st = hasWeeks ? computeProgramProgress(p) : null;
+          const progHtml = st && st.total > 0
+            ? `
+              <div class="mt-2 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-mono-num">
+                  <span class="text-slate-400">Progres</span>
+                  <span class="text-emerald-300 font-bold">${st.pct}% (${st.done}/${st.total})</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                  <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width: ${st.pct}%"></div>
+                </div>
+              </div>
+            `
+            : "";
+          return `
+            <div data-open-saved-id="${escapeHtml(p.id)}" class="cursor-pointer p-3 rounded-xl bg-black/40 hover:bg-black/55 border border-white/10 hover:border-cyan-400/40 transition">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-white font-bold truncate">${escapeHtml(p.title)}</div>
+                  <div class="text-[11px] text-slate-400">${p.kind === "race" ? "Program Race" : "Program 12 Menit"} • ${escapeHtml(p.createdAt || "")}</div>
+                </div>
+                <button type="button" data-open-saved-id="${escapeHtml(p.id)}" class="btn-primary px-3 py-1.5 rounded-lg text-[11px] shrink-0">Buka &amp; Ceklis</button>
+              </div>
+              ${progHtml}
             </div>
-            <button type="button" data-open-saved="${p.kind}" class="btn-ghost px-3 py-1.5 rounded-lg text-[11px]">Buka</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       const hist = appState.profile.history || [];
@@ -4792,7 +5082,8 @@
       if (!box) return;
       if (completeTargetKind === "race") {
         const sec = Math.max(60, numVal("compH", 0) * 3600 + numVal("compM", 0) * 60 + numVal("compS", 0));
-        const d = appState.race.targetDist || 10;
+        const savedProg = completeTargetProgId ? (appState.savedPrograms || []).find((p) => p.id === completeTargetProgId) : null;
+        const d = savedProg?.config?.targetDist || appState.race.targetDist || 10;
         box.textContent = `Baseline Race Baru: ${d}K dalam ${fmtHMS(sec)} (Pace ${fmtPace(sec / d)}/km)`;
       } else {
         const m = Math.max(600, numVal("compMeters", 2800));
@@ -4968,6 +5259,7 @@
     }
 
     function showPage(pageId) {
+      closeQuickAccessModal();
       document.querySelectorAll(".app-page").forEach((sec) => {
         sec.classList.toggle("hidden", sec.id !== `page-${pageId}`);
       });
@@ -4979,6 +5271,65 @@
       });
       $("navDrawerBackdrop")?.classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const QUICK_ACCESS_META = {
+      hr: { title: "Zona Detak Jantung (HR)", subtitle: "Atur umur & HR istirahat langsung dari Beranda." },
+      vo2: { title: "VO2 Max & Kalibrasi Latihan", subtitle: "Hitung VO2 Max & 6 zona pace langsung dari Beranda." },
+      training: { title: "Program Latihan", subtitle: "Susun & simpan program latihan langsung dari Beranda." },
+      cooper: { title: "Program 12 Menit (Cooper)", subtitle: "Susun & simpan target tes 12 menit langsung dari Beranda." },
+      calculator: { title: "Kalkulator Pace & Prediksi", subtitle: "Konversi pace, kecepatan & prediksi Riegel langsung dari Beranda." },
+      split: { title: "Strategi Split & Simulasi", subtitle: "Rencanakan split per KM & jalankan simulasi pacer langsung dari Beranda." }
+    };
+
+    function openQuickAccessModal(pageId, opts = {}) {
+      if (quickPopupPageId) closeQuickAccessModal();
+      const sec = $("page-" + pageId);
+      const body = $("quickAccessModalBody");
+      const modal = $("quickAccessModal");
+      if (!sec || !body || !modal) return;
+
+      const metaKey = pageId === "training" && opts.trainingMode === "cooper" ? "cooper" : pageId;
+      const meta = QUICK_ACCESS_META[metaKey] || { title: "Akses Cepat", subtitle: "Gunakan fitur langsung dari Beranda." };
+      if ($("quickModalTitle")) $("quickModalTitle").textContent = meta.title;
+      if ($("quickModalSubtitle")) $("quickModalSubtitle").textContent = meta.subtitle;
+
+      const ph = document.createComment(`quick-popup-slot-${pageId}`);
+      sec.parentNode.insertBefore(ph, sec);
+      quickPopupPageId = pageId;
+      quickPopupPlaceholder = ph;
+
+      body.innerHTML = "";
+      body.appendChild(sec);
+      sec.classList.remove("hidden");
+
+      if (pageId === "training") {
+        if (opts.trainingMode === "cooper") switchTrainingProgramMode("cooper");
+        else if (opts.trainingMode === "race") switchTrainingProgramMode("race");
+      }
+
+      modal.classList.remove("hidden");
+      body.scrollTop = 0;
+    }
+
+    function closeQuickAccessModal() {
+      const modal = $("quickAccessModal");
+      if (!quickPopupPageId) {
+        modal?.classList.add("hidden");
+        return;
+      }
+      const prevId = quickPopupPageId;
+      const sec = $("page-" + prevId);
+      if (prevId === "split") resetSimulation();
+      if (sec && quickPopupPlaceholder && quickPopupPlaceholder.parentNode) {
+        sec.classList.add("hidden");
+        quickPopupPlaceholder.parentNode.insertBefore(sec, quickPopupPlaceholder);
+        quickPopupPlaceholder.remove();
+      }
+      quickPopupPageId = null;
+      quickPopupPlaceholder = null;
+      modal?.classList.add("hidden");
+      renderProfileSummary();
     }
 
     function enterApp(mode, label = "") {
@@ -5013,6 +5364,9 @@
       resetSimulation();
       closeHelpModal();
       closeStrengthAnimModal();
+      closeQuickAccessModal();
+      closeSavedProgramModal();
+      closeProgramSavedModal();
       $("navDrawerBackdrop")?.classList.add("hidden");
       $("appShell")?.classList.add("hidden");
       $("authScreen")?.classList.remove("hidden");
@@ -5026,52 +5380,34 @@
       setInputSafe("hrRest", appState.hr.rest, true);
       setInputSafe("hrMethod", appState.hr.method, true);
 
-      setInputSafe("vo2Method", appState.vo2.method, true);
-      setInputSafe("vo2Dist", appState.vo2.dist, true);
-      setInputSafe("vo2H", appState.vo2.h, true);
-      setInputSafe("vo2M", appState.vo2.m, true);
-      setInputSafe("vo2S", appState.vo2.s, true);
+      const safeVo2Method = appState.vo2.method === "manual" ? "manual" : "cooper";
+      setInputSafe("vo2Method", safeVo2Method, true);
       setInputSafe("vo2CooperMeters", appState.vo2.cooperMeters, true);
       setInputSafe("vo2ManualVal", appState.vo2.manualVal, true);
       setInputSafe("vo2Weeks", appState.vo2.weeks, true);
 
       const r = appState.race;
-      setInputSafe("tpTargetEvent", r.targetDist, true);
+      const c = appState.cooper;
+      const isCooper = appState.trainingMode === "cooper";
+
+      setInputSafe("tpTargetEvent", isCooper ? "cooper12" : r.targetDist, true);
       setInputSafe("tpTargetH", r.targetH, true);
       setInputSafe("tpTargetM", r.targetM, true);
       setInputSafe("tpTargetS", r.targetS, true);
-      setInputSafe("tpLevel", r.level, true);
       setInputSafe("tpCurDist", r.curDist, true);
       setInputSafe("tpCurH", r.curH, true);
       setInputSafe("tpCurM", r.curM, true);
       setInputSafe("tpCurS", r.curS, true);
-      setInputSafe("tpWeeks", r.weeks, true);
-      setInputSafe("tpMinMileage", r.minMileage, true);
-      setInputSafe("tpQualityCount", r.qualityCount, true);
-      setInputSafe("tpEasyCount", r.easyCount, true);
-      setInputSafe("tpLongRunKm", r.longRunKm, true);
-      setInputSafe("tpFocus", r.focus, true);
-      setInputSafe("tpStrengthCount", r.strengthCount, true);
-      setInputSafe("tpStrengthEquip", r.strengthEquip, true);
-
-      const c = appState.cooper;
       setInputSafe("cpCurMeters", c.curMeters, true);
       setInputSafe("cpTargetMeters", c.targetMeters, true);
-      setInputSafe("cpLevel", c.level, true);
-      setInputSafe("cpWeeks", c.weeks, true);
-      setInputSafe("cpMinMileage", c.minMileage, true);
-      setInputSafe("cpQualityCount", c.qualityCount, true);
-      setInputSafe("cpEasyCount", c.easyCount, true);
-      setInputSafe("cpLongRunKm", c.longRunKm, true);
-      setInputSafe("cpStrengthCount", c.strengthCount, true);
-      setInputSafe("cpStrengthEquip", c.strengthEquip, true);
+
+      hydrateTrainingSharedInputs(isCooper ? "cooper" : "race");
     }
 
     function renderAll() {
       renderHr();
       renderVo2();
-      renderTrainingPlan();
-      renderCooperPlan();
+      renderActiveTrainingPlan();
       renderCalculator();
       renderSplitStrategy();
       renderProfileSummary();
@@ -5092,11 +5428,11 @@
       },
       profile: {
         title: "Panduan Beranda Pelari (Profil)",
-        subtitle: "Pusat ringkasan identitas, baseline, dan riwayat latihan Anda.",
+        subtitle: "Pusat ringkasan identitas, baseline, dan akses cepat program tersimpan.",
         steps: [
           { h: "1. Identitas & Target Utama", p: "Nama pelari otomatis diambil dari data pendaftaran. Anda tetap dapat memperbarui nama dan catatan target utama lalu klik Simpan Profil." },
           { h: "2. Pantau Baseline & VO2 Max", p: "Tiga kartu ringkasan menampilkan kemampuan dasar Race, Tes 12 Menit, dan nilai VO2 Max yang sedang aktif." },
-          { h: "3. Program Tersimpan & Riwayat", p: "Program yang Anda kunci dan hasil tes yang diselesaikan akan otomatis tercatat di bagian bawah profil." }
+          { h: "3. Buka & Ceklis Program Langsung di Beranda", p: "Klik 'Buka & Ceklis' pada kartu Program Tersimpan untuk membuka pop-up jadwal lengkap langsung di Beranda — ceklis sesi, buka panduan ?, dan tonton animasi tanpa pindah halaman." }
         ],
         tip: "Gunakan tombol menu garis-2 di pojok kanan atas untuk berpindah cepat antar fitur dan menyimpan data ke Cloud."
       },
@@ -5111,25 +5447,26 @@
         tip: "Perubahan di halaman Zona HR langsung memperbarui target BPM di Program Latihan Race dan Program 12 Menit."
       },
       vo2: {
-        title: "Panduan Input VO2 Max & Kalibrasi",
-        subtitle: "Mengkalibrasi zona pace fisiologis untuk seluruh menu latihan.",
+        title: "Panduan Input VO2 Max & Zona Pace",
+        subtitle: "Mengukur VO2 Max secara akurat lewat Tes 12 Menit atau data Smartwatch.",
         steps: [
-          { h: "1. Pilih Metode Pengukuran", p: "Gunakan Hasil Lomba (VDOT), jarak Tes Cooper 12 Menit, atau masukkan angka langsung dari Smartwatch." },
-          { h: "2. Atur Durasi Proyeksi", p: "Tentukan jumlah minggu (4–24 minggu) untuk melihat kurva perkiraan peningkatan VO2 Max." },
-          { h: "3. Baca Zona Pace Fisiologis", p: "Pace Easy, Tempo, Interval VO2, dan Speed otomatis dihitung dan disinkronkan ke jadwal latihan." }
+          { h: "1. Pilih Metode Pengukuran", p: "Pilih 'Tes Cooper 12 Menit' untuk menghitung dari jarak lari maksimal 12 menit, atau pilih 'Input Manual dari Jam (Smartwatch)' untuk memasukkan angka VO2 Max langsung dari jam lari Anda (Garmin, Coros, Apple Watch, dll.)." },
+          { h: "2. Masukkan Jarak (Meter) atau Nilai VO2 Max", p: "Pada Tes Cooper 12 Menit, ketik jarak tempuh Anda dalam meter (contoh: 2400 m = 100% vVO₂max 5:00/km). Pada metode Smartwatch, masukkan angka ml/kg/min yang tertera di jam." },
+          { h: "3. Atur Durasi Proyeksi & Cek 6 Zona Pace", p: "Tentukan durasi proyeksi (4–24 minggu) lalu pantau 6 zona pace otomatis: Easy (65–75%), Long Run (65–75%), Steady (80–85%), Tempo (85–90%), Interval VO₂max (95–100%), dan Repetition/Speed (105–115%)." },
+          { h: "4. Tersinkron Otomatis ke Program Latihan", p: "Seluruh zona pace ini langsung menjadi acuan Minggu 1 pada Program Latihan dan meningkat bertahap hingga Minggu Puncak sesuai target Anda." }
         ],
-        tip: "Perbarui nilai VO2 Max tiap 4–6 minggu setelah uji kemampuan agar intensitas latihan selalu akurat."
+        tip: "Lakukan ulang Tes Cooper 12 Menit atau perbarui angka Smartwatch tiap 4–6 minggu agar zona pace latihan selalu akurat mengikuti perkembangan kebugaran Anda."
       },
       race: {
-        title: "Panduan Program Latihan Race",
-        subtitle: "Menyusun jadwal progresif hingga Hari H lomba.",
+        title: "Panduan Program Latihan (Race & 12 Menit)",
+        subtitle: "Menyusun dan menyimpan banyak jadwal progresif untuk target Race (5K–FM) maupun Tes 12 Menit (Cooper).",
         steps: [
-          { h: "1. Isi Target Lomba & Kemampuan Saat Ini", p: "Pilih jarak event (5K/10K/HM/FM), target waktu finis, level pelari, serta catatan waktu terbaik saat ini." },
-          { h: "2. Cek Saran Durasi & Kesulitan", p: "Sistem otomatis menghitung rentang durasi ideal dan menyesuaikan tingkat kesulitan berdasarkan kombinasi Level × Durasi." },
-          { h: "3. Atur Struktur Mingguan & Strength", p: "Sesuaikan Mileage minimal, Long Run, jumlah sesi Inti, Easy, serta Strength Training (Bodyweight/Dumbbell/Gym)." },
+          { h: "1. Pilih Jenis Program (Race atau Tes 12 Menit)", p: "Pada dropdown Jenis / Jarak, pilih 5K, 10K, HM, FM, atau pilih Tes 12 Menit (Cooper). Kolom target & baseline akan otomatis menyesuaikan." },
+          { h: "2. Isi Target & Kemampuan Saat Ini", p: "Untuk Race masukkan target waktu finis & catatan uji saat ini. Untuk Tes 12 Menit masukkan jarak saat ini dan target dalam meter." },
+          { h: "3. Simpan & Tambah Program Baru", p: "Klik 'Simpan Program' agar muncul di Beranda. Ingin membuat program lain tanpa menghapus yang lama? Klik '+ Tambah Program Baru'." },
           { h: "4. Ceklis Sesi & Lihat Panduan Harian (?)", p: "Tekan ikon '?' di setiap kartu hari latihan untuk panduan Warm-Up, Inti, dan Cool-Down lengkap dengan animasinya." }
         ],
-        tip: "Minggu terakhir otomatis disusun sebagai Minggu Taper & Hari H Race. Setelah lomba selesai, klik 'Selesaikan & Update Baseline'."
+        tip: "Semua program yang disimpan dapat dibuka dan diceklis langsung lewat pop-up di halaman Beranda Pelari."
       },
       cooper: {
         title: "Panduan Program 12 Menit (Tes Cooper)",
@@ -5330,16 +5667,22 @@
         effort = 0.5,
         effortLabel = "Z2",
         accentColor = "#22d3ee",
-        finishLine = false
+        finishLine = false,
+        phaseAngle = null,
+        groundOffset = null,
+        relaxedShoulderCue = false,
+        cadenceCue = ""
       } = opts;
 
       const floorY = 160;
-      const a = t * cadence * Math.PI * 2;
+      const a = phaseAngle !== null ? phaseAngle : t * cadence * Math.PI * 2;
       const bob = -Math.abs(Math.sin(a)) * bounceAmp;
 
       // Garis lintasan bergerak agar laju langkah langsung terasa
       const scrollSpeed = cadence * (strideAmp * 92);
-      const offset = (t * scrollSpeed) % 48;
+      const offset = groundOffset !== null
+        ? (((groundOffset % 48) + 48) % 48)
+        : ((t * scrollSpeed) % 48);
       ctx.save();
       ctx.strokeStyle = "rgba(34, 211, 238, 0.28)";
       ctx.lineWidth = 2;
@@ -5427,116 +5770,139 @@
         bElbow: bArm.elbow, bHand: bArm.hand
       }, { shadowX: hip[0], liftHeight: -bob });
 
+      if (relaxedShoulderCue) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(shoulder[0], shoulder[1], 11, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
+        ctx.setLineDash([3, 2.5]);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "bold 8.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("BAHU RILEKS", shoulder[0] - 16, shoulder[1] - 4);
+        ctx.restore();
+      }
+
+      if (cadenceCue) {
+        ctx.save();
+        ctx.fillStyle = accentColor;
+        ctx.font = "bold 8.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(cadenceCue, 14, 150);
+        ctx.restore();
+      }
+
       drawEffortMeter(ctx, effort, effortLabel, accentColor);
     }
 
-    // Mesin animasi berjalan kaki biomekanis (fase double-support, lutut IK natural, lengan menggantung rileks)
     function drawGuideWalker(ctx, t, opts = {}) {
       const {
-        cadence = 0.88,
+        cadence = 0.90,
         brisk = false,
-        effort = 0.14,
-        effortLabel = "JALAN Z1",
+        effort = 0.16,
+        effortLabel = "JALAN SANTAI",
         accentColor = "#34d399"
       } = opts;
 
       const floorY = 160;
-      const L1 = 32;
-      const L2 = 31;
-      const stepLen = brisk ? 21 : 16;
-      const stanceRatio = 0.58; // >50% agar selalu ada fase kedua kaki menapak (ciri khas berjalan)
+      const strideHalf = brisk ? 22 : 16;
+      const lean = brisk ? 3.5 : 1.5;
       const a = t * cadence * Math.PI * 2;
 
-      // Garis lantai bergerak sinkron dengan kecepatan langkah kaki menapak (tanpa foot-sliding)
-      const scrollSpeed = (stepLen * 2 * cadence) / stanceRatio;
+      // Gerakan vertikal pinggul jalan kaki (inverted pendulum sangat halus, tanpa fase melayang)
+      const hipLift = Math.cos(a * 2) * (brisk ? 2.2 : 1.6);
+      const hip = [174, 96 - hipLift];
+      const shoulder = [hip[0] + lean, hip[1] - 43];
+      const head = [shoulder[0] + lean * 0.25, shoulder[1] - 16];
+
+      // Garis lintasan bergerak lambat sesuai langkah jalan kaki
+      const scrollSpeed = cadence * strideHalf * 3.6;
       const offset = (t * scrollSpeed) % 48;
       ctx.save();
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.22)";
+      ctx.lineWidth = 1.8;
       for (let gx = 350 - offset; gx > 14; gx -= 48) {
         ctx.beginPath();
         ctx.moveTo(gx, floorY + 5);
-        ctx.lineTo(gx - 18, floorY + 5);
+        ctx.lineTo(gx - 16, floorY + 5);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Gerak pinggul pendulum terbalik (sedikit naik di mid-stance, turun halus saat tumit mendarat)
-      const hipX = 174;
-      const hipY = 100 + Math.cos(a * 2) * (brisk ? 2.1 : 1.5);
-      const lean = brisk ? 3.5 : 1.5;
-      const hip = [hipX, hipY];
-      const shoulder = [hipX + lean, hipY - 42];
-      const head = [shoulder[0] + lean * 0.25, shoulder[1] - 16];
+      // Inverse kinematics 2-sendi agar kaki menapak penuh saat stance (double support) & mengayun rendah saat swing
+      const solveKnee = (hipPt, anklePt) => {
+        const L1 = 33, L2 = 32;
+        const dx = anklePt[0] - hipPt[0];
+        const dy = anklePt[1] - hipPt[1];
+        const dist = clamp(Math.hypot(dx, dy), 20, L1 + L2 - 0.5);
+        const baseAng = Math.atan2(dy, dx);
+        const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+        const bend = Math.acos(cosA);
+        // Lutut selalu menekuk ke arah depan (kanan)
+        const k1 = [hipPt[0] + Math.cos(baseAng - bend) * L1, hipPt[1] + Math.sin(baseAng - bend) * L1];
+        const k2 = [hipPt[0] + Math.cos(baseAng + bend) * L1, hipPt[1] + Math.sin(baseAng + bend) * L1];
+        return k1[0] >= k2[0] ? k1 : k2;
+      };
 
       const buildWalkLeg = (phase) => {
-        const u = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const c = u / (Math.PI * 2);
-        let ankleX, ankleY, toeX, toeY;
+        const u = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
+        const stanceRatio = 0.58; // >50% siklus menapak agar terlihat fase double-support khas berjalan
+        let footX, footY, toeOffsetY = 0;
 
-        if (c < stanceRatio) {
-          // Fase menapak (Heel Strike -> Mid-Stance -> Toe-Off)
-          const sf = c / stanceRatio;
-          ankleX = hipX + stepLen - sf * (stepLen * 2);
-          if (sf < 0.14) {
-            const hf = sf / 0.14;
-            ankleY = floorY - 2;
-            toeX = ankleX + 11.5;
-            toeY = floorY - (1 - hf) * 4.5;
-          } else if (sf <= 0.80) {
-            ankleY = floorY - 2;
-            toeX = ankleX + 12;
-            toeY = floorY;
+        if (u < stanceRatio) {
+          // Fase menapak lantai: heel-strike -> flat foot -> toe-off
+          const p = u / stanceRatio;
+          footX = hip[0] + lerp(strideHalf, -strideHalf, p);
+          if (p < 0.14) {
+            // Tumit mendarat lebih dulu, ujung sepatu sedikit terangkat
+            footY = floorY - 1;
+            toeOffsetY = -lerp(4.5, 0, p / 0.14);
+          } else if (p > 0.80) {
+            // Tumit mulai terangkat menuju toe-off
+            const tp = (p - 0.80) / 0.20;
+            footY = floorY - 1 - tp * 4.5;
+            toeOffsetY = tp * 4.5;
           } else {
-            const tf = (sf - 0.80) / 0.20;
-            ankleY = floorY - 2 - tf * 5.5;
-            toeX = ankleX + 11;
-            toeY = floorY;
+            footY = floorY - 1;
+            toeOffsetY = 0;
           }
         } else {
-          // Fase ayun rendah dekat lantai (clearance ringan, tidak menendang tinggi seperti jogging)
-          const wf = (c - stanceRatio) / (1 - stanceRatio);
-          ankleX = hipX - stepLen + easeInOut(wf) * (stepLen * 2);
-          const lift = Math.sin(wf * Math.PI) * (brisk ? 9.5 : 7);
-          ankleY = floorY - 2 - lift;
-          toeX = ankleX + 11.5;
-          toeY = Math.min(floorY, ankleY + 2 - Math.max(0, wf - 0.68) * 9);
+          // Fase ayun rendah dekat lantai (bukan lari/jogging)
+          const p = (u - stanceRatio) / (1 - stanceRatio);
+          footX = hip[0] + lerp(-strideHalf, strideHalf, easeInOut(p));
+          const clearance = Math.sin(p * Math.PI) * (brisk ? 9 : 6.5);
+          footY = floorY - 1 - clearance;
+          toeOffsetY = p > 0.72 ? -3.5 * ((p - 0.72) / 0.28) : 1.5;
         }
 
-        // 2-bone Inverse Kinematics untuk tekukan lutut natural
-        const dx = ankleX - hip[0];
-        const dy = ankleY - hip[1];
-        const dist = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + 2, L1 + L2 - 0.4);
-        const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
-        const alpha = Math.acos(cosA);
-        const kneeAng = Math.atan2(dy, dx) - alpha;
-        const knee = [
-          hip[0] + Math.cos(kneeAng) * L1,
-          hip[1] + Math.sin(kneeAng) * L1
-        ];
-        return { knee, ankle: [ankleX, ankleY], toe: [toeX, toeY] };
+        const ankle = [footX, footY];
+        const knee = solveKnee(hip, ankle);
+        const toe = [ankle[0] + 13, Math.min(floorY, ankle[1] + 1 + toeOffsetY)];
+        return { knee, ankle, toe };
       };
 
       const buildWalkArm = (phase) => {
-        const armAmp = brisk ? 0.42 : 0.28;
-        const armSwing = -Math.cos(phase) * armAmp;
+        // Ayunan lengan rileks menggantung di samping badan (bukan ditekuk 90° seperti jogging)
+        const swing = Math.sin(phase) * (brisk ? 0.34 : 0.20);
         const elbow = [
-          shoulder[0] + Math.sin(armSwing) * 23,
-          shoulder[1] + Math.cos(armSwing) * 23
+          shoulder[0] + Math.sin(swing) * 23,
+          shoulder[1] + Math.cos(swing) * 23
         ];
-        const foreBend = (brisk ? 0.38 : 0.18) + Math.max(0, armSwing) * 0.25;
-        const foreAng = armSwing + foreBend;
+        const foreAng = swing + (brisk ? 0.42 : 0.18);
         const hand = [
-          elbow[0] + Math.sin(foreAng) * 20,
-          elbow[1] + Math.cos(foreAng) * 20
+          elbow[0] + Math.sin(foreAng) * 21,
+          elbow[1] + Math.cos(foreAng) * 21
         ];
         return { elbow, hand };
       };
 
       const fLeg = buildWalkLeg(a);
       const bLeg = buildWalkLeg(a + Math.PI);
-      const fArm = buildWalkArm(a);
-      const bArm = buildWalkArm(a + Math.PI);
+      const fArm = buildWalkArm(a + Math.PI);
+      const bArm = buildWalkArm(a);
 
       drawClearGuideFigure(ctx, {
         head, shoulder, hip,
@@ -5544,7 +5910,7 @@
         bKnee: bLeg.knee, bAnkle: bLeg.ankle, bToe: bLeg.toe,
         fElbow: fArm.elbow, fHand: fArm.hand,
         bElbow: bArm.elbow, bHand: bArm.hand
-      }, { shadowX: hipX, liftHeight: 0 });
+      }, { shadowX: hip[0], liftHeight: 0 });
 
       drawEffortMeter(ctx, effort, effortLabel, accentColor);
     }
@@ -5590,11 +5956,12 @@
         return out;
       };
       const wave = (speed = 2.0) => easeInOut((Math.sin(tSec * speed - Math.PI / 2) + 1) / 2);
+      const resolvedMove = moveKey === "drills-hk-bk"
+        ? (Math.floor(tSec / 2.2) % 2 === 1 ? "drill-butt-kicks" : "drill-high-knees")
+        : moveKey;
 
-      switch (moveKey) {
-        /* ---------- PEREGANGAN DINAMIS / MOBILITAS (PERLAHAN & LENGKAP) ---------- */
+      switch (resolvedMove) {
         case "mob-ankle-circle": {
-          // Berdiri tegak, kaki depan sedikit terangkat, pergelangan kaki berputar jelas
           const ang = tSec * 2.6;
           const cx = 204, cy = 145;
           const toe = [cx + Math.cos(ang) * 12, cy + Math.sin(ang) * 8];
@@ -5857,12 +6224,6 @@
           drawGuideRunner(ctx, tSec, { cadence: 1.38, strideAmp: 0.40, kneeLift: 0.25, lean: 5, bounceAmp: 4, effort: 0.28, effortLabel: "Z1–Z2", accentColor: "#22d3ee" });
           break;
         }
-        case "drills-hk-bk": {
-          const isButtKick = Math.floor(tSec / 2.2) % 2 === 1;
-          renderSessionGuideMoveFrame(ctx, w, h, isButtKick ? "drill-butt-kicks" : "drill-high-knees", tSec, stepRatio, stepNum, totalSteps, subNum, totalSubs);
-          ctx.restore();
-          return;
-        }
         case "strides": {
           const accel = clamp(stepRatio * 1.15, 0.2, 1);
           drawGuideRunner(ctx, tSec, {
@@ -5988,17 +6349,118 @@
           break;
         }
         case "fartlek-wave": {
-          const surge = Math.floor(tSec / 2.0) % 2 === 0;
+          // Pergantian halus & kontinyu (integrasi fase eksak agar tungkai tidak melompat)
+          const period = 4.0;
+          const omega = (Math.PI * 2) / period;
+          const u = tSec * omega;
+          // Gelombang datar-puncak: ~50% Segmen Cepat, transisi mengalir, ~50% Float Jog aktif
+          const rawWave = (Math.cos(u) - 0.15 * Math.cos(3 * u)) / 0.85;
+          const f = clamp((rawWave + 1) / 2, 0, 1); // 1 = Segmen Cepat, 0 = Float Jog
+          const waveInt = (Math.sin(u) / omega - 0.15 * Math.sin(3 * u) / (3 * omega)) / 0.85;
+          const fInt = 0.5 * (tSec + waveInt);
+
+          const cFloat = 1.48, cFast = 2.52;
+          const sFloat = 0.44, sFast = 0.80;
+          const phaseAngle = (cFloat * tSec + (cFast - cFloat) * fInt) * Math.PI * 2;
+          const vFloat = cFloat * sFloat * 92;
+          const vFast = cFast * sFast * 92;
+          const groundOffset = vFloat * tSec + (vFast - vFloat) * fInt;
+
+          const isSurge = f > 0.62;
+          const isFloat = f < 0.38;
+          const curLabel = isSurge ? "SEGMEN CEPAT" : isFloat ? "FLOAT JOG" : "TRANSISI MENGALIR";
+          const curColor = isSurge ? "#fbbf24" : isFloat ? "#22d3ee" : "#38bdf8";
+
           drawGuideRunner(ctx, tSec, {
-            cadence: surge ? 2.55 : 1.45,
-            strideAmp: surge ? 0.82 : 0.44,
-            kneeLift: surge ? 0.70 : 0.30,
-            lean: surge ? 15 : 6,
-            bounceAmp: surge ? 7 : 4,
-            speedLines: surge,
-            effort: surge ? 0.90 : 0.38,
-            effortLabel: surge ? "SURGE CEPAT" : "FLOAT JOG",
-            accentColor: surge ? "#fbbf24" : "#22d3ee"
+            cadence: lerp(cFloat, cFast, f),
+            strideAmp: lerp(sFloat, sFast, f),
+            kneeLift: lerp(0.30, 0.68, f),
+            lean: lerp(6, 15, f),
+            bounceAmp: lerp(4.2, 6.8, f),
+            speedLines: f > 0.55,
+            effort: lerp(0.38, 0.90, f),
+            effortLabel: curLabel,
+            accentColor: curColor,
+            phaseAngle,
+            groundOffset,
+            cadenceCue: isFloat ? "TETAP JOG (TANPA BERHENTI)" : ""
+          });
+
+          // Mini grafik gelombang ritme Cepat <-> Float Jog di kanan bawah
+          ctx.save();
+          const gx = 266, gy = 62, gw = 78, gh = 16;
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 28; i++) {
+            const p = i / 28;
+            const wu = p * Math.PI * 2;
+            const wy = ((Math.cos(wu) - 0.15 * Math.cos(3 * wu)) / 0.85 + 1) / 2;
+            const px = gx + p * gw;
+            const py = gy + (1 - wy) * gh;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          const curP = (tSec % period) / period;
+          const dotX = gx + curP * gw;
+          const dotY = gy + (1 - f) * gh;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = curColor;
+          ctx.shadowColor = curColor;
+          ctx.shadowBlur = 7;
+          ctx.fill();
+          ctx.restore();
+          break;
+        }
+        case "short-rep-nimble": {
+          // Rep pendek (30 dtk / 15 dtk): langkah cepat & lincah (cadence tinggi), bahu tetap rileks
+          drawGuideRunner(ctx, tSec, {
+            cadence: 2.68,
+            strideAmp: 0.72,
+            kneeLift: 0.66,
+            lean: 13,
+            bounceAmp: 5.8,
+            speedLines: true,
+            effort: 0.88,
+            effortLabel: "REP PENDEK LINCAH",
+            accentColor: "#fbbf24",
+            relaxedShoulderCue: true,
+            cadenceCue: "LANGKAH CEPAT & LINCAH"
+          });
+          break;
+        }
+        case "short-rep-float-jog": {
+          // Melambat halus dari akhir rep pendek langsung masuk Float Jog aktif tanpa berhenti total
+          const tTrans = 0.85;
+          let blend = 0;
+          let bInt = 0.5 * tTrans;
+          if (tSec < tTrans) {
+            blend = 0.5 * (1 + Math.cos((Math.PI * tSec) / tTrans));
+            bInt = 0.5 * tSec + (tTrans / (2 * Math.PI)) * Math.sin((Math.PI * tSec) / tTrans);
+          }
+          const cFloat = 1.48, cFast = 2.68;
+          const sFloat = 0.44, sFast = 0.72;
+          const phaseAngle = (cFloat * tSec + (cFast - cFloat) * bInt) * Math.PI * 2;
+          const vFloat = cFloat * sFloat * 92;
+          const vFast = cFast * sFast * 92;
+          const groundOffset = vFloat * tSec + (vFast - vFloat) * bInt;
+
+          drawGuideRunner(ctx, tSec, {
+            cadence: lerp(cFloat, cFast, blend),
+            strideAmp: lerp(sFloat, sFast, blend),
+            kneeLift: lerp(0.30, 0.64, blend),
+            lean: lerp(6, 13, blend),
+            bounceAmp: lerp(4.2, 5.8, blend),
+            speedLines: blend > 0.45,
+            effort: lerp(0.36, 0.86, blend),
+            effortLabel: blend > 0.35 ? "MASUK FLOAT JOG" : "JEDA FLOAT JOG",
+            accentColor: blend > 0.35 ? "#38bdf8" : "#34d399",
+            phaseAngle,
+            groundOffset,
+            relaxedShoulderCue: true,
+            cadenceCue: "TETAP FLOAT JOG (JANGAN BERHENTI)"
           });
           break;
         }
@@ -6585,7 +7047,14 @@
         } else if (titleLow.includes("mona") || titleLow.includes("fartlek") || titleLow.includes("billat")) {
           mainSteps = [
             { move: "fartlek-wave", label: "Segmen Cepat ↔ Float Jog", text: "Jalankan pergantian segmen cepat dan segmen jeda secara mengalir tanpa berhenti total sesuai durasi pada kartu menu." },
-            { move: "interval-fast", label: "Jaga Teknik di Rep Pendek", text: "Pada durasi pendek (30 dtk / 15 dtk), dorong langkah lebih lincah namun jaga bahu rileks dan tetap float jog di jeda." }
+            {
+              label: "Jaga Teknik di Rep Pendek",
+              text: "Pada durasi pendek (30 dtk / 15 dtk), dorong langkah lebih lincah namun jaga bahu rileks dan tetap float jog di jeda.",
+              subMoves: [
+                { move: "short-rep-nimble", name: "Rep Pendek Lincah (Bahu Rileks)" },
+                { move: "short-rep-float-jog", name: "Jeda Tetap Float Jog" }
+              ]
+            }
           ];
           tip = "Tips Fartlek/Billat: Tetap bergerak aktif (float jog) selama jeda agar konsumsi oksigen bertahan tinggi di zona VO2 Max.";
         } else if (titleLow.includes("cruise") || tagLow.includes("threshold")) {
@@ -6919,11 +7388,24 @@
         btn.addEventListener("click", () => showPage(btn.dataset.page));
       });
       document.querySelectorAll("[data-goto]").forEach((btn) => {
-        btn.addEventListener("click", () => showPage(btn.dataset.goto));
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.goto;
+          if (!target) return;
+          openQuickAccessModal(target, target === "training" ? { trainingMode: "race" } : {});
+        });
       });
       $("btnGotoCooperDirect")?.addEventListener("click", () => {
-        showPage("training");
-        $("subTabCooper")?.click();
+        openQuickAccessModal("training", { trainingMode: "cooper" });
+      });
+
+      $("btnCloseQuickModal")?.addEventListener("click", closeQuickAccessModal);
+      $("btnQuickModalFull")?.addEventListener("click", () => {
+        const target = quickPopupPageId;
+        if (!target) return;
+        showPage(target);
+      });
+      $("quickAccessModal")?.addEventListener("click", (e) => {
+        if (e.target === $("quickAccessModal")) closeQuickAccessModal();
       });
 
       $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
@@ -6949,12 +7431,58 @@
           );
           return;
         }
-        const openSaved = e.target.closest("[data-open-saved]");
-        if (openSaved) {
-          showPage("training");
-          if (openSaved.dataset.openSaved === "cooper") $("subTabCooper")?.click();
-          else $("subTabRace")?.click();
+        const openSavedIdEl = e.target.closest("[data-open-saved-id]");
+        if (openSavedIdEl) {
+          openSavedProgramModal(openSavedIdEl.dataset.openSavedId);
+          return;
         }
+      });
+
+      $("btnCloseSavedProgModal")?.addEventListener("click", closeSavedProgramModal);
+      $("btnSpModalDone")?.addEventListener("click", closeSavedProgramModal);
+      $("savedProgramModal")?.addEventListener("click", (e) => {
+        if (e.target === $("savedProgramModal")) closeSavedProgramModal();
+      });
+
+      $("btnCloseProgramSavedModal")?.addEventListener("click", closeProgramSavedModal);
+      $("btnStayAfterSave")?.addEventListener("click", closeProgramSavedModal);
+      $("btnGoHomeAfterSave")?.addEventListener("click", () => {
+        closeProgramSavedModal();
+        showPage("profile");
+      });
+      $("programSavedModal")?.addEventListener("click", (e) => {
+        if (e.target === $("programSavedModal")) closeProgramSavedModal();
+      });
+      $("btnSpModalCopy")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        ensureSavedProgramData(prog);
+        const text = prog.copyText || (prog.kind === "cooper" ? lastCooperCopyText : lastRaceCopyText);
+        copyTextFallback(text, `Jadwal ${prog.title} berhasil disalin`);
+      });
+      $("btnSpModalDelete")?.addEventListener("click", () => {
+        if (isPreviewMode || !activePopupProgId) return;
+        const btn = $("btnSpModalDelete");
+        if (btn.dataset.confirmDelete !== "1") {
+          btn.dataset.confirmDelete = "1";
+          btn.textContent = "Yakin Hapus?";
+          return;
+        }
+        const delId = activePopupProgId;
+        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.id !== delId);
+        if (appState.race.activeProgId === delId) {
+          appState.race.activeProgId = null;
+          appState.race.locked = false;
+        }
+        if (appState.cooper.activeProgId === delId) {
+          appState.cooper.activeProgId = null;
+          appState.cooper.locked = false;
+        }
+        closeSavedProgramModal();
+        applyLockUI();
+        renderProfileSummary();
+        saveStateToCloud(false);
+        showToast("Program tersimpan berhasil dihapus", "info");
       });
 
       $("btnCloseStrengthAnim")?.addEventListener("click", closeStrengthAnimModal);
@@ -7006,8 +7534,18 @@
         if (e.target === $("helpGuideModal")) closeHelpModal();
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !$("helpGuideModal")?.classList.contains("hidden")) {
-          closeHelpModal();
+        if (e.key === "Escape") {
+          if (!$("helpGuideModal")?.classList.contains("hidden")) {
+            closeHelpModal();
+          } else if (!$("strengthAnimModal")?.classList.contains("hidden")) {
+            closeStrengthAnimModal();
+          } else if (!$("programSavedModal")?.classList.contains("hidden")) {
+            closeProgramSavedModal();
+          } else if (!$("savedProgramModal")?.classList.contains("hidden")) {
+            closeSavedProgramModal();
+          } else if (!$("quickAccessModal")?.classList.contains("hidden")) {
+            closeQuickAccessModal();
+          }
         }
       });
       $("btnAnimPlayPause")?.addEventListener("click", () => {
@@ -7059,100 +7597,141 @@
         showToast("Anda telah keluar dari akun", "info");
       });
 
-      $("subTabRace")?.addEventListener("click", () => {
-        $("panelRace")?.classList.remove("hidden");
-        $("panelCooper")?.classList.add("hidden");
-        $("subTabRace").className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35";
-        $("subTabCooper").className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
-      });
-
-      $("subTabCooper")?.addEventListener("click", () => {
-        $("panelCooper")?.classList.remove("hidden");
-        $("panelRace")?.classList.add("hidden");
-        $("subTabCooper").className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35";
-        $("subTabRace").className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white border border-transparent";
+      $("tpTargetEvent")?.addEventListener("change", () => {
+        if (isPreviewMode) return;
+        const nextMode = $("tpTargetEvent").value === "cooper12" ? "cooper" : "race";
+        const prevMode = appState.trainingMode || "race";
+        if (nextMode !== prevMode) {
+          appState.trainingMode = nextMode;
+          hydrateTrainingSharedInputs(nextMode);
+        }
+        renderActiveTrainingPlan();
+        scheduleCloudSave(false);
       });
 
       $("btnLockRace")?.addEventListener("click", () => {
         if (isPreviewMode) return;
-        appState.race.locked = true;
-        const d = appState.race.targetDist || 10;
-        const dLabel = d >= 42 ? "FM" : d >= 21 ? "HM" : `${d}K`;
-        const title = `Target ${dLabel} (${appState.race.weeks} Mgg)`;
         const dateStr = new Date().toLocaleDateString("id-ID");
-        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.kind !== "race");
-        appState.savedPrograms.unshift({ id: `race_${Date.now()}`, kind: "race", title, createdAt: dateStr });
+        appState.savedPrograms = appState.savedPrograms || [];
+        let savedTitle = "";
+
+        if (isCooperMode()) {
+          appState.cooper.locked = false;
+          const targetPace = 720 / (Math.max(600, appState.cooper.targetMeters || 2800) / 1000);
+          const title = `Tes 12 Mnt • ${appState.cooper.targetMeters}m (${appState.cooper.weeks} Mgg)`;
+          savedTitle = title;
+          const subtitle = `Target ${appState.cooper.targetMeters} m (${fmtPace(targetPace)}/km) • Level ${getLevelProfile(appState.cooper.level).label}`;
+          const existingIdx = appState.cooper.activeProgId
+            ? appState.savedPrograms.findIndex((p) => p.id === appState.cooper.activeProgId)
+            : -1;
+          const progId = existingIdx >= 0 ? appState.cooper.activeProgId : `cooper_${Date.now()}`;
+          appState.cooper.activeProgId = progId;
+
+          const record = {
+            id: progId,
+            kind: "cooper",
+            title,
+            subtitle,
+            createdAt: existingIdx >= 0 ? (appState.savedPrograms[existingIdx].createdAt || dateStr) : dateStr,
+            config: JSON.parse(JSON.stringify(appState.cooper)),
+            weeksData: JSON.parse(JSON.stringify(lastCooperWeeksData)),
+            checked: { ...(appState.cooper.checked || {}) },
+            copyText: lastCooperCopyText
+          };
+          if (existingIdx >= 0) appState.savedPrograms[existingIdx] = record;
+          else appState.savedPrograms.unshift(record);
+        } else {
+          appState.race.locked = false;
+          const d = appState.race.targetDist || 10;
+          const dLabel = d >= 42 ? "FM" : d >= 21 ? "HM" : `${d}K`;
+          const tSec = Math.max(300, (appState.race.targetH || 0) * 3600 + (appState.race.targetM || 0) * 60 + (appState.race.targetS || 0));
+          const title = `${dLabel} • Target ${fmtHMS(tSec)} (${appState.race.weeks} Mgg)`;
+          savedTitle = title;
+          const subtitle = `Avg ${fmtPace(tSec / d)}/km • Level ${getLevelProfile(appState.race.level).label}`;
+          const existingIdx = appState.race.activeProgId
+            ? appState.savedPrograms.findIndex((p) => p.id === appState.race.activeProgId)
+            : -1;
+          const progId = existingIdx >= 0 ? appState.race.activeProgId : `race_${Date.now()}`;
+          appState.race.activeProgId = progId;
+
+          const record = {
+            id: progId,
+            kind: "race",
+            title,
+            subtitle,
+            createdAt: existingIdx >= 0 ? (appState.savedPrograms[existingIdx].createdAt || dateStr) : dateStr,
+            config: JSON.parse(JSON.stringify(appState.race)),
+            weeksData: JSON.parse(JSON.stringify(lastRaceWeeksData)),
+            checked: { ...(appState.race.checked || {}) },
+            copyText: lastRaceCopyText
+          };
+          if (existingIdx >= 0) appState.savedPrograms[existingIdx] = record;
+          else appState.savedPrograms.unshift(record);
+        }
         applyLockUI();
         renderProfileSummary();
-        saveStateToCloud(true);
+        saveStateToCloud(false);
+        openProgramSavedModal(savedTitle);
       });
 
-      $("btnUnlockRace")?.addEventListener("click", () => {
+      $("btnNewProgram")?.addEventListener("click", () => {
         if (isPreviewMode) return;
-        appState.race.locked = false;
+        if (isCooperMode()) {
+          appState.cooper.activeProgId = null;
+          appState.cooper.locked = false;
+          appState.cooper.checked = {};
+        } else {
+          appState.race.activeProgId = null;
+          appState.race.locked = false;
+          appState.race.checked = {};
+        }
         applyLockUI();
-        scheduleCloudSave(false);
-        showToast("Program Race dibuka untuk diedit", "info");
+        renderActiveTrainingPlan();
+        $("quickAccessModalBody")?.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast("Mode Program Baru siap! Atur target lalu klik 'Simpan Program' (program lama tetap tersimpan).", "success");
       });
-      $("btnCopyRace")?.addEventListener("click", () => copyTextFallback(lastRaceCopyText, "Jadwal Program Race berhasil disalin"));
+
+      $("btnCopyRace")?.addEventListener("click", () => {
+        const text = isCooperMode() ? lastCooperCopyText : lastRaceCopyText;
+        copyTextFallback(text, isCooperMode() ? "Jadwal Program 12 Menit berhasil disalin" : "Jadwal Program Race berhasil disalin");
+      });
 
       $("btnApplyRaceRecWeeks")?.addEventListener("click", () => {
-        if (isPreviewMode || appState.race.locked) return;
-        const rec = parseInt($("btnApplyRaceRecWeeks").dataset.recWeeks, 10);
-        if (!Number.isFinite(rec)) return;
+        if (isPreviewMode) return;
+        const rec = parseInt($("btnApplyRaceRecWeeks")?.dataset.recWeeks || "10", 10);
+        if (!Number.isFinite(rec) || rec < 4) return;
         setInputSafe("tpWeeks", rec, true);
-        renderTrainingPlan();
+        renderActiveTrainingPlan();
         scheduleCloudSave(false);
-        showToast(`Durasi Program Race diatur ke ${rec} minggu (optimal)`, "success");
+        showToast(`Durasi optimal ${rec} minggu diterapkan`, "success");
       });
 
-      $("btnApplyCooperRecWeeks")?.addEventListener("click", () => {
-        if (isPreviewMode || appState.cooper.locked) return;
-        const rec = parseInt($("btnApplyCooperRecWeeks").dataset.recWeeks, 10);
-        if (!Number.isFinite(rec)) return;
-        setInputSafe("cpWeeks", rec, true);
-        renderCooperPlan();
-        scheduleCloudSave(false);
-        showToast(`Durasi Program 12 Menit diatur ke ${rec} minggu (optimal)`, "success");
-      });
-
-      $("btnLockCooper")?.addEventListener("click", () => {
-        if (isPreviewMode) return;
-        appState.cooper.locked = true;
-        const title = `Cooper ${appState.cooper.targetMeters}m (${appState.cooper.weeks} Mgg)`;
-        const dateStr = new Date().toLocaleDateString("id-ID");
-        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.kind !== "cooper");
-        appState.savedPrograms.unshift({ id: `cooper_${Date.now()}`, kind: "cooper", title, createdAt: dateStr });
-        applyLockUI();
-        renderProfileSummary();
-        saveStateToCloud(true);
-      });
-      $("btnUnlockCooper")?.addEventListener("click", () => {
-        if (isPreviewMode) return;
-        appState.cooper.locked = false;
-        applyLockUI();
-        scheduleCloudSave(false);
-        showToast("Program 12 Menit dibuka untuk diedit", "info");
-      });
-      $("btnCopyCooper")?.addEventListener("click", () => copyTextFallback(lastCooperCopyText, "Jadwal Program 12 Menit berhasil disalin"));
-
-      const openCompleteModal = (kind) => {
+      const openCompleteModal = (kind, progId = null) => {
         if (isPreviewMode) return;
         completeTargetKind = kind;
+        completeTargetProgId = progId;
+        const savedProg = progId ? (appState.savedPrograms || []).find((p) => p.id === progId) : null;
         $("completeRaceFields").classList.toggle("hidden", kind !== "race");
         $("completeCooperFields").classList.toggle("hidden", kind !== "cooper");
         if (kind === "race") {
-          setInputSafe("compH", appState.race.targetH);
-          setInputSafe("compM", appState.race.targetM);
-          setInputSafe("compS", appState.race.targetS);
+          const cfg = savedProg?.config || appState.race;
+          setInputSafe("compH", cfg.targetH);
+          setInputSafe("compM", cfg.targetM);
+          setInputSafe("compS", cfg.targetS);
         } else {
-          setInputSafe("compMeters", appState.cooper.targetMeters);
+          const cfg = savedProg?.config || appState.cooper;
+          setInputSafe("compMeters", cfg.targetMeters);
         }
         updateCompletePreview();
         $("completeModal").classList.remove("hidden");
       };
-      $("btnCompleteRace")?.addEventListener("click", () => openCompleteModal("race"));
-      $("btnCompleteCooper")?.addEventListener("click", () => openCompleteModal("cooper"));
+      $("btnCompleteRace")?.addEventListener("click", () => openCompleteModal(isCooperMode() ? "cooper" : "race", null));
+      $("btnSpModalComplete")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        openCompleteModal(prog.kind === "cooper" ? "cooper" : "race", prog.id);
+      });
       $("btnCancelComplete")?.addEventListener("click", () => $("completeModal").classList.add("hidden"));
       ["compH", "compM", "compS", "compMeters"].forEach((id) => {
         $(id)?.addEventListener("input", updateCompletePreview);
@@ -7160,11 +7739,12 @@
       $("btnConfirmComplete")?.addEventListener("click", () => {
         const dateStr = new Date().toLocaleDateString("id-ID");
         appState.profile.history = appState.profile.history || [];
+        const savedProg = completeTargetProgId ? (appState.savedPrograms || []).find((p) => p.id === completeTargetProgId) : null;
         if (completeTargetKind === "race") {
           const h = Math.max(0, numVal("compH", 0));
           const m = Math.max(0, numVal("compM", 0));
           const s = Math.max(0, numVal("compS", 0));
-          const d = appState.race.targetDist || 10;
+          const d = savedProg?.config?.targetDist || appState.race.targetDist || 10;
           appState.race.curDist = d;
           appState.race.curH = h;
           appState.race.curM = m;
@@ -7180,6 +7760,7 @@
           appState.profile.history.push({ date: dateStr, label: "Finis Tes 12 Menit", detail: `${meters} meter` });
         }
         $("completeModal").classList.add("hidden");
+        closeSavedProgramModal();
         hydrateAllInputs();
         renderAll();
         saveStateToCloud(true);
@@ -7190,16 +7771,44 @@
         if (!chk || isPreviewMode) return;
         const kind = chk.dataset.sessKind;
         const key = chk.dataset.sessKey;
+        const progId = chk.dataset.progId || "";
         if (!kind || !key) return;
+
+        if (progId) {
+          const prog = (appState.savedPrograms || []).find((p) => p.id === progId);
+          if (prog) {
+            prog.checked = prog.checked || {};
+            prog.checked[key] = chk.checked;
+            if (prog.kind === "race" && appState.race.activeProgId === prog.id) {
+              appState.race.checked = { ...prog.checked };
+              renderActiveTrainingPlan();
+            } else if (prog.kind === "cooper" && appState.cooper.activeProgId === prog.id) {
+              appState.cooper.checked = { ...prog.checked };
+              renderActiveTrainingPlan();
+            }
+            renderSavedProgramModalBody(prog);
+            renderProfileSummary();
+            scheduleCloudSave(false);
+          }
+          return;
+        }
+
         if (kind === "race") {
           appState.race.checked = appState.race.checked || {};
           appState.race.checked[key] = chk.checked;
-          renderTrainingPlan();
+          if (appState.race.activeProgId) {
+            const saved = (appState.savedPrograms || []).find((p) => p.id === appState.race.activeProgId);
+            if (saved) saved.checked = { ...appState.race.checked };
+          }
         } else {
           appState.cooper.checked = appState.cooper.checked || {};
           appState.cooper.checked[key] = chk.checked;
-          renderCooperPlan();
+          if (appState.cooper.activeProgId) {
+            const saved = (appState.savedPrograms || []).find((p) => p.id === appState.cooper.activeProgId);
+            if (saved) saved.checked = { ...appState.cooper.checked };
+          }
         }
+        renderActiveTrainingPlan();
         scheduleCloudSave(false);
       });
 
@@ -7217,43 +7826,31 @@
         $(id)?.addEventListener("input", () => {
           if (isPreviewMode) return;
           renderHr();
-          renderTrainingPlan();
-          renderCooperPlan();
+          renderActiveTrainingPlan();
           scheduleCloudSave(false);
         });
       });
 
-      ["vo2Method", "vo2Dist", "vo2H", "vo2M", "vo2S", "vo2CooperMeters", "vo2ManualVal", "vo2Weeks"].forEach((id) => {
+      ["vo2Method", "vo2CooperMeters", "vo2ManualVal", "vo2Weeks"].forEach((id) => {
         $(id)?.addEventListener("input", () => {
           if (isPreviewMode) return;
           renderVo2();
-          renderTrainingPlan();
-          renderCooperPlan();
+          renderActiveTrainingPlan();
           scheduleCloudSave(false);
         });
       });
 
       [
-        "tpTargetEvent", "tpTargetH", "tpTargetM", "tpTargetS", "tpLevel",
-        "tpCurDist", "tpCurH", "tpCurM", "tpCurS", "tpWeeks", "tpMinMileage",
+        "tpTargetH", "tpTargetM", "tpTargetS", "tpLevel",
+        "tpCurDist", "tpCurH", "tpCurM", "tpCurS",
+        "cpCurMeters", "cpTargetMeters",
+        "tpWeeks", "tpMinMileage",
         "tpQualityCount", "tpEasyCount", "tpLongRunKm", "tpFocus",
         "tpStrengthCount", "tpStrengthEquip"
       ].forEach((id) => {
         $(id)?.addEventListener("input", () => {
           if (isPreviewMode) return;
-          renderTrainingPlan();
-          scheduleCloudSave(false);
-        });
-      });
-
-      [
-        "cpCurMeters", "cpTargetMeters", "cpLevel", "cpWeeks", "cpMinMileage",
-        "cpQualityCount", "cpEasyCount", "cpLongRunKm",
-        "cpStrengthCount", "cpStrengthEquip"
-      ].forEach((id) => {
-        $(id)?.addEventListener("input", () => {
-          if (isPreviewMode) return;
-          renderCooperPlan();
+          renderActiveTrainingPlan();
           scheduleCloudSave(false);
         });
       });
