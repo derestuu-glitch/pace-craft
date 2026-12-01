@@ -4334,7 +4334,8 @@
               cd: "5 mnt jalan santai + peregangan ringan"
             },
             {
-              day: "Selasa (H-5)", type: "quality", tag: "Sharpener", title: "Taper Sharpener (Aktivasi Race Pace)",
+              day: "Selasa (H-5)", type: "quality", tag: "Sharpener",
+              title: `Taper Sharpener ${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} (Aktivasi Race Pace)`,
               km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str,
               wu: "1.5 km jog santai Z1–Z2 + drills ringan + 3×60m strides",
               main: `${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} tepat di pace target ${fmtPace(targetPace)}/km (jog pemulihan 2 mnt penuh antar rep — jaga rasa segar)`,
@@ -4390,14 +4391,13 @@
             const jogPace = pEasy + 25;
             switch (menuIdx % 7) {
               case 0: {
+                // Protokol asli Norwegian 4×4: tepat 4 repetisi × 4 menit + 3 menit jog pemulihan aktif
                 const fastKm = 240 / pInt;
-                const jogKm = (restJog + 30) / jogPace;
-                const maxReps = isDeload ? 4 : Math.round(6 * diff.repMult);
-                const reps = clamp(Math.round((adjTargetKm + jogKm) / (fastKm + jogKm)), 3, clamp(maxReps, 4, 8));
-                const exactKm = +(reps * fastKm + (reps - 1) * jogKm).toFixed(1);
+                const jogKm = 180 / jogPace;
+                const exactKm = +(4 * fastKm + 3 * jogKm).toFixed(1);
                 return {
-                  tag: "Interval VO2", t: "Norwegian 4×4 Menit / VO2 Interval", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan ${restJog + 30} dtk antar rep)`
+                  tag: "Norwegian 4×4", t: "Norwegian 4×4 Menit", hr: hr.z5Str, mainKm: exactKm,
+                  m: `4×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan aktif 3 mnt antar rep — protokol asli Norwegian 4×4)`
                 };
               }
               case 1: {
@@ -4407,23 +4407,27 @@
                 if (tempoMin % 2 !== 0) tempoMin += 1;
                 const exactKm = +((tempoMin * 60) / avgTempoPace).toFixed(1);
                 return {
-                  tag: "Threshold", t: "Cut-Down Tempo Progresif", hr: hr.z4Str, mainKm: exactKm,
+                  tag: "Threshold", t: `Cut-Down Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
                   m: `${tempoMin} mnt tempo (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km)`
                 };
               }
               case 2: {
+                // Piramida simetris berpuncak tunggal dengan perhitungan jarak & zona pace presisi
                 let seq = "400m–800m–1200m–800m–400m";
                 let exactKm = 4.4;
-                if (adjTargetKm >= 5.4 && !isDeload) {
-                  seq = "400m–800m–1200m–1200m–800m–400m";
-                  exactKm = 5.8;
-                } else if (adjTargetKm <= 3.4) {
-                  seq = "400m–800m–800m–400m";
-                  exactKm = 3.0;
+                let zoneText = `Interval VO₂max ${rInt}`;
+                if (adjTargetKm <= 3.8 || isDeload) {
+                  seq = "400m–600m–800m–600m–400m";
+                  exactKm = 3.6;
+                  zoneText = `Speed/Rep ${rSpeed}`;
+                } else if (adjTargetKm >= 6.0 && !isDeload) {
+                  seq = "400m–800m–1200m–1600m–1200m–800m–400m";
+                  exactKm = 7.6;
+                  zoneText = `Interval VO₂max ${rInt}`;
                 }
                 return {
-                  tag: "Speed", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm,
-                  m: `Piramida ${seq} di zona Speed/Rep ${rSpeed} (istirahat jog 200m antar rep)`
+                  tag: "Piramida", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `Piramida ${seq} di zona ${zoneText} (istirahat jog 200m antar rep)`
                 };
               }
               case 3: {
@@ -4432,37 +4436,39 @@
                 const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, maxBlocks);
                 const exactKm = +(blocks * blockKm).toFixed(1);
                 return {
-                  tag: "Lactate", t: "Over-Under Lactate Clearance", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${blocks} blok × (2 mnt Tempo ${fmtPace(zones.tempo.fast)}/km + 2 mnt Steady ${fmtPace(zones.steady.slow)}/km tanpa berhenti)`
+                  tag: "Lactate", t: `Over-Under Lactate Clearance (${blocks}×4 Menit)`, hr: hr.z4Str, mainKm: exactKm,
+                  m: `${blocks} blok beruntun × (2 mnt Over ${fmtPace(zones.tempo.fast)}/km + 2 mnt Under ${fmtPace(zones.steady.slow)}/km tanpa berhenti — total ${blocks * 4} mnt)`
                 };
               }
               case 4: {
-                const roundKm = (600 / pInt) + (600 / pEasy);
-                const rounds = (!isDeload && adjTargetKm >= roundKm * 1.65) ? 2 : 1;
-                const exactKm = +(rounds * roundKm).toFixed(1);
+                // Protokol asli Mona Fartlek: tepat 1 set berdurasi total 20 menit (10 mnt cepat + 10 mnt float jog)
+                const exactKm = +(600 / pInt + 600 / pEasy).toFixed(1);
                 return {
-                  tag: "Fartlek", t: "Mona Fartlek (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${rounds > 1 ? "2 set × (" : ""}2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk${rounds > 1 ? ")" : ""} cepat di ${rInt} dengan float jog ${rEasy}`
+                  tag: "Fartlek", t: "Mona Fartlek 20 Menit (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm,
+                  m: `2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk cepat di ${rInt} — tiap segmen diselingi float jog durasi sama di ${rEasy} (total tepat 20 mnt)`
                 };
               }
               case 5: {
-                const repKm = (30 / pSpeed) + (30 / pEasy);
-                const maxReps = isDeload ? 16 : clamp(Math.round(22 * diff.repMult), 14, 28);
-                const reps = clamp(Math.round(adjTargetKm / repKm), 8, maxReps);
+                // Protokol asli Billat 30-30s: 30 detik di 100% vVO2max + 30 detik float jog aktif
+                const repKm = (30 / pInt) + (30 / pEasy);
+                const maxReps = isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24);
+                const reps = clamp(Math.round(adjTargetKm / repKm), 10, maxReps);
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
-                  tag: "VO2 Speed", t: "Billat 30-30s vVO2max", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×(30 dtk cepat ${rSpeed} + 30 dtk jog aktif ${rEasy})`
+                  tag: "VO2 Speed", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog aktif ${rEasy})`
                 };
               }
               default: {
                 const jogKm = 120 / jogPace;
-                const blocks = clamp(Math.round(adjTargetKm / 2.2), 2, 4);
-                const segKm = clamp(+((adjTargetKm - (blocks - 1) * jogKm) / blocks).toFixed(1), 1.0, 4.0);
+                const maxWorkKm = targetDist <= 5.5 ? 4.5 : targetDist <= 12 ? 8.0 : targetDist <= 25 ? 12.0 : 16.0;
+                const cappedWork = Math.min(adjTargetKm, maxWorkKm);
+                const blocks = clamp(Math.round(cappedWork / (targetDist <= 5.5 ? 1.2 : 2.2)), 2, 4);
+                const segKm = clamp(+((cappedWork - (blocks - 1) * jogKm) / blocks).toFixed(1), 1.0, Math.min(4.0, +(maxWorkKm / blocks).toFixed(1)));
                 const exactKm = +(blocks * segKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Race Spec", t: "Simulasi Broken Race Pace", hr: hr.z4Str, mainKm: exactKm,
-                  m: `${blocks}×${segKm.toFixed(1)} km di pace target ${fmtPace(wkRacePace)}/km (jog 2 mnt antar blok)`
+                  tag: "Race Spec", t: `Simulasi Race Pace (${blocks}×${segKm.toFixed(1)} km)`, hr: hr.z4Str, mainKm: exactKm,
+                  m: `${blocks}×${segKm.toFixed(1)} km di pace target ${fmtPace(wkRacePace)}/km (jog pemulihan 2 mnt antar blok)`
                 };
               }
             }
@@ -4482,7 +4488,7 @@
               const lrDetail = w % 3 === 0
                 ? `${(wkLrKm * 0.75).toFixed(1)} km Long Run ${rLong} + ${(wkLrKm * 0.25).toFixed(1)} km finis kuat Steady ${rSteady}`
                 : w % 3 === 2
-                  ? `Paruh 1 Long Run santai ${fmtPace(zones.long.slow)}/km, Paruh 2 menajam ke Steady ${rSteady}`
+                  ? `Paruh 1 (${(wkLrKm / 2).toFixed(1)} km) Long Run santai ${fmtPace(zones.long.slow)}/km, Paruh 2 (${(wkLrKm / 2).toFixed(1)} km) menajam ke Steady ${rSteady}`
                   : `Lari stabil ${wkLrKm.toFixed(1)} km di zona Long Run ${rLong}, jaga irama napas`;
               return {
                 day, type: "long", tag: "Long Run", title: lrStyle,
@@ -4676,7 +4682,8 @@
               cd: "5 mnt jalan santai + peregangan ringan"
             },
             {
-              day: "Selasa (H-5)", type: "quality", tag: "Sharpener", title: "Taper Sharpener 400m (Pace Target Tes)",
+              day: "Selasa (H-5)", type: "quality", tag: "Sharpener",
+              title: `Taper Sharpener ${sharpReps}×400m (Pace Target Tes)`,
               km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str,
               wu: "1.5 km jog pelan Z1–Z2 + drills + 3×60m strides",
               main: `${sharpReps}×400m tepat di pace target ${fmtPace(targetPace)}/km (${fmtHMS(targetLap400)} per 400m, jog santai 2 mnt penuh antar rep — jaga kaki tetap segar)`,
@@ -4738,29 +4745,39 @@
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.4 + jogKm)), 5, maxReps);
                 const exactKm = +(reps * 0.4 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Cooper 400m", t: "Track Repeats 400m Spesifik 12 Mnt", hr: hr.z5Str, mainKm: exactKm,
+                  tag: "Cooper 400m", t: `Track Repeats ${reps}×400m (Pace 12 Mnt)`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×400m di zona Interval VO₂max ${rInt} (~${fmtHMS(zones.interval.fast * 0.4)}–${fmtHMS(zones.interval.slow * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)`
                 };
               }
               case 1: {
-                const fastKm = 240 / wkCooperPace;
-                const jogKm = 120 / jogPace;
-                const maxBlocks = isDeload ? 3 : clamp(Math.round(4.5 * diff.repMult), 3, 6);
-                const blocks = clamp(Math.round((adjTargetKm + jogKm) / (fastKm + jogKm)), 3, maxBlocks);
+                // Simulasi Broken 12-Minute: total durasi lari cepat SELALU tepat 12 menit (6×2, 4×3, 3×4, atau 2×6 mnt)
+                let blocks = 3;
+                let blockMin = 4;
+                let blockRestSec = 120;
+                if (isDeload || (level === "pemula" && trainProg < 0.4)) {
+                  blocks = 6; blockMin = 2; blockRestSec = 60;
+                } else if (trainProg < 0.45) {
+                  blocks = 4; blockMin = 3; blockRestSec = 90;
+                } else if (isPreTaper || (level === "mahir" && trainProg >= 0.72)) {
+                  blocks = 2; blockMin = 6; blockRestSec = 150;
+                }
+                const fastKm = (blockMin * 60) / wkCooperPace;
+                const jogKm = blockRestSec / jogPace;
                 const exactKm = +(blocks * fastKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Broken Cooper", t: `Simulasi Broken 12-Minute (${blocks}×4 Menit)`, hr: hr.z5Str, mainKm: exactKm,
-                  m: `${blocks}×4 mnt tepat di pace target minggu ${fmtPace(wkCooperPace)}/km (${fmtHMS(wkLap400)}/400m, istirahat jog ${Math.max(75, Math.min(135, restSec + 25))} dtk antar blok)`
+                  tag: "Broken 12 Mnt", t: `Simulasi Broken 12-Minute (${blocks}×${blockMin} Menit)`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `${blocks}×${blockMin} mnt (total tepat 12 mnt kerja) di pace target minggu ${fmtPace(wkCooperPace)}/km (${fmtHMS(wkLap400)}/400m, istirahat jog ${blockRestSec} dtk antar blok)`
                 };
               }
               case 2: {
-                const jogKm = 120 / jogPace;
+                const rec800 = Math.max(75, restSec + 25);
+                const jogKm = rec800 / jogPace;
                 const maxReps = isDeload ? 4 : clamp(Math.round(6 * diff.repMult), 4, 8);
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.8 + jogKm)), 3, maxReps);
                 const exactKm = +(reps * 0.8 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Cut-Down 800", t: "Cut-Down 800m VO2 Max", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog ${Math.max(75, restSec + 25)} dtk antar rep)`
+                  tag: "Cut-Down 800", t: `Cut-Down ${reps}×800m VO₂ Max`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog pemulihan ${rec800} dtk antar rep)`
                 };
               }
               case 3: {
@@ -4773,31 +4790,37 @@
                 };
               }
               case 4: {
-                const sets = (!isDeload && adjTargetKm >= 4.0) ? 2 : 1;
-                const exactKm = +(sets * 2.6).toFixed(1);
+                const sets = (!isDeload && adjTargetKm >= 4.2) ? 2 : 1;
+                const exactKm = sets > 1 ? 5.6 : 2.6;
                 return {
-                  tag: "Speed Ladder", t: "Speed Ladder (200-400-600-400-200m)", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${sets} set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (rest jog 200m antar rep)`
+                  tag: "Speed Ladder",
+                  t: sets > 1 ? "Speed Ladder 2 Set (200-400-600-400-200m)" : "Speed Ladder (200-400-600-400-200m)",
+                  hr: hr.z5Str, mainKm: exactKm,
+                  m: sets > 1
+                    ? `2 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep, jog 400m antar set)`
+                    : `1 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep)`
                 };
               }
               case 5: {
-                const repKm = (30 / pFast) + (30 / pEasy);
-                const maxReps = isDeload ? 16 : clamp(Math.round(22 * diff.repMult), 14, 28);
+                // Protokol asli Billat 30-30s: 30 detik di 100% vVO2max + 30 detik float jog aktif
+                const repKm = (30 / pInt) + (30 / pEasy);
+                const maxReps = isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24);
                 const reps = clamp(Math.round(adjTargetKm / repKm), 10, maxReps);
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
-                  tag: "Billat 30-30", t: "Billat 30-30s Aerobic Speed", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×(30 dtk di Speed ${rSpeed} + 30 dtk jog ${rEasy})`
+                  tag: "Billat 30-30", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog ${rEasy})`
                 };
               }
               default: {
-                const jogKm = 150 / jogPace;
+                const rec1000 = Math.max(90, restSec + 45);
+                const jogKm = rec1000 / jogPace;
                 const maxReps = isDeload ? 4 : clamp(Math.round(5.5 * diff.repMult), 4, 7);
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (1.0 + jogKm)), 3, maxReps);
                 const exactKm = +(reps * 1.0 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "1000m Repeats", t: "1000m Spesifik Pace Cooper", hr: hr.z5Str, mainKm: exactKm,
-                  m: `${reps}×1000m di zona Interval VO₂max ${rInt} (jog pemulihan ${Math.max(90, restSec + 45)} dtk antar rep)`
+                  tag: "1000m Repeats", t: `Interval ${reps}×1000m Spesifik Pace 12 Mnt`, hr: hr.z5Str, mainKm: exactKm,
+                  m: `${reps}×1000m tepat di pace target minggu ${fmtPace(wkCooperPace)}/km (zona VO₂max ${rInt}, jog pemulihan ${rec1000} dtk antar rep)`
                 };
               }
             }
