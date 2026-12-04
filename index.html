@@ -605,18 +605,34 @@
         <!-- TAB 1: MASUK (+ Lupa Kata Sandi + Pratinjau) -->
         <div id="authPane-login" class="space-y-4">
           <!-- Form Login Reguler -->
-          <form id="loginForm" class="space-y-3.5">
+          <form id="loginForm" autocomplete="on" class="space-y-3.5">
             <div>
               <label for="loginEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Akun</label>
-              <input id="loginEmail" type="email" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <input id="loginEmail" name="email" type="email" autocomplete="username" list="savedLoginEmailsList" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <datalist id="savedLoginEmailsList"></datalist>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label for="loginPass" class="block text-xs font-semibold text-slate-300">Kata Sandi</label>
                 <button type="button" id="btnShowForgot" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lupa kata sandi?</button>
               </div>
-              <input id="loginPass" type="password" required placeholder="Masukkan kata sandi" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <div class="relative">
+                <input id="loginPass" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi" class="hud-input w-full rounded-xl pl-3.5 pr-16 py-2.5 text-sm" />
+                <button type="button" id="btnToggleLoginPass" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[10.5px] font-semibold text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">Lihat</button>
+              </div>
             </div>
+            <!-- Simpan Informasi Login -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label for="loginRememberMe" class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="loginRememberMe" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 cursor-pointer" />
+                <span class="text-xs text-slate-300 font-medium">Simpan informasi login</span>
+              </label>
+              <button type="button" id="btnClearSavedLogin" class="hidden text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline underline-offset-2">Hapus tersimpan</button>
+            </div>
+            <div id="savedLoginNotice" class="hidden px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-400/25 text-[11px] text-cyan-200">
+              Email &amp; kata sandi terisi otomatis dari informasi login tersimpan.
+            </div>
+            <div id="loginErrorBox" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-[11px] text-rose-200 leading-relaxed"></div>
             <button type="submit" id="btnLoginSubmit" class="btn-primary w-full py-3 rounded-xl text-sm tracking-wide">Masuk ke PaceCraft</button>
           </form>
 
@@ -700,9 +716,12 @@
           <button type="submit" id="btnActSubmit" class="btn-primary w-full py-3 rounded-xl text-sm">Aktifkan &amp; Buat Sandi</button>
         </form>
 
-        <!-- Footer Auth: Panel Admin -->
-        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-          <span>PaceCraft Cloud System</span>
+        <!-- Footer Auth: Status Firebase & Panel Admin -->
+        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span id="fbStatusBadge" class="inline-flex items-center gap-1.5 font-medium">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Memeriksa Firebase...</span>
+          </span>
           <button type="button" id="btnOpenAdminAuth" class="text-slate-300 hover:text-cyan-300 font-semibold">Panel Admin</button>
         </div>
       </div>
@@ -2192,7 +2211,7 @@
 
   <!-- ==================== JAVASCRIPT UTAMA ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
       signInAnonymously,
@@ -2200,7 +2219,11 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       sendPasswordResetEmail,
-      signOut
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -2238,43 +2261,9 @@
     let db = null;
     let firebaseReady = false;
     let usingEnvConfig = false;
-
-    function initFirebase() {
-      try {
-        let cfg = null;
-        if (hasCustomFirebaseConfig) {
-          cfg = firebaseConfig;
-          usingEnvConfig = false;
-        } else if (typeof __firebase_config !== "undefined" && __firebase_config) {
-          cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-          usingEnvConfig = true;
-        }
-        if (cfg && cfg.apiKey) {
-          fbApp = initializeApp(cfg);
-          auth = getAuth(fbApp);
-          db = getFirestore(fbApp);
-          firebaseReady = true;
-        }
-      } catch (err) {
-        console.warn("Firebase init fallback:", err?.message || err);
-        firebaseReady = false;
-      }
-    }
-
-    async function ensureAnonAuth() {
-      if (!firebaseReady || !auth) return null;
-      if (auth.currentUser) return auth.currentUser;
-      if (usingEnvConfig) {
-        try {
-          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            return cred.user;
-          }
-        } catch (_) {}
-      }
-      const cred = await signInAnonymously(auth);
-      return cred.user;
-    }
+    let activeFirebaseProjectId = "";
+    let unsubAuthObserver = null;
+    let isAuthActionInProgress = false;
 
     const $ = (id) => document.getElementById(id);
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -2349,7 +2338,7 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(8px)";
         setTimeout(() => el.remove(), 250);
-      }, 3200);
+      }, 3400);
     }
 
     function copyTextFallback(text, successMsg = "Berhasil disalin ke clipboard") {
@@ -2432,18 +2421,9 @@
 
           if (s.type === "rest") {
             rows.push([
-              wkLabel,
-              phaseLabel,
-              wkKmStr,
-              s.day || "-",
-              "Rest",
-              s.title || "Istirahat Aktif",
-              "0.0",
-              "Pemulihan",
-              "-",
-              "Istirahat / mobilitas ringan",
-              "-",
-              "Istirahat"
+              wkLabel, phaseLabel, wkKmStr, s.day || "-", "Rest",
+              s.title || "Istirahat Aktif", "0.0", "Pemulihan",
+              "-", "Istirahat / mobilitas ringan", "-", "Istirahat"
             ]);
             return;
           }
@@ -2458,13 +2438,8 @@
               `${ei + 1}. ${ex.name} (${ex.setsReps} | ${ex.load} | Rest ${ex.rest})`
             ).join("\n");
             rows.push([
-              wkLabel,
-              phaseLabel,
-              wkKmStr,
-              s.day || "-",
-              s.tag || "Strength",
-              s.title || "Strength Training",
-              "-",
+              wkLabel, phaseLabel, wkKmStr, s.day || "-", s.tag || "Strength",
+              s.title || "Strength Training", "-",
               wrapCsvCellText(s.metaText || "Strength", 32),
               wrapCsvCellText(s.wu || "-", 48),
               wrapCsvCellText(exLines || "-", 60),
@@ -2480,13 +2455,8 @@
           const cdPrefix = s.cdKm > 0 ? `[${Number(s.cdKm).toFixed(1)} km] ` : "";
 
           rows.push([
-            wkLabel,
-            phaseLabel,
-            wkKmStr,
-            s.day || "-",
-            s.tag || "Lari",
-            s.title || "Sesi Lari",
-            Number(s.km || 0).toFixed(1),
+            wkLabel, phaseLabel, wkKmStr, s.day || "-", s.tag || "Lari",
+            s.title || "Sesi Lari", Number(s.km || 0).toFixed(1),
             s.hrText || "-",
             wrapCsvCellText(wuPrefix + (s.wu || "-"), 48),
             wrapCsvCellText(mainPrefix + (s.main || "-"), 60),
@@ -2499,13 +2469,9 @@
       const pct = totalActiveSessions > 0 ? Math.round((doneSessions / totalActiveSessions) * 100) : 0;
       const finalRunnerName = runnerName || appState.profile?.name || "Pelari PaceCraft";
       rows.push([
-        "RINGKASAN",
-        `${visibleWeeks.length} Minggu`,
-        grandTotalKm.toFixed(1),
-        "-",
+        "RINGKASAN", `${visibleWeeks.length} Minggu`, grandTotalKm.toFixed(1), "-",
         kind === "cooper" ? "Tes 12 Menit" : "Race",
-        title || "Program Latihan PaceCraft",
-        grandTotalKm.toFixed(1),
+        title || "Program Latihan PaceCraft", grandTotalKm.toFixed(1),
         subtitle || `Progres ${pct}%`,
         `Pelari: ${finalRunnerName}${extraNote ? ` | ${extraNote}` : ""}`,
         `Sesi Selesai: ${doneSessions}/${totalActiveSessions} (${pct}%)`,
@@ -2543,6 +2509,226 @@
         showToast(`File ${fileName} berhasil diekspor!`, "success");
       } catch (err) {
         showToast("Gagal mengekspor file CSV.", "error");
+      }
+    }
+
+    function updateFirebaseStatusUI() {
+      const badge = $("fbStatusBadge");
+      if (!badge) return;
+      if (firebaseReady) {
+        const projLabel = activeFirebaseProjectId || "Cloud Aktif";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">PaceCraft Cloud (${escapeHtml(projLabel)})</span>`;
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Cloud Offline</span>`;
+      }
+    }
+
+    function formatFirebaseAuthError(err) {
+      const code = String(err?.code || "").toLowerCase();
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "Email atau kata sandi salah. Jika pendaftaran baru disetujui Admin, silakan buat sandi dahulu di tab 'Buat Sandi'.";
+      }
+      if (code.includes("invalid-email")) {
+        return "Format alamat email tidak valid. Periksa kembali penulisan email Anda.";
+      }
+      if (code.includes("email-already-in-use")) {
+        return "Email ini sudah aktif sebelumnya. Silakan langsung masuk melalui tab 'Masuk' atau klik 'Lupa kata sandi?'.";
+      }
+      if (code.includes("weak-password")) {
+        return "Kata sandi terlalu lemah. Gunakan minimal 6 karakter.";
+      }
+      if (code.includes("too-many-requests")) {
+        return "Terlalu banyak percobaan login gagal. Tunggu beberapa menit atau klik 'Lupa kata sandi?'.";
+      }
+      if (code.includes("operation-not-allowed") || code.includes("admin-restricted-operation")) {
+        return "Metode login Email/Password belum diaktifkan di Firebase Console.";
+      }
+      if (code.includes("unauthorized-domain")) {
+        return `Domain '${window.location.hostname || "saat ini"}' belum terdaftar di Authorized domains Firebase Console.`;
+      }
+      if (code.includes("network-request-failed")) {
+        return "Gagal terhubung ke server Firebase. Periksa koneksi internet Anda lalu coba lagi.";
+      }
+      if (code.includes("permission-denied")) {
+        return "Akses Firestore ditolak. Pastikan Firestore Rules sudah di-Publish di Firebase Console.";
+      }
+      return err?.message || "Email atau kata sandi salah.";
+    }
+
+    function setLoginError(msg = "") {
+      const box = $("loginErrorBox");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function initFirebase() {
+      try {
+        let cfg = null;
+        if (hasCustomFirebaseConfig) {
+          cfg = firebaseConfig;
+          usingEnvConfig = false;
+        } else if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          usingEnvConfig = true;
+        }
+        if (cfg && cfg.apiKey) {
+          const existing = getApps();
+          fbApp = existing.length ? existing[0] : initializeApp(cfg);
+          auth = getAuth(fbApp);
+          db = getFirestore(fbApp);
+          firebaseReady = true;
+          activeFirebaseProjectId = cfg.projectId || "pace-craft-9be04";
+
+          if (unsubAuthObserver) unsubAuthObserver();
+          unsubAuthObserver = onAuthStateChanged(auth, async (user) => {
+            if (isAuthActionInProgress || isPreviewMode) return;
+            if (user && !user.isAnonymous && user.email) {
+              const email = String(user.email).trim().toLowerCase();
+              if (currentUserId === user.uid && !$("appShell")?.classList.contains("hidden")) return;
+              currentUserEmail = email;
+              currentUserId = user.uid;
+              appState = createDefaultState();
+              registeredAccountName = await fetchRegisteredName(email);
+              if (registeredAccountName) {
+                appState.profile.name = registeredAccountName;
+              }
+              attachProfileListener(currentUserId);
+              attachCoachProListener(email);
+              enterApp("member", registeredAccountName || email);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("Firebase init fallback:", err?.message || err);
+        firebaseReady = false;
+      }
+      updateFirebaseStatusUI();
+    }
+
+    /* ---- Simpan & Isi Otomatis Informasi Login (LocalStorage) ---- */
+    const SAVED_LOGIN_STORAGE_KEY = "pacecraft_saved_login_v1";
+
+    function encodeCredSecret(str) {
+      try {
+        return btoa(unescape(encodeURIComponent(String(str || ""))));
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function decodeCredSecret(str) {
+      try {
+        return decodeURIComponent(escape(atob(String(str || ""))));
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function readSavedLoginStore() {
+      try {
+        const raw = localStorage.getItem(SAVED_LOGIN_STORAGE_KEY);
+        if (!raw) return { lastEmail: "", accounts: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          lastEmail: typeof parsed?.lastEmail === "string" ? parsed.lastEmail : "",
+          accounts: parsed?.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {}
+        };
+      } catch (_) {
+        return { lastEmail: "", accounts: {} };
+      }
+    }
+
+    function writeSavedLoginStore(store) {
+      try {
+        localStorage.setItem(SAVED_LOGIN_STORAGE_KEY, JSON.stringify(store));
+      } catch (_) {}
+    }
+
+    function refreshSavedLoginUI() {
+      const store = readSavedLoginStore();
+      const emails = Object.keys(store.accounts || {});
+      const dl = $("savedLoginEmailsList");
+      if (dl) {
+        dl.innerHTML = emails.map((em) => `<option value="${escapeHtml(em)}"></option>`).join("");
+      }
+      $("btnClearSavedLogin")?.classList.toggle("hidden", emails.length === 0);
+    }
+
+    function saveLoginCredentials(email, pass) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail || !pass) return;
+      const store = readSavedLoginStore();
+      store.accounts[cleanEmail] = {
+        p: encodeCredSecret(pass),
+        savedAt: Date.now()
+      };
+      store.lastEmail = cleanEmail;
+      writeSavedLoginStore(store);
+      refreshSavedLoginUI();
+    }
+
+    function removeSavedLoginCredential(email = "") {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail) {
+        try { localStorage.removeItem(SAVED_LOGIN_STORAGE_KEY); } catch (_) {}
+      } else {
+        const store = readSavedLoginStore();
+        delete store.accounts[cleanEmail];
+        const remaining = Object.keys(store.accounts);
+        store.lastEmail = remaining.length ? remaining[remaining.length - 1] : "";
+        if (remaining.length) writeSavedLoginStore(store);
+        else {
+          try { localStorage.removeItem(SAVED_LOGIN_STORAGE_KEY); } catch (_) {}
+        }
+      }
+      refreshSavedLoginUI();
+    }
+
+    function hydrateSavedLoginCredentials() {
+      const store = readSavedLoginStore();
+      refreshSavedLoginUI();
+      const targetEmail = store.lastEmail && store.accounts[store.lastEmail]
+        ? store.lastEmail
+        : Object.keys(store.accounts)[0] || "";
+      const emailEl = $("loginEmail");
+      const passEl = $("loginPass");
+      const remEl = $("loginRememberMe");
+      const noticeEl = $("savedLoginNotice");
+
+      if (targetEmail && store.accounts[targetEmail]) {
+        const savedPass = decodeCredSecret(store.accounts[targetEmail].p);
+        if (emailEl) emailEl.value = targetEmail;
+        if (passEl) passEl.value = savedPass;
+        if (remEl) remEl.checked = true;
+        noticeEl?.classList.remove("hidden");
+      } else {
+        noticeEl?.classList.add("hidden");
+      }
+    }
+
+    async function ensureAnonAuth() {
+      if (!firebaseReady || !auth) return null;
+      if (auth.currentUser) return auth.currentUser;
+      if (usingEnvConfig) {
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            return cred.user;
+          }
+        } catch (_) {}
+      }
+      try {
+        const cred = await signInAnonymously(auth);
+        return cred.user;
+      } catch (err) {
+        console.warn("Anonymous auth skipped:", err?.code || err?.message);
+        return auth.currentUser || null;
       }
     }
 
@@ -6595,8 +6781,8 @@
       document.querySelectorAll(".nav-item").forEach((btn) => {
         const active = btn.dataset.page === pageId;
         btn.className = active
-          ? "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-cyan-400/20 text-cyan-200 border border-cyan-400/35"
-          : "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-white/5 hover:text-white border border-transparent";
+          ? "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between bg-cyan-400/20 text-cyan-200 border border-cyan-400/35"
+          : "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between text-slate-300 hover:bg-white/5 hover:text-white border border-transparent";
       });
       $("navDrawerBackdrop")?.classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6706,6 +6892,7 @@
       $("navDrawerBackdrop")?.classList.add("hidden");
       $("appShell")?.classList.add("hidden");
       $("authScreen")?.classList.remove("hidden");
+      hydrateSavedLoginCredentials();
     }
 
     function hydrateAllInputs() {
@@ -8623,17 +8810,63 @@
         $("loginForm").classList.remove("hidden");
       });
 
+      $("btnToggleLoginPass")?.addEventListener("click", () => {
+        const passEl = $("loginPass");
+        const btn = $("btnToggleLoginPass");
+        if (!passEl || !btn) return;
+        const isHidden = passEl.type === "password";
+        passEl.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "Sembunyi" : "Lihat";
+      });
+
+      const autoFillPasswordByEmail = () => {
+        const em = ($("loginEmail")?.value || "").trim().toLowerCase();
+        const store = readSavedLoginStore();
+        if (em && store.accounts[em]) {
+          const savedPass = decodeCredSecret(store.accounts[em].p);
+          if ($("loginPass")) $("loginPass").value = savedPass;
+          if ($("loginRememberMe")) $("loginRememberMe").checked = true;
+          $("savedLoginNotice")?.classList.remove("hidden");
+        } else {
+          $("savedLoginNotice")?.classList.add("hidden");
+        }
+      };
+      $("loginEmail")?.addEventListener("input", autoFillPasswordByEmail);
+      $("loginEmail")?.addEventListener("change", autoFillPasswordByEmail);
+
+      $("btnClearSavedLogin")?.addEventListener("click", () => {
+        removeSavedLoginCredential("");
+        if ($("loginEmail")) $("loginEmail").value = "";
+        if ($("loginPass")) $("loginPass").value = "";
+        if ($("loginRememberMe")) $("loginRememberMe").checked = false;
+        $("savedLoginNotice")?.classList.add("hidden");
+        showToast("Informasi login tersimpan telah dihapus dari perangkat ini", "info");
+      });
+
       $("loginForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        setLoginError("");
         const email = $("loginEmail").value.trim().toLowerCase();
         const pass = $("loginPass").value;
         if (!email || !pass) return;
         const btn = $("btnLoginSubmit");
         btn.disabled = true;
         btn.textContent = "Memverifikasi...";
+        isAuthActionInProgress = true;
         try {
-          if (!firebaseReady || !auth) throw new Error("Layanan autentikasi belum terhubung. Gunakan Mode Pratinjau.");
+          if (!firebaseReady || !auth) {
+            throw new Error("Layanan autentikasi belum terhubung. Gunakan Mode Pratinjau.");
+          }
+          const remember = !!$("loginRememberMe")?.checked;
+          try {
+            await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+          } catch (_) {}
           const cred = await signInWithEmailAndPassword(auth, email, pass);
+          if (remember) {
+            saveLoginCredentials(email, pass);
+          } else {
+            removeSavedLoginCredential(email);
+          }
           currentUserEmail = email;
           currentUserId = cred.user.uid;
           appState = createDefaultState();
@@ -8647,8 +8880,11 @@
           enterApp("member", registeredAccountName || email);
           showToast(`Selamat datang kembali, ${registeredAccountName || email}!`, "success");
         } catch (err) {
-          showToast(err?.message || "Email atau kata sandi salah", "error");
+          const friendlyMsg = formatFirebaseAuthError(err);
+          setLoginError(friendlyMsg);
+          showToast(friendlyMsg, "error");
         } finally {
+          isAuthActionInProgress = false;
           btn.disabled = false;
           btn.textContent = "Masuk ke PaceCraft";
         }
@@ -8665,7 +8901,7 @@
           $("forgotForm").classList.add("hidden");
           $("loginForm").classList.remove("hidden");
         } catch (err) {
-          showToast(err?.message || "Gagal mengirim email reset sandi", "error");
+          showToast(formatFirebaseAuthError(err), "error");
         }
       });
 
@@ -8711,8 +8947,16 @@
           showToast("Email wajib diisi & sandi minimal 6 karakter", "error");
           return;
         }
+        const btn = $("btnActSubmit");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Mengaktifkan Akun...";
+        }
+        isAuthActionInProgress = true;
         try {
-          if (!firebaseReady || !auth || !db) throw new Error("Layanan aktivasi belum terhubung.");
+          if (!firebaseReady || !auth || !db) {
+            throw new Error("Layanan aktivasi belum terhubung.");
+          }
           await ensureAnonAuth();
           const safeId = email.replace(/[^a-z0-9@._-]/g, "_");
           const snap = await getDoc(doc(db, "artifacts", APP_ID, "public", "data", "registration_requests", safeId));
@@ -8720,7 +8964,11 @@
             showToast("Email belum disetujui Admin. Hubungi Admin setelah pembayaran.", "error");
             return;
           }
+          try {
+            await setPersistence(auth, browserLocalPersistence);
+          } catch (_) {}
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          saveLoginCredentials(email, pass);
           currentUserEmail = email;
           currentUserId = cred.user.uid;
           appState = createDefaultState();
@@ -8732,29 +8980,207 @@
           enterApp("member", registeredAccountName || email);
           showToast("Akun berhasil diaktifkan! Selamat datang di PaceCraft.", "success");
         } catch (err) {
-          showToast(err?.message || "Gagal mengaktifkan akun", "error");
+          showToast(formatFirebaseAuthError(err), "error");
+        } finally {
+          isAuthActionInProgress = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Aktifkan & Buat Sandi";
+          }
+        }
+      });
+      $("btnAnimPlayPause")?.addEventListener("click", () => {
+        strengthAnimState.playing = !strengthAnimState.playing;
+        $("btnAnimPlayPause").textContent = strengthAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+      });
+      $("btnCloseStrengthAnim")?.addEventListener("click", closeStrengthAnimModal);
+      $("strengthAnimModal")?.addEventListener("click", (e) => {
+        if (e.target === $("strengthAnimModal")) closeStrengthAnimModal();
+      });
+
+      $("btnCloseHelpModal")?.addEventListener("click", closeHelpModal);
+      $("btnGotItHelpModal")?.addEventListener("click", closeHelpModal);
+      $("helpGuideModal")?.addEventListener("click", (e) => {
+        if (e.target === $("helpGuideModal")) closeHelpModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!$("helpGuideModal")?.classList.contains("hidden")) {
+            closeHelpModal();
+          } else if (!$("strengthAnimModal")?.classList.contains("hidden")) {
+            closeStrengthAnimModal();
+          } else if (!$("programSavedModal")?.classList.contains("hidden")) {
+            closeProgramSavedModal();
+          } else if (!$("savedProgramModal")?.classList.contains("hidden")) {
+            closeSavedProgramModal();
+          } else if (!$("quickAccessModal")?.classList.contains("hidden")) {
+            closeQuickAccessModal();
+          }
         }
       });
 
+      $("btnGuideAnimToggle")?.addEventListener("click", () => {
+        if (!sessionGuideAnimState.active) return;
+        sessionGuideAnimState.playing = !sessionGuideAnimState.playing;
+        $("btnGuideAnimToggle").textContent = sessionGuideAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+      });
+
+      $("btnGuideAnimSpeed")?.addEventListener("click", () => {
+        if (!sessionGuideAnimState.active) return;
+        sessionGuideAnimState.speed = sessionGuideAnimState.speed === 1 ? 0.6 : 1;
+        $("btnGuideAnimSpeed").textContent = sessionGuideAnimState.speed === 1 ? "1x" : "0.6x Lambat";
+      });
+
+      $("helpModalBody")?.addEventListener("click", (e) => {
+        const subPill = e.target.closest(".guide-sub-pill");
+        if (subPill) {
+          const secIdx = parseInt(subPill.dataset.guideSec, 10);
+          const stepIdx = parseInt(subPill.dataset.guideStep, 10);
+          const subIdx = parseInt(subPill.dataset.guideSub, 10);
+          const item = sessionGuideAnimState.items[secIdx];
+          if (item && Number.isInteger(stepIdx) && Number.isInteger(subIdx)) {
+            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
+            item.subIdx = subIdx;
+            item.stepElapsed = 0;
+            item.animTime = 0;
+            updateGuideStepHighlight(item);
+          }
+          return;
+        }
+        const row = e.target.closest(".guide-step-row");
+        if (row) {
+          const secIdx = parseInt(row.dataset.guideSec, 10);
+          const stepIdx = parseInt(row.dataset.guideStep, 10);
+          const item = sessionGuideAnimState.items[secIdx];
+          if (item && Number.isInteger(stepIdx)) {
+            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
+            item.subIdx = 0;
+            item.stepElapsed = 0;
+            item.animTime = 0;
+            updateGuideStepHighlight(item);
+          }
+        }
+      });
+
+      // Navigasi Drawer & Banner Mode Pratinjau
+      $("btnNavToggle")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.remove("hidden"));
+      $("btnNavClose")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.add("hidden"));
+      $("navDrawerBackdrop")?.addEventListener("click", (e) => {
+        if (e.target === $("navDrawerBackdrop")) $("navDrawerBackdrop").classList.add("hidden");
+      });
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.page) showPage(btn.dataset.page);
+        });
+      });
+      $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
+
+      // Pop-Up Akses Cepat dari Beranda
+      document.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetPage = btn.dataset.goto;
+          if (targetPage) openQuickAccessModal(targetPage, targetPage === "training" ? { trainingMode: "race" } : {});
+        });
+      });
+      $("btnGotoCooperDirect")?.addEventListener("click", () => {
+        openQuickAccessModal("training", { trainingMode: "cooper" });
+      });
+      $("btnCloseQuickModal")?.addEventListener("click", closeQuickAccessModal);
+      $("quickAccessModal")?.addEventListener("click", (e) => {
+        if (e.target === $("quickAccessModal")) closeQuickAccessModal();
+      });
+      $("btnQuickModalFull")?.addEventListener("click", () => {
+        const target = quickPopupPageId;
+        if (!target) return;
+        showPage(target);
+      });
+
+      // Pop-Up Program Tersimpan di Beranda
+      $("savedProgramsList")?.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-saved-id]");
+        if (trigger && trigger.dataset.openSavedId) {
+          openSavedProgramModal(trigger.dataset.openSavedId);
+        }
+      });
+      $("btnCloseSavedProgModal")?.addEventListener("click", closeSavedProgramModal);
+      $("btnSpModalDone")?.addEventListener("click", closeSavedProgramModal);
+      $("savedProgramModal")?.addEventListener("click", (e) => {
+        if (e.target === $("savedProgramModal")) closeSavedProgramModal();
+      });
+      $("btnSpModalCopy")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        ensureSavedProgramData(prog);
+        const text = prog.copyText || (prog.kind === "cooper" ? lastCooperCopyText : lastRaceCopyText);
+        copyTextFallback(text, `Jadwal ${prog.title} berhasil disalin`);
+      });
+      $("btnSpModalExportCsv")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        ensureSavedProgramData(prog);
+        exportTrainingPlanToCsv({
+          title: prog.title || "Program Tersimpan",
+          subtitle: prog.subtitle || "",
+          kind: prog.kind === "cooper" ? "cooper" : "race",
+          weeksData: prog.weeksData || [],
+          checkedMap: prog.checked || {}
+        });
+      });
+      $("btnSpModalDelete")?.addEventListener("click", () => {
+        if (isPreviewMode || !activePopupProgId) return;
+        const delBtn = $("btnSpModalDelete");
+        if (delBtn.dataset.confirmDelete !== "1") {
+          delBtn.dataset.confirmDelete = "1";
+          delBtn.textContent = "Yakin Hapus?";
+          return;
+        }
+        const removedId = activePopupProgId;
+        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.id !== removedId);
+        if (appState.race.activeProgId === removedId) {
+          appState.race.activeProgId = null;
+          appState.race.locked = false;
+        }
+        if (appState.cooper.activeProgId === removedId) {
+          appState.cooper.activeProgId = null;
+          appState.cooper.locked = false;
+        }
+        closeSavedProgramModal();
+        applyLockUI();
+        renderProfileSummary();
+        saveStateToCloud(false);
+        showToast("Program tersimpan berhasil dihapus", "info");
+      });
+
+      // Modal Konfirmasi Berhasil Simpan Program
+      $("btnCloseProgramSavedModal")?.addEventListener("click", closeProgramSavedModal);
+      $("btnStayAfterSave")?.addEventListener("click", closeProgramSavedModal);
+      $("btnGoHomeAfterSave")?.addEventListener("click", () => {
+        closeProgramSavedModal();
+        showPage("profile");
+      });
+      $("programSavedModal")?.addEventListener("click", (e) => {
+        if (e.target === $("programSavedModal")) closeProgramSavedModal();
+      });
+
+      // Gerbang Berlangganan Mode Coach Pro (100K — ACC Admin)
       $("btnCopyRekCoach")?.addEventListener("click", () => {
         copyTextFallback(paymentConfig.rek || "1234567890", "Nomor rekening untuk Coach Pro disalin");
       });
-
       $("btnCoachGateGoAuth")?.addEventListener("click", () => {
         exitToAuth();
         switchAuthTab("login");
       });
-
       $("coachProRequestForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (isPreviewMode) {
           showToast("Masuk akun Member terlebih dahulu untuk mengajukan Coach Pro.", "error");
           return;
         }
-        const name = $("coachReqName").value.trim() || appState.profile?.name || "Member PaceCraft";
-        const email = ($("coachReqEmail").value.trim() || currentUserEmail || "").toLowerCase();
-        const wa = $("coachReqWa").value.trim();
-        const note = $("coachReqNote").value.trim();
+        const name = ($("coachReqName")?.value || "").trim() || appState.profile?.name || "Member PaceCraft";
+        const email = ($("coachReqEmail")?.value || currentUserEmail || "").trim().toLowerCase();
+        const wa = ($("coachReqWa")?.value || "").trim();
+        const note = ($("coachReqNote")?.value || "").trim();
         if (!email || !wa || !note) {
           showToast("Lengkapi email, nomor WhatsApp, dan catatan transfer.", "error");
           return;
@@ -8795,73 +9221,146 @@
           applyPaymentUI();
         }
       });
+      $("btnAnimPlayPause")?.addEventListener("click", () => {
+        strengthAnimState.playing = !strengthAnimState.playing;
+        $("btnAnimPlayPause").textContent = strengthAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+      });
+      $("btnCloseStrengthAnim")?.addEventListener("click", closeStrengthAnimModal);
+      $("strengthAnimModal")?.addEventListener("click", (e) => {
+        if (e.target === $("strengthAnimModal")) closeStrengthAnimModal();
+      });
 
-      $("btnNavToggle")?.addEventListener("click", () => $("navDrawerBackdrop").classList.remove("hidden"));
-      $("btnNavClose")?.addEventListener("click", () => $("navDrawerBackdrop").classList.add("hidden"));
+      $("btnCloseHelpModal")?.addEventListener("click", closeHelpModal);
+      $("btnGotItHelpModal")?.addEventListener("click", closeHelpModal);
+      $("helpGuideModal")?.addEventListener("click", (e) => {
+        if (e.target === $("helpGuideModal")) closeHelpModal();
+      });
+
+      $("btnGuideAnimToggle")?.addEventListener("click", () => {
+        sessionGuideAnimState.playing = !sessionGuideAnimState.playing;
+        $("btnGuideAnimToggle").textContent = sessionGuideAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+      });
+
+      $("btnGuideAnimSpeed")?.addEventListener("click", () => {
+        const speeds = [0.5, 1, 1.5];
+        const idx = speeds.indexOf(sessionGuideAnimState.speed);
+        sessionGuideAnimState.speed = speeds[(idx + 1) % speeds.length];
+        $("btnGuideAnimSpeed").textContent = `${sessionGuideAnimState.speed}x`;
+      });
+
+      $("helpModalBody")?.addEventListener("click", (e) => {
+        const subPill = e.target.closest(".guide-sub-pill");
+        if (subPill) {
+          const secIdx = parseInt(subPill.dataset.guideSec, 10);
+          const stepIdx = parseInt(subPill.dataset.guideStep, 10);
+          const subIdx = parseInt(subPill.dataset.guideSub, 10);
+          const item = sessionGuideAnimState.items[secIdx];
+          if (item && Number.isInteger(stepIdx) && Number.isInteger(subIdx)) {
+            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
+            item.subIdx = subIdx;
+            item.stepElapsed = 0;
+            item.animTime = 0;
+            updateGuideStepHighlight(item);
+          }
+          return;
+        }
+        const row = e.target.closest(".guide-step-row");
+        if (row) {
+          const secIdx = parseInt(row.dataset.guideSec, 10);
+          const stepIdx = parseInt(row.dataset.guideStep, 10);
+          const item = sessionGuideAnimState.items[secIdx];
+          if (item && Number.isInteger(stepIdx)) {
+            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
+            item.subIdx = 0;
+            item.stepElapsed = 0;
+            item.animTime = 0;
+            updateGuideStepHighlight(item);
+          }
+        }
+      });
+
+      // Navigasi Drawer & Banner Mode Pratinjau
+      $("btnNavToggle")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.remove("hidden"));
+      $("btnNavClose")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.add("hidden"));
       $("navDrawerBackdrop")?.addEventListener("click", (e) => {
         if (e.target === $("navDrawerBackdrop")) $("navDrawerBackdrop").classList.add("hidden");
       });
-
       document.querySelectorAll(".nav-item").forEach((btn) => {
-        btn.addEventListener("click", () => showPage(btn.dataset.page));
+        btn.addEventListener("click", () => {
+          if (btn.dataset.page) showPage(btn.dataset.page);
+        });
       });
+      $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
+
+      // Pop-Up Akses Cepat dari Beranda
       document.querySelectorAll("[data-goto]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const target = btn.dataset.goto;
-          if (!target) return;
-          openQuickAccessModal(target, target === "training" ? { trainingMode: "race" } : {});
+          const targetPage = btn.dataset.goto;
+          if (targetPage) openQuickAccessModal(targetPage);
         });
       });
       $("btnGotoCooperDirect")?.addEventListener("click", () => {
         openQuickAccessModal("training", { trainingMode: "cooper" });
       });
-
       $("btnCloseQuickModal")?.addEventListener("click", closeQuickAccessModal);
-      $("btnQuickModalFull")?.addEventListener("click", () => {
-        const target = quickPopupPageId;
-        if (!target) return;
-        showPage(target);
-      });
       $("quickAccessModal")?.addEventListener("click", (e) => {
         if (e.target === $("quickAccessModal")) closeQuickAccessModal();
       });
-
-      $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
-      document.addEventListener("click", (e) => {
-        const sessGuideBtn = e.target.closest("[data-sess-guide]");
-        if (sessGuideBtn) {
-          openSessionGuideModal(sessGuideBtn.dataset.sessGuide);
-          return;
-        }
-        const helpBtn = e.target.closest("[data-help]");
-        if (helpBtn) {
-          openHelpModal(helpBtn.dataset.help);
-          return;
-        }
-        if (e.target.closest(".btn-subscribe-cta")) goToSubscribe();
-        const animBtn = e.target.closest(".btn-strength-anim");
-        if (animBtn) {
-          openStrengthAnimModal(
-            animBtn.dataset.exName,
-            animBtn.dataset.exMeta,
-            animBtn.dataset.exEquip || "",
-            animBtn.dataset.exLoad || ""
-          );
-          return;
-        }
-        const openSavedIdEl = e.target.closest("[data-open-saved-id]");
-        if (openSavedIdEl) {
-          openSavedProgramModal(openSavedIdEl.dataset.openSavedId);
-          return;
-        }
+      $("btnQuickModalFull")?.addEventListener("click", () => {
+        const target = quickPopupPageId;
+        closeQuickAccessModal();
+        if (target) showPage(target);
       });
 
+      // Pop-Up Program Tersimpan di Beranda
+      $("savedProgramsList")?.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-saved-id]");
+        if (trigger && trigger.dataset.openSavedId) {
+          openSavedProgramModal(trigger.dataset.openSavedId);
+        }
+      });
       $("btnCloseSavedProgModal")?.addEventListener("click", closeSavedProgramModal);
       $("btnSpModalDone")?.addEventListener("click", closeSavedProgramModal);
       $("savedProgramModal")?.addEventListener("click", (e) => {
         if (e.target === $("savedProgramModal")) closeSavedProgramModal();
       });
+      $("btnSpModalCopy")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        ensureSavedProgramData(prog);
+        copyTextFallback(prog.copyText || prog.title, "Jadwal program tersimpan berhasil disalin");
+      });
+      $("btnSpModalExportCsv")?.addEventListener("click", () => {
+        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
+        if (!prog) return;
+        ensureSavedProgramData(prog);
+        exportTrainingPlanToCsv({
+          title: prog.title,
+          subtitle: prog.subtitle || "",
+          kind: prog.kind === "cooper" ? "cooper" : "race",
+          weeksData: prog.weeksData || [],
+          checkedMap: prog.checked || {}
+        });
+      });
+      $("btnSpModalDelete")?.addEventListener("click", () => {
+        if (isPreviewMode || !activePopupProgId) return;
+        const delBtn = $("btnSpModalDelete");
+        if (delBtn.dataset.confirmDelete !== "1") {
+          delBtn.dataset.confirmDelete = "1";
+          delBtn.textContent = "Klik Lagi untuk Hapus";
+          return;
+        }
+        const removedId = activePopupProgId;
+        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.id !== removedId);
+        if (appState.race.activeProgId === removedId) appState.race.activeProgId = null;
+        if (appState.cooper.activeProgId === removedId) appState.cooper.activeProgId = null;
+        closeSavedProgramModal();
+        renderProfileSummary();
+        saveStateToCloud(false);
+        showToast("Program tersimpan telah dihapus", "info");
+      });
 
+      // Modal Konfirmasi Berhasil Simpan Program
       $("btnCloseProgramSavedModal")?.addEventListener("click", closeProgramSavedModal);
       $("btnStayAfterSave")?.addEventListener("click", closeProgramSavedModal);
       $("btnGoHomeAfterSave")?.addEventListener("click", () => {
@@ -8871,117 +9370,86 @@
       $("programSavedModal")?.addEventListener("click", (e) => {
         if (e.target === $("programSavedModal")) closeProgramSavedModal();
       });
-      $("btnSpModalCopy")?.addEventListener("click", () => {
-        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
-        if (!prog) return;
-        ensureSavedProgramData(prog);
-        const text = prog.copyText || (prog.kind === "cooper" ? lastCooperCopyText : lastRaceCopyText);
-        copyTextFallback(text, `Jadwal ${prog.title} berhasil disalin`);
+
+      // Gerbang Berlangganan Mode Coach Pro (100K — ACC Admin)
+      $("btnCopyRekCoach")?.addEventListener("click", () => {
+        copyTextFallback(paymentConfig.rek || "1234567890", "Nomor rekening disalin");
       });
-      $("btnSpModalExportCsv")?.addEventListener("click", () => {
-        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
-        if (!prog) return;
-        ensureSavedProgramData(prog);
-        exportTrainingPlanToCsv({
-          title: prog.title || "Program Tersimpan",
-          subtitle: prog.subtitle || "",
-          kind: prog.kind === "cooper" ? "cooper" : "race",
-          weeksData: prog.weeksData || [],
-          checkedMap: prog.checked || {}
-        });
+      $("btnCoachGateGoAuth")?.addEventListener("click", () => {
+        exitToAuth();
+        switchAuthTab("login");
       });
-      $("btnSpModalDelete")?.addEventListener("click", () => {
-        if (isPreviewMode || !activePopupProgId) return;
-        const btn = $("btnSpModalDelete");
-        if (btn.dataset.confirmDelete !== "1") {
-          btn.dataset.confirmDelete = "1";
-          btn.textContent = "Yakin Hapus?";
+      $("coachProRequestForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isPreviewMode) return;
+        const name = ($("coachReqName")?.value || "").trim();
+        const email = ($("coachReqEmail")?.value || currentUserEmail || "").trim().toLowerCase();
+        const wa = ($("coachReqWa")?.value || "").trim();
+        const note = ($("coachReqNote")?.value || "").trim();
+        if (!name || !email || !wa) {
+          showToast("Mohon lengkapi Nama, Email, dan Nomor WhatsApp Anda", "error");
           return;
         }
-        const delId = activePopupProgId;
-        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.id !== delId);
-        if (appState.race.activeProgId === delId) {
-          appState.race.activeProgId = null;
-          appState.race.locked = false;
-        }
-        if (appState.cooper.activeProgId === delId) {
-          appState.cooper.activeProgId = null;
-          appState.cooper.locked = false;
-        }
-        closeSavedProgramModal();
-        applyLockUI();
-        renderProfileSummary();
-        saveStateToCloud(false);
-        showToast("Program tersimpan berhasil dihapus", "info");
-      });
-
-      $("btnCloseStrengthAnim")?.addEventListener("click", closeStrengthAnimModal);
-      $("strengthAnimModal")?.addEventListener("click", (e) => {
-        if (e.target === $("strengthAnimModal")) closeStrengthAnimModal();
-      });
-
-      $("btnCloseHelpModal")?.addEventListener("click", closeHelpModal);
-      $("btnGotItHelpModal")?.addEventListener("click", closeHelpModal);
-      $("helpModalBody")?.addEventListener("click", (e) => {
-        const subBtn = e.target.closest("[data-guide-sub]");
-        if (subBtn && sessionGuideAnimState.active) {
-          e.stopPropagation();
-          const secIdx = parseInt(subBtn.dataset.guideSec, 10);
-          const stepIdx = parseInt(subBtn.dataset.guideStep, 10);
-          const subIdx = parseInt(subBtn.dataset.guideSub, 10);
-          const item = sessionGuideAnimState.items[secIdx];
-          if (!item || !item.steps[stepIdx]) return;
-          item.stepIdx = stepIdx;
-          item.subIdx = subIdx;
-          item.stepElapsed = 0;
-          item.animTime = 0;
-          updateGuideStepHighlight(item);
-          return;
-        }
-        const row = e.target.closest("[data-guide-sec][data-guide-step]");
-        if (!row || !sessionGuideAnimState.active) return;
-        const secIdx = parseInt(row.dataset.guideSec, 10);
-        const stepIdx = parseInt(row.dataset.guideStep, 10);
-        const item = sessionGuideAnimState.items[secIdx];
-        if (!item || !item.steps[stepIdx]) return;
-        item.stepIdx = stepIdx;
-        item.subIdx = 0;
-        item.stepElapsed = 0;
-        item.animTime = 0;
-        updateGuideStepHighlight(item);
-      });
-      $("btnGuideAnimToggle")?.addEventListener("click", () => {
-        if (!sessionGuideAnimState.active) return;
-        sessionGuideAnimState.playing = !sessionGuideAnimState.playing;
-        $("btnGuideAnimToggle").textContent = sessionGuideAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
-      });
-      $("btnGuideAnimSpeed")?.addEventListener("click", () => {
-        if (!sessionGuideAnimState.active) return;
-        sessionGuideAnimState.speed = sessionGuideAnimState.speed === 1 ? 0.6 : 1;
-        $("btnGuideAnimSpeed").textContent = sessionGuideAnimState.speed === 1 ? "1x" : "0.6x Lambat";
-      });
-      $("helpGuideModal")?.addEventListener("click", (e) => {
-        if (e.target === $("helpGuideModal")) closeHelpModal();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          if (!$("helpGuideModal")?.classList.contains("hidden")) {
-            closeHelpModal();
-          } else if (!$("strengthAnimModal")?.classList.contains("hidden")) {
-            closeStrengthAnimModal();
-          } else if (!$("programSavedModal")?.classList.contains("hidden")) {
-            closeProgramSavedModal();
-          } else if (!$("savedProgramModal")?.classList.contains("hidden")) {
-            closeSavedProgramModal();
-          } else if (!$("quickAccessModal")?.classList.contains("hidden")) {
-            closeQuickAccessModal();
+        const safeId = email.replace(/[^a-z0-9@._-]/g, "_");
+        const payload = {
+          id: safeId,
+          name,
+          email,
+          wa,
+          note,
+          price: paymentConfig.coachProPrice || "Rp 100.000",
+          status: "pending",
+          createdAt: Date.now()
+        };
+        const btn = $("btnSubmitCoachPro");
+        if (btn) btn.disabled = true;
+        try {
+          if (firebaseReady && db) {
+            await ensureAnonAuth();
+            await setDoc(doc(db, "artifacts", APP_ID, "public", "data", "coach_pro_requests", safeId), payload, { merge: true });
+          } else {
+            const idx = memoryCoachProRequests.findIndex((r) => r.id === safeId);
+            if (idx >= 0) memoryCoachProRequests[idx] = payload;
+            else memoryCoachProRequests.push(payload);
           }
+          coachProStatus = "pending";
+          updateCoachProUI();
+          showToast("Pengajuan Coach Pro terkirim! Silakan konfirmasi via WA Admin agar segera di-ACC.", "success");
+        } catch (err) {
+          showToast(`Gagal mengirim pengajuan Coach Pro: ${err?.code || err?.message}`, "error");
+        } finally {
+          if (btn) btn.disabled = false;
         }
       });
-      $("btnAnimPlayPause")?.addEventListener("click", () => {
-        strengthAnimState.playing = !strengthAnimState.playing;
-        $("btnAnimPlayPause").textContent = strengthAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
+
+      // Delegasi Klik Global untuk Tombol Panduan (?), Animasi Strength, dan CTA Pratinjau
+      document.addEventListener("click", (e) => {
+        const helpBtn = e.target.closest("[data-help]");
+        if (helpBtn && helpBtn.dataset.help) {
+          openHelpModal(helpBtn.dataset.help);
+          return;
+        }
+        const sessGuideBtn = e.target.closest("[data-sess-guide]");
+        if (sessGuideBtn && sessGuideBtn.dataset.sessGuide) {
+          openSessionGuideModal(sessGuideBtn.dataset.sessGuide);
+          return;
+        }
+        const animBtn = e.target.closest(".btn-strength-anim");
+        if (animBtn) {
+          openStrengthAnimModal(
+            animBtn.dataset.exName || "Gerakan Strength",
+            animBtn.dataset.exMeta || "",
+            animBtn.dataset.exEquip || "",
+            animBtn.dataset.exLoad || ""
+          );
+          return;
+        }
+        const subBtn = e.target.closest(".btn-subscribe-cta");
+        if (subBtn) {
+          goToSubscribe();
+        }
       });
+
       document.querySelectorAll(".anim-speed-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           strengthAnimState.speed = parseFloat(btn.dataset.speed) || 1;
@@ -9300,21 +9768,25 @@
       });
 
       ["hrAge", "hrRest", "hrMethod"].forEach((id) => {
-        $(id)?.addEventListener("input", () => {
+        const handler = () => {
           if (isPreviewMode) return;
           renderHr();
           renderActiveTrainingPlan();
           scheduleCloudSave(false);
-        });
+        };
+        $(id)?.addEventListener("input", handler);
+        if ($(id)?.tagName === "SELECT") $(id).addEventListener("change", handler);
       });
 
       ["vo2Method", "vo2CooperMeters", "vo2ManualVal", "vo2Weeks"].forEach((id) => {
-        $(id)?.addEventListener("input", () => {
+        const handler = () => {
           if (isPreviewMode) return;
           renderVo2();
           renderActiveTrainingPlan();
           scheduleCloudSave(false);
-        });
+        };
+        $(id)?.addEventListener("input", handler);
+        if ($(id)?.tagName === "SELECT") $(id).addEventListener("change", handler);
       });
 
       [
@@ -9325,11 +9797,13 @@
         "tpLongRunKm", "tpFocus",
         "tpStrengthCount", "tpStrengthEquip"
       ].forEach((id) => {
-        $(id)?.addEventListener("input", () => {
+        const handler = () => {
           if (isPreviewMode) return;
           renderActiveTrainingPlan();
           scheduleCloudSave(false);
-        });
+        };
+        $(id)?.addEventListener("input", handler);
+        if ($(id)?.tagName === "SELECT") $(id).addEventListener("change", handler);
       });
 
       ["tpQualityCount", "tpEasyCount"].forEach((id) => {
@@ -9423,10 +9897,12 @@
         "coachWeeks", "coachMinMileage", "coachLongRunKm", "coachFocus",
         "coachStrengthCount", "coachStrengthEquip"
       ].forEach((id) => {
-        $(id)?.addEventListener("input", () => {
+        const handler = () => {
           if (isPreviewMode) return;
           renderCoachPage();
-        });
+        };
+        $(id)?.addEventListener("input", handler);
+        if ($(id)?.tagName === "SELECT") $(id).addEventListener("change", handler);
       });
 
       ["coachQualityCount", "coachEasyCount"].forEach((id) => {
@@ -9617,6 +10093,7 @@
 
       ["spDist", "spH", "spM", "spS", "spStrategy"].forEach((id) => {
         $(id)?.addEventListener("input", renderSplitStrategy);
+        if ($(id)?.tagName === "SELECT") $(id).addEventListener("change", renderSplitStrategy);
       });
       $("btnSimToggle")?.addEventListener("click", toggleSimulation);
       $("btnSimReset")?.addEventListener("click", resetSimulation);
@@ -9762,6 +10239,7 @@ service cloud.firestore {
     function initApp() {
       initFirebase();
       bindEvents();
+      hydrateSavedLoginCredentials();
       attachPaymentListener();
       hydrateAllInputs();
       renderAll();
