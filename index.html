@@ -13,6 +13,12 @@
       color-scheme: dark;
     }
 
+    html,
+    body {
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #040914;
@@ -605,11 +611,10 @@
         <!-- TAB 1: MASUK (+ Lupa Kata Sandi + Pratinjau) -->
         <div id="authPane-login" class="space-y-4">
           <!-- Form Login Reguler -->
-          <form id="loginForm" autocomplete="on" class="space-y-3.5">
+          <form id="loginForm" class="space-y-3.5">
             <div>
               <label for="loginEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Akun</label>
-              <input id="loginEmail" name="email" type="email" autocomplete="username" list="savedLoginEmailsList" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
-              <datalist id="savedLoginEmailsList"></datalist>
+              <input id="loginEmail" name="email" type="email" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -617,20 +622,9 @@
                 <button type="button" id="btnShowForgot" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lupa kata sandi?</button>
               </div>
               <div class="relative">
-                <input id="loginPass" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi" class="hud-input w-full rounded-xl pl-3.5 pr-16 py-2.5 text-sm" />
+                <input id="loginPass" name="password" type="password" required placeholder="Masukkan kata sandi" class="hud-input w-full rounded-xl pl-3.5 pr-16 py-2.5 text-sm" />
                 <button type="button" id="btnToggleLoginPass" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[10.5px] font-semibold text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">Lihat</button>
               </div>
-            </div>
-            <!-- Simpan Informasi Login -->
-            <div class="flex items-center justify-between gap-2 pt-0.5">
-              <label for="loginRememberMe" class="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input id="loginRememberMe" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 cursor-pointer" />
-                <span class="text-xs text-slate-300 font-medium">Simpan informasi login</span>
-              </label>
-              <button type="button" id="btnClearSavedLogin" class="hidden text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline underline-offset-2">Hapus tersimpan</button>
-            </div>
-            <div id="savedLoginNotice" class="hidden px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-400/25 text-[11px] text-cyan-200">
-              Email &amp; kata sandi terisi otomatis dari informasi login tersimpan.
             </div>
             <div id="loginErrorBox" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-[11px] text-rose-200 leading-relaxed"></div>
             <button type="submit" id="btnLoginSubmit" class="btn-primary w-full py-3 rounded-xl text-sm tracking-wide">Masuk ke PaceCraft</button>
@@ -716,12 +710,8 @@
           <button type="submit" id="btnActSubmit" class="btn-primary w-full py-3 rounded-xl text-sm">Aktifkan &amp; Buat Sandi</button>
         </form>
 
-        <!-- Footer Auth: Status Firebase & Panel Admin -->
-        <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span id="fbStatusBadge" class="inline-flex items-center gap-1.5 font-medium">
-            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span>Memeriksa Firebase...</span>
-          </span>
+        <!-- Footer Auth: Panel Admin -->
+        <div class="pt-2 border-t border-white/10 flex items-center justify-end gap-2 text-[11px] text-slate-400">
           <button type="button" id="btnOpenAdminAuth" class="text-slate-300 hover:text-cyan-300 font-semibold">Panel Admin</button>
         </div>
       </div>
@@ -2222,8 +2212,7 @@
       signOut,
       onAuthStateChanged,
       setPersistence,
-      browserLocalPersistence,
-      browserSessionPersistence
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -2261,9 +2250,11 @@
     let db = null;
     let firebaseReady = false;
     let usingEnvConfig = false;
-    let activeFirebaseProjectId = "";
+    let authReadyPromise = Promise.resolve();
     let unsubAuthObserver = null;
     let isAuthActionInProgress = false;
+    let currentPageId = "profile";
+    let lastBackPressAt = 0;
 
     const $ = (id) => document.getElementById(id);
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -2512,17 +2503,6 @@
       }
     }
 
-    function updateFirebaseStatusUI() {
-      const badge = $("fbStatusBadge");
-      if (!badge) return;
-      if (firebaseReady) {
-        const projLabel = activeFirebaseProjectId || "Cloud Aktif";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">PaceCraft Cloud (${escapeHtml(projLabel)})</span>`;
-      } else {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-rose-300">Cloud Offline</span>`;
-      }
-    }
-
     function formatFirebaseAuthError(err) {
       const code = String(err?.code || "").toLowerCase();
       if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
@@ -2567,7 +2547,209 @@
       }
     }
 
+    /* ---- Manajemen Sesi Aktif & Proteksi Anti-Tertutup / Anti-Reload ke Login ---- */
+    const ACTIVE_SESSION_KEY = "pacecraft_active_session_v1";
+    const CACHED_STATE_KEY = "pacecraft_cached_state_v1";
+
+    function readLocalSession() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.uid && parsed.email) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function writeLocalSession(patch = {}) {
+      if (isPreviewMode || !currentUserId || !currentUserEmail) return;
+      try {
+        const prev = readLocalSession() || {};
+        const next = {
+          uid: currentUserId,
+          email: currentUserEmail,
+          name: appState?.profile?.name || registeredAccountName || prev.name || "",
+          lastPage: currentPageId || prev.lastPage || "profile",
+          coachProStatus: coachProStatus || prev.coachProStatus || "none",
+          updatedAt: Date.now(),
+          ...patch
+        };
+        localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(next));
+      } catch (_) {}
+    }
+
+    function saveLocalStateCache() {
+      if (isPreviewMode || !currentUserId) return;
+      try {
+        localStorage.setItem(CACHED_STATE_KEY, JSON.stringify({
+          uid: currentUserId,
+          state: appState,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function mergeAppStateWithDefaults(parsed) {
+      const def = createDefaultState();
+      const merged = {
+        trainingMode: parsed?.trainingMode === "cooper" ? "cooper" : "race",
+        profile: { ...def.profile, ...(parsed?.profile || {}) },
+        hr: { ...def.hr, ...(parsed?.hr || {}) },
+        vo2: {
+          ...def.vo2,
+          ...(parsed?.vo2 || {}),
+          method: parsed?.vo2?.method === "manual" ? "manual" : "cooper"
+        },
+        race: { ...def.race, ...(parsed?.race || {}) },
+        cooper: { ...def.cooper, ...(parsed?.cooper || {}) },
+        savedPrograms: Array.isArray(parsed?.savedPrograms) ? parsed.savedPrograms : [],
+        coachClients: Array.isArray(parsed?.coachClients) ? parsed.coachClients : []
+      };
+      if (!Array.isArray(parsed?.race?.runDays)) {
+        syncRunDaysToCount(merged.race, (merged.race.qualityCount || 2) + (merged.race.easyCount ?? 2) + 1);
+      }
+      if (!Array.isArray(parsed?.cooper?.runDays)) {
+        syncRunDaysToCount(merged.cooper, (merged.cooper.qualityCount || 2) + (merged.cooper.easyCount ?? 1) + 1);
+      }
+      return merged;
+    }
+
+    function loadLocalStateCache(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem(CACHED_STATE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.uid === uid && parsed.state) {
+          return mergeAppStateWithDefaults(parsed.state);
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function clearLocalSessionCache() {
+      try {
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
+        localStorage.removeItem(CACHED_STATE_KEY);
+      } catch (_) {}
+    }
+
+    function pushAppHistoryGuard() {
+      try {
+        if (!window.history || typeof window.history.pushState !== "function") return;
+        if (!window.history.state || !window.history.state.pacecraftGuard) {
+          window.history.pushState({ pacecraftGuard: true }, "");
+        }
+      } catch (_) {}
+    }
+
+    function setupAntiExitGuards() {
+      // Simpan cadangan data lokal instan saat pengguna berpindah tab/aplikasi di HP
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && !isPreviewMode && currentUserId) {
+          saveLocalStateCache();
+          writeLocalSession();
+        }
+      });
+      window.addEventListener("pagehide", () => {
+        if (!isPreviewMode && currentUserId) {
+          saveLocalStateCache();
+          writeLocalSession();
+        }
+      });
+
+      // Cegah kehilangan perubahan apabila masih ada antrean simpan Cloud
+      window.addEventListener("beforeunload", (e) => {
+        if (!isPreviewMode && currentUserId) {
+          saveLocalStateCache();
+          writeLocalSession();
+          if (cloudSaveTimer) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        }
+      });
+
+      // Lindungi tombol Kembali (Back) di HP agar tidak langsung menutup aplikasi
+      window.addEventListener("popstate", () => {
+        if ($("appShell")?.classList.contains("hidden")) return;
+
+        if (!$("helpGuideModal")?.classList.contains("hidden")) {
+          closeHelpModal();
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("strengthAnimModal")?.classList.contains("hidden")) {
+          closeStrengthAnimModal();
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("adminModal")?.classList.contains("hidden")) {
+          $("adminModal").classList.add("hidden");
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("completeModal")?.classList.contains("hidden")) {
+          $("completeModal").classList.add("hidden");
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("programSavedModal")?.classList.contains("hidden")) {
+          closeProgramSavedModal();
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("savedProgramModal")?.classList.contains("hidden")) {
+          closeSavedProgramModal();
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("quickAccessModal")?.classList.contains("hidden")) {
+          closeQuickAccessModal();
+          pushAppHistoryGuard();
+          return;
+        }
+        if (!$("navDrawerBackdrop")?.classList.contains("hidden")) {
+          $("navDrawerBackdrop").classList.add("hidden");
+          pushAppHistoryGuard();
+          return;
+        }
+
+        if (currentPageId && currentPageId !== "profile") {
+          showPage("profile");
+          pushAppHistoryGuard();
+          return;
+        }
+
+        const now = Date.now();
+        if (now - lastBackPressAt < 2500) {
+          return;
+        }
+        lastBackPressAt = now;
+        showToast("Tekan kembali sekali lagi untuk keluar dari aplikasi", "info");
+        pushAppHistoryGuard();
+      });
+    }
+
+    function restoreCachedSessionOnBoot() {
+      const sess = readLocalSession();
+      if (!sess || !sess.uid || !sess.email) return false;
+      currentUserId = sess.uid;
+      currentUserEmail = sess.email;
+      registeredAccountName = sess.name || "";
+      coachProStatus = sess.coachProStatus || "none";
+      appState = loadLocalStateCache(sess.uid) || createDefaultState();
+      if (registeredAccountName && (!appState.profile.name || appState.profile.name === "Pelari PaceCraft")) {
+        appState.profile.name = registeredAccountName;
+      }
+      enterApp("member", registeredAccountName || currentUserEmail, sess.lastPage || "profile");
+      return true;
+    }
+
     function initFirebase() {
+      // Bersihkan sisa data fitur simpan login lama bila pernah ada di perangkat
+      try { localStorage.removeItem("pacecraft_saved_login_v1"); } catch (_) {}
+
       try {
         let cfg = null;
         if (hasCustomFirebaseConfig) {
@@ -2583,138 +2765,77 @@
           auth = getAuth(fbApp);
           db = getFirestore(fbApp);
           firebaseReady = true;
-          activeFirebaseProjectId = cfg.projectId || "pace-craft-9be04";
+
+          // Kunci sesi autentikasi di penyimpanan lokal agar tidak logout sendiri saat reload
+          setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+          // Tunggu pemulihan sesi Firebase selesai sebelum operasi anonim apa pun berjalan
+          authReadyPromise = typeof auth.authStateReady === "function"
+            ? auth.authStateReady().catch(() => {})
+            : new Promise((resolve) => {
+                const unsubOnce = onAuthStateChanged(auth, () => {
+                  unsubOnce();
+                  resolve();
+                });
+              });
 
           if (unsubAuthObserver) unsubAuthObserver();
           unsubAuthObserver = onAuthStateChanged(auth, async (user) => {
             if (isAuthActionInProgress || isPreviewMode) return;
             if (user && !user.isAnonymous && user.email) {
               const email = String(user.email).trim().toLowerCase();
-              if (currentUserId === user.uid && !$("appShell")?.classList.contains("hidden")) return;
+              const alreadyInApp = currentUserId === user.uid && !$("appShell")?.classList.contains("hidden");
+              const localSess = readLocalSession();
+              const restorePage = localSess?.uid === user.uid ? (localSess.lastPage || "profile") : "profile";
+
               currentUserEmail = email;
               currentUserId = user.uid;
-              appState = createDefaultState();
-              registeredAccountName = await fetchRegisteredName(email);
-              if (registeredAccountName) {
-                appState.profile.name = registeredAccountName;
+
+              if (!alreadyInApp) {
+                appState = loadLocalStateCache(user.uid) || createDefaultState();
+                registeredAccountName = (localSess?.uid === user.uid && localSess.name)
+                  ? localSess.name
+                  : await fetchRegisteredName(email);
+                if (registeredAccountName && (!appState.profile.name || appState.profile.name === "Pelari PaceCraft")) {
+                  appState.profile.name = registeredAccountName;
+                }
+                if (localSess?.uid === user.uid && localSess.coachProStatus) {
+                  coachProStatus = localSess.coachProStatus;
+                }
+                enterApp("member", registeredAccountName || email, restorePage);
+              } else if (!registeredAccountName) {
+                registeredAccountName = await fetchRegisteredName(email);
               }
+
               attachProfileListener(currentUserId);
               attachCoachProListener(email);
-              enterApp("member", registeredAccountName || email);
+              writeLocalSession();
+            } else {
+              await authReadyPromise;
+              if (isAuthActionInProgress || isPreviewMode) return;
+              const activeUser = auth?.currentUser;
+              if (!activeUser || activeUser.isAnonymous || !activeUser.email) {
+                if (!$("appShell")?.classList.contains("hidden")) {
+                  clearLocalSessionCache();
+                  exitToAuth();
+                }
+              }
             }
           });
         }
       } catch (err) {
         console.warn("Firebase init fallback:", err?.message || err);
         firebaseReady = false;
-      }
-      updateFirebaseStatusUI();
-    }
-
-    /* ---- Simpan & Isi Otomatis Informasi Login (LocalStorage) ---- */
-    const SAVED_LOGIN_STORAGE_KEY = "pacecraft_saved_login_v1";
-
-    function encodeCredSecret(str) {
-      try {
-        return btoa(unescape(encodeURIComponent(String(str || ""))));
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function decodeCredSecret(str) {
-      try {
-        return decodeURIComponent(escape(atob(String(str || ""))));
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function readSavedLoginStore() {
-      try {
-        const raw = localStorage.getItem(SAVED_LOGIN_STORAGE_KEY);
-        if (!raw) return { lastEmail: "", accounts: {} };
-        const parsed = JSON.parse(raw);
-        return {
-          lastEmail: typeof parsed?.lastEmail === "string" ? parsed.lastEmail : "",
-          accounts: parsed?.accounts && typeof parsed.accounts === "object" ? parsed.accounts : {}
-        };
-      } catch (_) {
-        return { lastEmail: "", accounts: {} };
-      }
-    }
-
-    function writeSavedLoginStore(store) {
-      try {
-        localStorage.setItem(SAVED_LOGIN_STORAGE_KEY, JSON.stringify(store));
-      } catch (_) {}
-    }
-
-    function refreshSavedLoginUI() {
-      const store = readSavedLoginStore();
-      const emails = Object.keys(store.accounts || {});
-      const dl = $("savedLoginEmailsList");
-      if (dl) {
-        dl.innerHTML = emails.map((em) => `<option value="${escapeHtml(em)}"></option>`).join("");
-      }
-      $("btnClearSavedLogin")?.classList.toggle("hidden", emails.length === 0);
-    }
-
-    function saveLoginCredentials(email, pass) {
-      const cleanEmail = String(email || "").trim().toLowerCase();
-      if (!cleanEmail || !pass) return;
-      const store = readSavedLoginStore();
-      store.accounts[cleanEmail] = {
-        p: encodeCredSecret(pass),
-        savedAt: Date.now()
-      };
-      store.lastEmail = cleanEmail;
-      writeSavedLoginStore(store);
-      refreshSavedLoginUI();
-    }
-
-    function removeSavedLoginCredential(email = "") {
-      const cleanEmail = String(email || "").trim().toLowerCase();
-      if (!cleanEmail) {
-        try { localStorage.removeItem(SAVED_LOGIN_STORAGE_KEY); } catch (_) {}
-      } else {
-        const store = readSavedLoginStore();
-        delete store.accounts[cleanEmail];
-        const remaining = Object.keys(store.accounts);
-        store.lastEmail = remaining.length ? remaining[remaining.length - 1] : "";
-        if (remaining.length) writeSavedLoginStore(store);
-        else {
-          try { localStorage.removeItem(SAVED_LOGIN_STORAGE_KEY); } catch (_) {}
-        }
-      }
-      refreshSavedLoginUI();
-    }
-
-    function hydrateSavedLoginCredentials() {
-      const store = readSavedLoginStore();
-      refreshSavedLoginUI();
-      const targetEmail = store.lastEmail && store.accounts[store.lastEmail]
-        ? store.lastEmail
-        : Object.keys(store.accounts)[0] || "";
-      const emailEl = $("loginEmail");
-      const passEl = $("loginPass");
-      const remEl = $("loginRememberMe");
-      const noticeEl = $("savedLoginNotice");
-
-      if (targetEmail && store.accounts[targetEmail]) {
-        const savedPass = decodeCredSecret(store.accounts[targetEmail].p);
-        if (emailEl) emailEl.value = targetEmail;
-        if (passEl) passEl.value = savedPass;
-        if (remEl) remEl.checked = true;
-        noticeEl?.classList.remove("hidden");
-      } else {
-        noticeEl?.classList.add("hidden");
+        authReadyPromise = Promise.resolve();
       }
     }
 
     async function ensureAnonAuth() {
       if (!firebaseReady || !auth) return null;
+      await authReadyPromise;
       if (auth.currentUser) return auth.currentUser;
+      // Jangan pernah menimpa sesi member aktif dengan login anonim
+      if (currentUserId || readLocalSession()) return auth.currentUser || null;
       if (usingEnvConfig) {
         try {
           if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
@@ -3152,13 +3273,20 @@
     function scheduleCloudSave(showFeedback = false) {
       if (isPreviewMode) return;
       lastLocalEditAt = Date.now();
+      saveLocalStateCache();
+      writeLocalSession();
       if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(() => saveStateToCloud(showFeedback), showFeedback ? 50 : 900);
+      cloudSaveTimer = setTimeout(() => {
+        cloudSaveTimer = null;
+        saveStateToCloud(showFeedback);
+      }, showFeedback ? 50 : 900);
     }
 
     async function saveStateToCloud(showFeedback = false) {
       if (isPreviewMode) return;
       lastLocalEditAt = Date.now();
+      saveLocalStateCache();
+      writeLocalSession();
       if (!firebaseReady || !db) {
         if (showFeedback) showToast("Data Berhasil Disimpan", "success");
         return;
@@ -3190,33 +3318,15 @@
         if (snap.exists() && snap.data()?.stateJson) {
           try {
             const parsed = JSON.parse(snap.data().stateJson);
-            const def = createDefaultState();
-            appState = {
-              trainingMode: parsed.trainingMode === "cooper" ? "cooper" : "race",
-              profile: { ...def.profile, ...(parsed.profile || {}) },
-              hr: { ...def.hr, ...(parsed.hr || {}) },
-              vo2: {
-                ...def.vo2,
-                ...(parsed.vo2 || {}),
-                method: parsed.vo2?.method === "manual" ? "manual" : "cooper"
-              },
-              race: { ...def.race, ...(parsed.race || {}) },
-              cooper: { ...def.cooper, ...(parsed.cooper || {}) },
-              savedPrograms: Array.isArray(parsed.savedPrograms) ? parsed.savedPrograms : [],
-              coachClients: Array.isArray(parsed.coachClients) ? parsed.coachClients : []
-            };
-            if (!Array.isArray(parsed.race?.runDays)) {
-              syncRunDaysToCount(appState.race, (appState.race.qualityCount || 2) + (appState.race.easyCount ?? 2) + 1);
-            }
-            if (!Array.isArray(parsed.cooper?.runDays)) {
-              syncRunDaysToCount(appState.cooper, (appState.cooper.qualityCount || 2) + (appState.cooper.easyCount ?? 1) + 1);
-            }
+            appState = mergeAppStateWithDefaults(parsed);
             // Jika nama di profil cloud masih kosong/default, otomatis gunakan nama dari pendaftaran 150K
             const savedName = String(appState.profile.name || "").trim();
             if ((!savedName || savedName === "Pelari PaceCraft") && registeredAccountName) {
               appState.profile.name = registeredAccountName;
               saveStateToCloud(false);
             }
+            saveLocalStateCache();
+            writeLocalSession();
             hydrateAllInputs();
             renderAll();
           } catch (_) {}
@@ -3342,6 +3452,7 @@
           $("coachReqEmail").value = currentUserEmail;
           $("coachReqEmail").readOnly = true;
         }
+        writeLocalSession({ coachProStatus });
       }
       applyPaymentUI();
     }
@@ -3364,16 +3475,20 @@
         updateCoachProUI();
         return;
       }
+      let isInitialSnapshot = true;
       const ref = doc(db, "artifacts", APP_ID, "public", "data", "coach_pro_requests", safeId);
       unsubCoachPro = onSnapshot(ref, (snap) => {
         if (isPreviewMode) return;
         const prevStatus = coachProStatus;
         coachProStatus = snap.exists() ? (snap.data()?.status || "pending") : "none";
         updateCoachProUI();
-        if (prevStatus !== "approved" && coachProStatus === "approved") {
-          showToast("Selamat! Akses Mode Coach Pro Anda telah di-ACC oleh Admin.", "success");
+        if (coachProStatus === "approved") {
           renderCoachPage();
         }
+        if (!isInitialSnapshot && prevStatus !== "approved" && coachProStatus === "approved") {
+          showToast("Selamat! Akses Mode Coach Pro Anda telah di-ACC oleh Admin.", "success");
+        }
+        isInitialSnapshot = false;
       }, () => {});
     }
 
@@ -6775,16 +6890,20 @@
 
     function showPage(pageId) {
       closeQuickAccessModal();
+      currentPageId = pageId || "profile";
       document.querySelectorAll(".app-page").forEach((sec) => {
-        sec.classList.toggle("hidden", sec.id !== `page-${pageId}`);
+        sec.classList.toggle("hidden", sec.id !== `page-${currentPageId}`);
       });
       document.querySelectorAll(".nav-item").forEach((btn) => {
-        const active = btn.dataset.page === pageId;
+        const active = btn.dataset.page === currentPageId;
         btn.className = active
           ? "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between bg-cyan-400/20 text-cyan-200 border border-cyan-400/35"
           : "nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between text-slate-300 hover:bg-white/5 hover:text-white border border-transparent";
       });
       $("navDrawerBackdrop")?.classList.add("hidden");
+      if (!isPreviewMode && currentUserId) {
+        writeLocalSession({ lastPage: currentPageId });
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -6848,7 +6967,7 @@
       renderProfileSummary();
     }
 
-    function enterApp(mode, label = "") {
+    function enterApp(mode, label = "", targetPage = "profile") {
       isPreviewMode = mode === "preview";
       $("authScreen")?.classList.add("hidden");
       $("appShell")?.classList.remove("hidden");
@@ -6865,7 +6984,10 @@
       renderAll();
       applyPreviewReadOnlyUI();
       updateCoachProUI();
-      showPage("profile");
+      const validPages = ["profile", "hr", "vo2", "training", "coach", "calculator", "split"];
+      const safePage = validPages.includes(targetPage) ? targetPage : "profile";
+      showPage(safePage);
+      pushAppHistoryGuard();
       requestAnimationFrame(syncHeaderSpacer);
     }
 
@@ -6875,6 +6997,7 @@
       currentUserId = null;
       registeredAccountName = "";
       coachProStatus = "none";
+      currentPageId = "profile";
       if (unsubProfile) {
         unsubProfile();
         unsubProfile = null;
@@ -6892,7 +7015,6 @@
       $("navDrawerBackdrop")?.classList.add("hidden");
       $("appShell")?.classList.add("hidden");
       $("authScreen")?.classList.remove("hidden");
-      hydrateSavedLoginCredentials();
     }
 
     function hydrateAllInputs() {
@@ -8819,30 +8941,6 @@
         btn.textContent = isHidden ? "Sembunyi" : "Lihat";
       });
 
-      const autoFillPasswordByEmail = () => {
-        const em = ($("loginEmail")?.value || "").trim().toLowerCase();
-        const store = readSavedLoginStore();
-        if (em && store.accounts[em]) {
-          const savedPass = decodeCredSecret(store.accounts[em].p);
-          if ($("loginPass")) $("loginPass").value = savedPass;
-          if ($("loginRememberMe")) $("loginRememberMe").checked = true;
-          $("savedLoginNotice")?.classList.remove("hidden");
-        } else {
-          $("savedLoginNotice")?.classList.add("hidden");
-        }
-      };
-      $("loginEmail")?.addEventListener("input", autoFillPasswordByEmail);
-      $("loginEmail")?.addEventListener("change", autoFillPasswordByEmail);
-
-      $("btnClearSavedLogin")?.addEventListener("click", () => {
-        removeSavedLoginCredential("");
-        if ($("loginEmail")) $("loginEmail").value = "";
-        if ($("loginPass")) $("loginPass").value = "";
-        if ($("loginRememberMe")) $("loginRememberMe").checked = false;
-        $("savedLoginNotice")?.classList.add("hidden");
-        showToast("Informasi login tersimpan telah dihapus dari perangkat ini", "info");
-      });
-
       $("loginForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         setLoginError("");
@@ -8857,27 +8955,23 @@
           if (!firebaseReady || !auth) {
             throw new Error("Layanan autentikasi belum terhubung. Gunakan Mode Pratinjau.");
           }
-          const remember = !!$("loginRememberMe")?.checked;
           try {
-            await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+            await setPersistence(auth, browserLocalPersistence);
           } catch (_) {}
           const cred = await signInWithEmailAndPassword(auth, email, pass);
-          if (remember) {
-            saveLoginCredentials(email, pass);
-          } else {
-            removeSavedLoginCredential(email);
-          }
           currentUserEmail = email;
           currentUserId = cred.user.uid;
-          appState = createDefaultState();
+          appState = loadLocalStateCache(currentUserId) || createDefaultState();
           // Ambil otomatis nama pelari dari data pendaftaran Daftar 150K
           registeredAccountName = await fetchRegisteredName(email);
-          if (registeredAccountName) {
+          if (registeredAccountName && (!appState.profile.name || appState.profile.name === "Pelari PaceCraft")) {
             appState.profile.name = registeredAccountName;
           }
           attachProfileListener(currentUserId);
           attachCoachProListener(email);
-          enterApp("member", registeredAccountName || email);
+          writeLocalSession({ lastPage: "profile" });
+          saveLocalStateCache();
+          enterApp("member", registeredAccountName || email, "profile");
           showToast(`Selamat datang kembali, ${registeredAccountName || email}!`, "success");
         } catch (err) {
           const friendlyMsg = formatFirebaseAuthError(err);
@@ -8968,7 +9062,6 @@
             await setPersistence(auth, browserLocalPersistence);
           } catch (_) {}
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          saveLoginCredentials(email, pass);
           currentUserEmail = email;
           currentUserId = cred.user.uid;
           appState = createDefaultState();
@@ -8976,8 +9069,9 @@
           appState.profile.name = registeredAccountName;
           attachProfileListener(currentUserId);
           attachCoachProListener(email);
+          writeLocalSession({ lastPage: "profile" });
           await saveStateToCloud(false);
-          enterApp("member", registeredAccountName || email);
+          enterApp("member", registeredAccountName || email, "profile");
           showToast("Akun berhasil diaktifkan! Selamat datang di PaceCraft.", "success");
         } catch (err) {
           showToast(formatFirebaseAuthError(err), "error");
@@ -9221,206 +9315,6 @@
           applyPaymentUI();
         }
       });
-      $("btnAnimPlayPause")?.addEventListener("click", () => {
-        strengthAnimState.playing = !strengthAnimState.playing;
-        $("btnAnimPlayPause").textContent = strengthAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
-      });
-      $("btnCloseStrengthAnim")?.addEventListener("click", closeStrengthAnimModal);
-      $("strengthAnimModal")?.addEventListener("click", (e) => {
-        if (e.target === $("strengthAnimModal")) closeStrengthAnimModal();
-      });
-
-      $("btnCloseHelpModal")?.addEventListener("click", closeHelpModal);
-      $("btnGotItHelpModal")?.addEventListener("click", closeHelpModal);
-      $("helpGuideModal")?.addEventListener("click", (e) => {
-        if (e.target === $("helpGuideModal")) closeHelpModal();
-      });
-
-      $("btnGuideAnimToggle")?.addEventListener("click", () => {
-        sessionGuideAnimState.playing = !sessionGuideAnimState.playing;
-        $("btnGuideAnimToggle").textContent = sessionGuideAnimState.playing ? "Jeda Animasi" : "Putar Animasi";
-      });
-
-      $("btnGuideAnimSpeed")?.addEventListener("click", () => {
-        const speeds = [0.5, 1, 1.5];
-        const idx = speeds.indexOf(sessionGuideAnimState.speed);
-        sessionGuideAnimState.speed = speeds[(idx + 1) % speeds.length];
-        $("btnGuideAnimSpeed").textContent = `${sessionGuideAnimState.speed}x`;
-      });
-
-      $("helpModalBody")?.addEventListener("click", (e) => {
-        const subPill = e.target.closest(".guide-sub-pill");
-        if (subPill) {
-          const secIdx = parseInt(subPill.dataset.guideSec, 10);
-          const stepIdx = parseInt(subPill.dataset.guideStep, 10);
-          const subIdx = parseInt(subPill.dataset.guideSub, 10);
-          const item = sessionGuideAnimState.items[secIdx];
-          if (item && Number.isInteger(stepIdx) && Number.isInteger(subIdx)) {
-            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
-            item.subIdx = subIdx;
-            item.stepElapsed = 0;
-            item.animTime = 0;
-            updateGuideStepHighlight(item);
-          }
-          return;
-        }
-        const row = e.target.closest(".guide-step-row");
-        if (row) {
-          const secIdx = parseInt(row.dataset.guideSec, 10);
-          const stepIdx = parseInt(row.dataset.guideStep, 10);
-          const item = sessionGuideAnimState.items[secIdx];
-          if (item && Number.isInteger(stepIdx)) {
-            item.stepIdx = clamp(stepIdx, 0, Math.max(0, item.steps.length - 1));
-            item.subIdx = 0;
-            item.stepElapsed = 0;
-            item.animTime = 0;
-            updateGuideStepHighlight(item);
-          }
-        }
-      });
-
-      // Navigasi Drawer & Banner Mode Pratinjau
-      $("btnNavToggle")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.remove("hidden"));
-      $("btnNavClose")?.addEventListener("click", () => $("navDrawerBackdrop")?.classList.add("hidden"));
-      $("navDrawerBackdrop")?.addEventListener("click", (e) => {
-        if (e.target === $("navDrawerBackdrop")) $("navDrawerBackdrop").classList.add("hidden");
-      });
-      document.querySelectorAll(".nav-item").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (btn.dataset.page) showPage(btn.dataset.page);
-        });
-      });
-      $("btnBannerSubscribe")?.addEventListener("click", () => goToSubscribe());
-
-      // Pop-Up Akses Cepat dari Beranda
-      document.querySelectorAll("[data-goto]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetPage = btn.dataset.goto;
-          if (targetPage) openQuickAccessModal(targetPage);
-        });
-      });
-      $("btnGotoCooperDirect")?.addEventListener("click", () => {
-        openQuickAccessModal("training", { trainingMode: "cooper" });
-      });
-      $("btnCloseQuickModal")?.addEventListener("click", closeQuickAccessModal);
-      $("quickAccessModal")?.addEventListener("click", (e) => {
-        if (e.target === $("quickAccessModal")) closeQuickAccessModal();
-      });
-      $("btnQuickModalFull")?.addEventListener("click", () => {
-        const target = quickPopupPageId;
-        closeQuickAccessModal();
-        if (target) showPage(target);
-      });
-
-      // Pop-Up Program Tersimpan di Beranda
-      $("savedProgramsList")?.addEventListener("click", (e) => {
-        const trigger = e.target.closest("[data-open-saved-id]");
-        if (trigger && trigger.dataset.openSavedId) {
-          openSavedProgramModal(trigger.dataset.openSavedId);
-        }
-      });
-      $("btnCloseSavedProgModal")?.addEventListener("click", closeSavedProgramModal);
-      $("btnSpModalDone")?.addEventListener("click", closeSavedProgramModal);
-      $("savedProgramModal")?.addEventListener("click", (e) => {
-        if (e.target === $("savedProgramModal")) closeSavedProgramModal();
-      });
-      $("btnSpModalCopy")?.addEventListener("click", () => {
-        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
-        if (!prog) return;
-        ensureSavedProgramData(prog);
-        copyTextFallback(prog.copyText || prog.title, "Jadwal program tersimpan berhasil disalin");
-      });
-      $("btnSpModalExportCsv")?.addEventListener("click", () => {
-        const prog = (appState.savedPrograms || []).find((p) => p.id === activePopupProgId);
-        if (!prog) return;
-        ensureSavedProgramData(prog);
-        exportTrainingPlanToCsv({
-          title: prog.title,
-          subtitle: prog.subtitle || "",
-          kind: prog.kind === "cooper" ? "cooper" : "race",
-          weeksData: prog.weeksData || [],
-          checkedMap: prog.checked || {}
-        });
-      });
-      $("btnSpModalDelete")?.addEventListener("click", () => {
-        if (isPreviewMode || !activePopupProgId) return;
-        const delBtn = $("btnSpModalDelete");
-        if (delBtn.dataset.confirmDelete !== "1") {
-          delBtn.dataset.confirmDelete = "1";
-          delBtn.textContent = "Klik Lagi untuk Hapus";
-          return;
-        }
-        const removedId = activePopupProgId;
-        appState.savedPrograms = (appState.savedPrograms || []).filter((p) => p.id !== removedId);
-        if (appState.race.activeProgId === removedId) appState.race.activeProgId = null;
-        if (appState.cooper.activeProgId === removedId) appState.cooper.activeProgId = null;
-        closeSavedProgramModal();
-        renderProfileSummary();
-        saveStateToCloud(false);
-        showToast("Program tersimpan telah dihapus", "info");
-      });
-
-      // Modal Konfirmasi Berhasil Simpan Program
-      $("btnCloseProgramSavedModal")?.addEventListener("click", closeProgramSavedModal);
-      $("btnStayAfterSave")?.addEventListener("click", closeProgramSavedModal);
-      $("btnGoHomeAfterSave")?.addEventListener("click", () => {
-        closeProgramSavedModal();
-        showPage("profile");
-      });
-      $("programSavedModal")?.addEventListener("click", (e) => {
-        if (e.target === $("programSavedModal")) closeProgramSavedModal();
-      });
-
-      // Gerbang Berlangganan Mode Coach Pro (100K — ACC Admin)
-      $("btnCopyRekCoach")?.addEventListener("click", () => {
-        copyTextFallback(paymentConfig.rek || "1234567890", "Nomor rekening disalin");
-      });
-      $("btnCoachGateGoAuth")?.addEventListener("click", () => {
-        exitToAuth();
-        switchAuthTab("login");
-      });
-      $("coachProRequestForm")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (isPreviewMode) return;
-        const name = ($("coachReqName")?.value || "").trim();
-        const email = ($("coachReqEmail")?.value || currentUserEmail || "").trim().toLowerCase();
-        const wa = ($("coachReqWa")?.value || "").trim();
-        const note = ($("coachReqNote")?.value || "").trim();
-        if (!name || !email || !wa) {
-          showToast("Mohon lengkapi Nama, Email, dan Nomor WhatsApp Anda", "error");
-          return;
-        }
-        const safeId = email.replace(/[^a-z0-9@._-]/g, "_");
-        const payload = {
-          id: safeId,
-          name,
-          email,
-          wa,
-          note,
-          price: paymentConfig.coachProPrice || "Rp 100.000",
-          status: "pending",
-          createdAt: Date.now()
-        };
-        const btn = $("btnSubmitCoachPro");
-        if (btn) btn.disabled = true;
-        try {
-          if (firebaseReady && db) {
-            await ensureAnonAuth();
-            await setDoc(doc(db, "artifacts", APP_ID, "public", "data", "coach_pro_requests", safeId), payload, { merge: true });
-          } else {
-            const idx = memoryCoachProRequests.findIndex((r) => r.id === safeId);
-            if (idx >= 0) memoryCoachProRequests[idx] = payload;
-            else memoryCoachProRequests.push(payload);
-          }
-          coachProStatus = "pending";
-          updateCoachProUI();
-          showToast("Pengajuan Coach Pro terkirim! Silakan konfirmasi via WA Admin agar segera di-ACC.", "success");
-        } catch (err) {
-          showToast(`Gagal mengirim pengajuan Coach Pro: ${err?.code || err?.message}`, "error");
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-      });
 
       // Delegasi Klik Global untuk Tombol Panduan (?), Animasi Strength, dan CTA Pratinjau
       document.addEventListener("click", (e) => {
@@ -9486,6 +9380,7 @@
       });
 
       $("btnLogout")?.addEventListener("click", async () => {
+        clearLocalSessionCache();
         try {
           if (firebaseReady && auth && auth.currentUser) {
             await signOut(auth);
@@ -10239,10 +10134,13 @@ service cloud.firestore {
     function initApp() {
       initFirebase();
       bindEvents();
-      hydrateSavedLoginCredentials();
+      setupAntiExitGuards();
+      const restored = restoreCachedSessionOnBoot();
       attachPaymentListener();
-      hydrateAllInputs();
-      renderAll();
+      if (!restored) {
+        hydrateAllInputs();
+        renderAll();
+      }
       syncHeaderSpacer();
     }
 
