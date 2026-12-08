@@ -2,7 +2,16 @@
 <html lang="id" class="dark overflow-x-clip">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040914" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PaceCraft" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <title>PaceCraft — Aplikasi Latihan, Kalkulator &amp; Strategi Pace Lari</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,12 +20,20 @@
   <style>
     :root {
       color-scheme: dark;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
     }
 
     html,
     body {
+      overscroll-behavior: none;
       overscroll-behavior-y: contain;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      touch-action: pan-y;
     }
 
     body {
@@ -24,7 +41,64 @@
       background-color: #040914;
       color: #f8fafc;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: clip;
+    }
+
+    /* Nonaktifkan double-tap zoom & pastikan sentuhan responsif di semua browser HP & Web App */
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    label,
+    summary {
+      touch-action: manipulation;
+    }
+
+    .overflow-x-auto {
+      touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Penyesuaian Safe-Area (Notch, Status Bar & Home Indicator) untuk Mode Browser & Aplikasi Web */
+    .safe-top-wrap {
+      padding-top: var(--sat);
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+      background-color: rgba(4, 9, 20, 0.94);
+    }
+
+    .safe-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: calc(1.5rem + var(--sat));
+      padding-bottom: calc(2rem + var(--sab));
+      padding-left: calc(1rem + var(--sal));
+      padding-right: calc(1rem + var(--sar));
+    }
+
+    .safe-main {
+      padding-bottom: calc(3.5rem + var(--sab));
+      padding-left: calc(1rem + var(--sal));
+      padding-right: calc(1rem + var(--sar));
+    }
+
+    .safe-drawer {
+      padding-top: calc(1.25rem + var(--sat));
+      padding-bottom: calc(1.25rem + var(--sab));
+      padding-right: calc(1.25rem + var(--sar));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .safe-toast {
+      bottom: calc(1rem + var(--sab));
+    }
+
+    .mobile-modal-scroll {
+      max-height: 90vh;
+      max-height: 90dvh;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Latar Belakang Sirkuit Digital Statis & Ringan (Ramah HP) */
@@ -237,6 +311,16 @@
       }
       .circuit-svg-layer {
         opacity: 0.58;
+      }
+    }
+
+    /* Cegah auto-zoom iOS Safari saat mengetik input & perbesar target sentuh di HP */
+    @media (max-width: 768px) {
+      input.hud-input,
+      select.hud-input,
+      textarea.hud-input {
+        font-size: 16px !important;
+        min-height: 2.75rem;
       }
     }
 
@@ -524,10 +608,10 @@
   </div>
 
   <!-- Toast Notifikasi -->
-  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none space-y-2"></div>
+  <div id="toastContainer" class="safe-toast fixed left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none space-y-2"></div>
 
   <!-- ==================== HALAMAN AUTENTIKASI (LAYAR PENUH) ==================== -->
-  <section id="authScreen" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8">
+  <section id="authScreen" class="safe-screen w-full flex flex-col items-center justify-center">
     <div class="w-full max-w-md space-y-6">
 
       <!-- Branding Logo & Judul Besar PACECRAFT -->
@@ -719,10 +803,10 @@
   </section>
 
   <!-- ==================== APLIKASI UTAMA ==================== -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
+  <div id="appShell" class="hidden min-h-[100dvh] flex flex-col">
 
     <!-- Pembungkus Header Terkunci (Fixed) agar Tidak Ikut Terscroll -->
-    <div id="fixedHeaderWrap" class="fixed top-0 left-0 right-0 z-40">
+    <div id="fixedHeaderWrap" class="safe-top-wrap fixed top-0 left-0 right-0 z-40">
       <!-- Banner Mode Pratinjau -->
       <div id="accessBanner" class="hidden bg-[#0c1324]/95 backdrop-blur-md border-b border-amber-400/25 px-4 py-2">
         <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -733,9 +817,9 @@
 
       <!-- Header Utama Besar & Hidup dengan Logo + Tombol Garis 2 -->
       <header class="bg-[#040914]/92 backdrop-blur-xl shadow-[0_10px_30px_-14px_rgba(34,211,238,0.32)]">
-        <div class="max-w-4xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3.5">
-          <div class="flex items-center gap-3.5 min-w-0 flex-1">
-            <div class="logo-alive w-16 h-16 sm:w-20 sm:h-20 shrink-0">
+        <div class="max-w-4xl mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+            <div class="logo-alive w-14 h-14 sm:w-20 sm:h-20 shrink-0">
               <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="sqBorderHdr" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -771,12 +855,12 @@
                 <path d="M 44 59 L 76 59" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" />
               </svg>
             </div>
-            <div class="min-w-0 flex-1 max-w-[260px] sm:max-w-[400px]">
-              <div class="brand-title text-3xl sm:text-4xl leading-none tracking-wide">
+            <div class="min-w-0 flex-1 max-w-[240px] sm:max-w-[400px]">
+              <div class="brand-title text-2xl sm:text-4xl leading-none tracking-wide">
                 <span class="brand-pace">PACE</span><span class="brand-craft">CRAFT</span>
               </div>
-              <div class="marquee-wrap mt-1.5 w-full">
-                <div class="marquee-track text-[10.5px] sm:text-xs font-semibold text-cyan-100/80 uppercase">
+              <div class="marquee-wrap mt-1 sm:mt-1.5 w-full">
+                <div class="marquee-track text-[10px] sm:text-xs font-semibold text-cyan-100/80 uppercase">
                   <span>RUNNING TECHNOLOGY | PACE &amp; PROGRESS</span>
                   <span>RUNNING TECHNOLOGY | PACE &amp; PROGRESS</span>
                 </div>
@@ -799,7 +883,7 @@
 
     <!-- Drawer Navigasi (6 Halaman Terurut Tanpa Penomoran) -->
     <div id="navDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm">
-      <div class="absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#071122] border-l border-cyan-400/25 p-5 flex flex-col justify-between shadow-2xl">
+      <div class="safe-drawer absolute right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-[#071122] border-l border-cyan-400/25 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl">
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
@@ -832,7 +916,7 @@
     </div>
 
     <!-- ==================== KONTEN HALAMAN ==================== -->
-    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 pb-14 space-y-5">
+    <main class="safe-main flex-1 w-full max-w-4xl mx-auto py-5 space-y-5">
 
       <!-- HALAMAN 1: BERANDA (PROFIL) -->
       <section id="page-profile" class="app-page space-y-4">
@@ -1923,7 +2007,7 @@
 
   <!-- ==================== MODAL PANEL ADMIN ==================== -->
   <div id="adminModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="hud-card rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+    <div class="mobile-modal-scroll hud-card rounded-2xl w-full max-w-2xl overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <h3 class="text-base font-extrabold text-amber-300">Panel Admin PaceCraft</h3>
         <button type="button" id="btnCloseAdmin" class="px-3 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-200 hover:bg-white/20">Tutup</button>
@@ -1997,7 +2081,7 @@
 
   <!-- ==================== MODAL POP-UP AKSES CEPAT (LANGSUNG DI BERANDA) ==================== -->
   <div id="quickAccessModal" class="hidden fixed inset-0 z-[104] bg-black/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
-    <div class="help-modal-card hud-card rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+    <div class="help-modal-card mobile-modal-scroll hud-card rounded-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
       <!-- Header Pop-up Akses Cepat -->
       <div class="p-3.5 sm:p-4 border-b border-white/10 bg-black/45 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -2020,7 +2104,7 @@
 
   <!-- ==================== MODAL POP-UP PROGRAM TERSIMPAN (LANGSUNG DI BERANDA) ==================== -->
   <div id="savedProgramModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-    <div class="help-modal-card hud-card rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+    <div class="help-modal-card mobile-modal-scroll hud-card rounded-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
       <!-- Header Pop-up Program Tersimpan -->
       <div class="p-4 border-b border-white/10 bg-black/45 space-y-3">
         <div class="flex items-start justify-between gap-3">
@@ -2125,7 +2209,7 @@
 
   <!-- ==================== MODAL ANIMASI GERAKAN STRENGTH TRAINING ==================== -->
   <div id="strengthAnimModal" class="hidden fixed inset-0 z-[115] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="hud-card rounded-2xl w-full max-w-lg overflow-hidden border border-cyan-400/35 shadow-2xl">
+    <div class="mobile-modal-scroll hud-card rounded-2xl w-full max-w-lg overflow-y-auto border border-cyan-400/35 shadow-2xl">
       <!-- Header Modal -->
       <div class="p-4 border-b border-white/10 flex items-start justify-between gap-3 bg-black/35">
         <div class="min-w-0">
@@ -2170,7 +2254,7 @@
 
   <!-- ==================== MODAL PETUNJUK MELAYANG (TOMBOL ?) ==================== -->
   <div id="helpGuideModal" class="hidden fixed inset-0 z-[118] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="help-modal-card hud-card rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
+    <div class="help-modal-card mobile-modal-scroll hud-card rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),0_0_28px_-10px_rgba(34,211,238,0.45)]">
       <!-- Header Petunjuk -->
       <div class="p-4 border-b border-white/10 flex items-start justify-between gap-3 bg-black/40">
         <div class="min-w-0">
@@ -2496,7 +2580,7 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
         showToast(`File ${fileName} berhasil diekspor!`, "success");
       } catch (err) {
         showToast("Gagal mengekspor file CSV.", "error");
@@ -2729,6 +2813,71 @@
         showToast("Tekan kembali sekali lagi untuk keluar dari aplikasi", "info");
         pushAppHistoryGuard();
       });
+    }
+
+    /* ---- Kompatibilitas Mobile (Browser & Web App / PWA) + Nonaktifkan Pinch Zoom ---- */
+    function setupMobileCompatibilityAndZoomLock() {
+      // Tandai mode standalone (Aplikasi Web / Add to Home Screen) untuk penyesuaian tampilan
+      const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+      if (isStandalone) {
+        document.documentElement.classList.add("is-standalone");
+      }
+
+      // Blokir gesture pinch-to-zoom khusus iOS Safari & iOS Web App
+      ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+        document.addEventListener(evt, (e) => {
+          e.preventDefault();
+        }, { passive: false });
+      });
+
+      // Blokir pinch-to-zoom multi-jari (2+ jari) di Android Chrome, iOS Safari & WebView
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener("touchmove", (e) => {
+        if ((e.touches && e.touches.length > 1) || (typeof e.scale === "number" && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Cegah double-tap zoom pada area non-interaktif tanpa mengganggu tombol/input
+      let lastTouchEndAt = 0;
+      document.addEventListener("touchend", (e) => {
+        const now = Date.now();
+        const target = e.target;
+        const isInteractive = target && typeof target.closest === "function" &&
+          target.closest("button, a, input, select, textarea, label, summary, [role='button']");
+        if (!isInteractive && now - lastTouchEndAt <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEndAt = now;
+      }, { passive: false });
+
+      // Cegah pinch-zoom dari trackpad / Ctrl+Scroll
+      document.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Sinkronisasi tinggi header & kanvas saat rotasi layar atau keyboard HP muncul/hilang
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => {
+          syncHeaderSpacer();
+          if (strengthAnimState.open) resizeStrengthCanvas();
+          if (sessionGuideAnimState.active) resizeSessionGuideCanvases();
+        }, 180);
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          syncHeaderSpacer();
+        });
+      }
     }
 
     function restoreCachedSessionOnBoot() {
@@ -10132,6 +10281,7 @@ service cloud.firestore {
 
     /* ==================== 16. INISIALISASI ==================== */
     function initApp() {
+      setupMobileCompatibilityAndZoomLock();
       initFirebase();
       bindEvents();
       setupAntiExitGuards();
