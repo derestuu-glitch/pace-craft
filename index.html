@@ -1153,10 +1153,10 @@
           <!-- Zona Pace Kalibrasi VO2 Max -->
           <div class="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Zona Pace Latihan (% vVO₂max)</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">7 Zona Pace Latihan (% vVO₂max — Tempo &amp; Threshold Terpisah)</div>
               <div id="vo2Base100Badge" class="font-mono-num text-[11px] text-cyan-300 font-semibold">100% vVO₂max: 5:00/km</div>
             </div>
-            <div id="vo2PaceZonesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono-num"></div>
+            <div id="vo2PaceZonesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs font-mono-num"></div>
           </div>
 
           <!-- Grafik Kurva Proyeksi SVG -->
@@ -1602,7 +1602,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="font-bold text-cyan-200">✓ Profil &amp; Biometrik Klien Terpisah</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Input Zona HR (Z1–Z5) dan VO2 Max + 6 zona pace khusus tiap klien.</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Input Zona HR (Z1–Z5) dan VO2 Max + 7 zona pace khusus tiap klien.</div>
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="font-bold text-cyan-200">✓ Kelola Banyak Klien Sekaligus</div>
@@ -1774,8 +1774,8 @@
               </div>
             </div>
 
-            <!-- Ringkasan 6 Zona Pace Klien -->
-            <div id="coachPaceZonesMiniGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono-num text-[10.5px]"></div>
+            <!-- Ringkasan 7 Zona Pace Klien -->
+            <div id="coachPaceZonesMiniGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 font-mono-num text-[10.5px]"></div>
           </div>
 
           <!-- Grup C: Target Program & Level Klien -->
@@ -2495,8 +2495,9 @@
           const wkKmStr = wkKm.toFixed(1);
 
           if (s.type === "rest") {
+            const catMeta = getWorkoutCategoryMeta(s);
             rows.push([
-              wkLabel, phaseLabel, wkKmStr, s.day || "-", "Rest",
+              wkLabel, phaseLabel, wkKmStr, s.day || "-", catMeta.name,
               s.title || "Istirahat Aktif", "0.0", "Pemulihan",
               "-", "Istirahat / mobilitas ringan", "-", "Istirahat"
             ]);
@@ -2508,12 +2509,13 @@
           totalActiveSessions++;
           if (isDone) doneSessions++;
 
+          const catMeta = getWorkoutCategoryMeta(s);
           if (s.type === "strength") {
             const exLines = (s.exercises || []).map((ex, ei) =>
               `${ei + 1}. ${ex.name} (${ex.setsReps} | ${ex.load} | Rest ${ex.rest})`
             ).join("\n");
             rows.push([
-              wkLabel, phaseLabel, wkKmStr, s.day || "-", s.tag || "Strength",
+              wkLabel, phaseLabel, wkKmStr, s.day || "-", catMeta.name,
               s.title || "Strength Training", "-",
               wrapCsvCellText(s.metaText || "Strength", 32),
               wrapCsvCellText(s.wu || "-", 48),
@@ -2530,7 +2532,7 @@
           const cdPrefix = s.cdKm > 0 ? `[${Number(s.cdKm).toFixed(1)} km] ` : "";
 
           rows.push([
-            wkLabel, phaseLabel, wkKmStr, s.day || "-", s.tag || "Lari",
+            wkLabel, phaseLabel, wkKmStr, s.day || "-", catMeta.name,
             s.title || "Sesi Lari", Number(s.km || 0).toFixed(1),
             s.hrText || "-",
             wrapCsvCellText(wuPrefix + (s.wu || "-"), 48),
@@ -3829,8 +3831,7 @@
         </div>
       `).join("");
     }
-
-    /* ==================== 6. VO2 MAX & KALIBRASI 6 ZONA PACE ==================== */
+    /* ==================== 6. VO2 MAX & KALIBRASI 7 ZONA PACE ==================== */
     function computeVdotFromRace(distKm, timeSec) {
       const distMeters = Math.max(400, distKm * 1000);
       const timeMin = Math.max(1.5, timeSec / 60);
@@ -3851,8 +3852,9 @@
       return {
         easy: mk(0.65, 0.75, "Easy Run", "65–75%"),
         long: mk(0.65, 0.75, "Long Run", "65–75%"),
-        steady: mk(0.80, 0.85, "Steady / Marathon", "80–85%"),
-        tempo: mk(0.85, 0.90, "Tempo / Threshold", "85–90%"),
+        steady: mk(0.78, 0.83, "Steady / Marathon", "78–83%"),
+        tempo: mk(0.83, 0.87, "Tempo Run", "83–87%"),
+        threshold: mk(0.88, 0.92, "Threshold (LT)", "88–92%"),
         interval: mk(0.95, 1.00, "Interval VO₂max", "95–100%"),
         speed: mk(1.05, 1.15, "Repetition / Speed", "105–115%")
       };
@@ -3946,8 +3948,9 @@
       const zCards = [
         { z: zr.easy, cls: "border-emerald-400/30 bg-emerald-500/10 text-emerald-300" },
         { z: zr.long, cls: "border-teal-400/30 bg-teal-500/10 text-teal-300" },
-        { z: zr.steady, cls: "border-sky-400/30 bg-sky-500/10 text-sky-300" },
-        { z: zr.tempo, cls: "border-cyan-400/30 bg-cyan-500/10 text-cyan-300" },
+        { z: zr.steady, cls: "border-indigo-400/30 bg-indigo-500/10 text-indigo-300" },
+        { z: zr.tempo, cls: "border-sky-400/35 bg-sky-500/10 text-sky-300" },
+        { z: zr.threshold, cls: "border-orange-400/35 bg-orange-500/10 text-orange-300" },
         { z: zr.interval, cls: "border-amber-400/35 bg-amber-500/10 text-amber-300" },
         { z: zr.speed, cls: "border-rose-400/35 bg-rose-500/10 text-rose-300" }
       ];
@@ -4097,6 +4100,7 @@
       return {
         day: dayLabel,
         type: "strength",
+        category: slotType === 2 ? "Plyometrics" : "Strength",
         tag,
         title,
         km: 0,
@@ -4810,6 +4814,7 @@
       }
       strengthAnimState.rafId = requestAnimationFrame(strengthAnimLoop);
     }
+
     function openStrengthAnimModal(exName, exMeta, equipHint = "", loadText = "") {
       const spec = classifyStrengthExercise(exName, equipHint, loadText);
       strengthAnimState.spec = spec;
@@ -4842,7 +4847,122 @@
       $("strengthAnimModal").classList.add("hidden");
     }
 
-    /* ==================== 8. HELPER PENJADWALAN & RENDER ACCORDION ==================== */
+    /* ==================== 8. HELPER PENJADWALAN, KATEGORI LATIHAN & RENDER ACCORDION ==================== */
+    const WORKOUT_CATEGORY_CATALOG = {
+      "Easy": {
+        name: "Easy",
+        desc: "Lari santai aerobik & pemulihan otot (Z1–Z2)",
+        badgeClass: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40"
+      },
+      "Long Run": {
+        name: "Long Run",
+        desc: "Daya tahan aerobik jarak jauh & efisiensi energi",
+        badgeClass: "bg-teal-500/20 text-teal-200 border-teal-400/40"
+      },
+      "Tempo": {
+        name: "Tempo",
+        desc: "Lari stabil cepat-terkontrol di bawah ambang laktat (83–87% vVO₂max)",
+        badgeClass: "bg-sky-500/20 text-sky-200 border-sky-400/45"
+      },
+      "Threshold": {
+        name: "Threshold",
+        desc: "Latihan ambang laktat lebih tajam dari Tempo (88–92% vVO₂max)",
+        badgeClass: "bg-orange-500/20 text-orange-200 border-orange-400/45"
+      },
+      "Interval": {
+        name: "Interval",
+        desc: "Repetisi intensitas tinggi untuk menaikkan kapasitas VO₂max",
+        badgeClass: "bg-amber-500/20 text-amber-200 border-amber-400/45"
+      },
+      "Speed": {
+        name: "Speed",
+        desc: "Kecepatan puncak, kelincahan langkah & running economy",
+        badgeClass: "bg-rose-500/20 text-rose-200 border-rose-400/45"
+      },
+      "Fartlek": {
+        name: "Fartlek",
+        desc: "Variasi kecepatan mengalir cepat–lambat tanpa berhenti",
+        badgeClass: "bg-indigo-500/20 text-indigo-200 border-indigo-400/45"
+      },
+      "Race Pace": {
+        name: "Race Pace",
+        desc: "Simulasi spesifik ritme & pace target lomba",
+        badgeClass: "bg-cyan-500/20 text-cyan-200 border-cyan-400/45"
+      },
+      "Tes Pace": {
+        name: "Tes Pace",
+        desc: "Simulasi spesifik ritme & split target Tes 12 Menit",
+        badgeClass: "bg-cyan-500/20 text-cyan-200 border-cyan-400/45"
+      },
+      "Strength": {
+        name: "Strength",
+        desc: "Kekuatan otot kaki, stabilitas unilateral & pencegahan cedera",
+        badgeClass: "bg-violet-500/20 text-violet-200 border-violet-400/45"
+      },
+      "Plyometrics": {
+        name: "Plyometrics",
+        desc: "Daya ledak, elastisitas tendon Achilles & efisiensi langkah",
+        badgeClass: "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/45"
+      },
+      "Hari Race": {
+        name: "Hari Race",
+        desc: "Puncak eksekusi lomba sesuai strategi pace target",
+        badgeClass: "bg-amber-400/25 text-amber-100 border-amber-300/65 shadow-[0_0_12px_-3px_rgba(251,191,36,0.65)]"
+      },
+      "Hari Tes": {
+        name: "Hari Tes",
+        desc: "Puncak eksekusi Tes Cooper 12 Menit maksimal terkontrol",
+        badgeClass: "bg-amber-400/25 text-amber-100 border-amber-300/65 shadow-[0_0_12px_-3px_rgba(251,191,36,0.65)]"
+      },
+      "Rest": {
+        name: "Rest",
+        desc: "Istirahat & pemulihan otot agar adaptasi latihan optimal",
+        badgeClass: "bg-slate-500/20 text-slate-300 border-slate-400/30"
+      }
+    };
+
+    function getWorkoutCategoryMeta(s) {
+      if (!s) return WORKOUT_CATEGORY_CATALOG["Easy"];
+      if (s.category && WORKOUT_CATEGORY_CATALOG[s.category]) {
+        return WORKOUT_CATEGORY_CATALOG[s.category];
+      }
+      const type = String(s.type || "").toLowerCase();
+      const tag = String(s.tag || "").toLowerCase();
+      const title = String(s.title || "").toLowerCase();
+      if (type === "rest") return WORKOUT_CATEGORY_CATALOG["Rest"];
+      if (type === "strength") {
+        return (tag.includes("plyo") || title.includes("plyo"))
+          ? WORKOUT_CATEGORY_CATALOG["Plyometrics"]
+          : WORKOUT_CATEGORY_CATALOG["Strength"];
+      }
+      if (type === "long") return WORKOUT_CATEGORY_CATALOG["Long Run"];
+      if (type === "easy") return WORKOUT_CATEGORY_CATALOG["Easy"];
+      if (type === "test") {
+        return (tag.includes("12") || title.includes("12 menit"))
+          ? WORKOUT_CATEGORY_CATALOG["Hari Tes"]
+          : WORKOUT_CATEGORY_CATALOG["Hari Race"];
+      }
+      if (tag.includes("threshold") || tag.includes("lactate") || title.includes("threshold") || title.includes("over-under")) {
+        return WORKOUT_CATEGORY_CATALOG["Threshold"];
+      }
+      if (tag.includes("tempo") || title.includes("tempo")) {
+        return WORKOUT_CATEGORY_CATALOG["Tempo"];
+      }
+      if (tag.includes("fartlek") || title.includes("fartlek")) {
+        return WORKOUT_CATEGORY_CATALOG["Fartlek"];
+      }
+      if (tag.includes("speed") || title.includes("speed ladder") || title.includes("repetition") || title.includes("speed repeat")) {
+        return WORKOUT_CATEGORY_CATALOG["Speed"];
+      }
+      if (tag.includes("broken 12") || title.includes("broken 12")) {
+        return WORKOUT_CATEGORY_CATALOG["Tes Pace"];
+      }
+      if (tag.includes("race") || tag.includes("sharpener") || title.includes("race pace")) {
+        return title.includes("tes") ? WORKOUT_CATEGORY_CATALOG["Tes Pace"] : WORKOUT_CATEGORY_CATALOG["Race Pace"];
+      }
+      return WORKOUT_CATEGORY_CATALOG["Interval"];
+    }
+
     function getLevelProfile(level) {
       if (level === "pemula") return { label: "Pemula", repScale: 0.84, deloadEvery: 3, volStart: 0.72, lrStart: 0.65, restDelta: 15, paceSafeSec: 4 };
       if (level === "mahir") return { label: "Mahir", repScale: 1.20, deloadEvery: 4, volStart: 0.78, lrStart: 0.70, restDelta: -12, paceSafeSec: -3 };
@@ -4975,6 +5095,27 @@
           mid: (spdFast + spdSlow) / 2
         };
 
+        // Pastikan urutan fisiologis selalu terpisah jelas: Tempo (lebih santai) > Threshold (lebih tajam) > Interval VO2max
+        const thFast = Math.max(zones.threshold.fast, zones.interval.slow + 5);
+        const thBand = Math.max(8, zones.threshold.slow - zones.threshold.fast);
+        const thSlow = Math.max(zones.threshold.slow, thFast + thBand);
+        zones.threshold = {
+          ...zones.threshold,
+          fast: thFast,
+          slow: thSlow,
+          mid: (thFast + thSlow) / 2
+        };
+
+        const tmpFast = Math.max(zones.tempo.fast, zones.threshold.slow + 6);
+        const tmpBand = Math.max(10, zones.tempo.slow - zones.tempo.fast);
+        const tmpSlow = Math.max(zones.tempo.slow, tmpFast + tmpBand);
+        zones.tempo = {
+          ...zones.tempo,
+          fast: tmpFast,
+          slow: tmpSlow,
+          mid: (tmpFast + tmpSlow) / 2
+        };
+
         return {
           wkBase100,
           wkRacePace,
@@ -4983,6 +5124,7 @@
           pLong: zones.long.mid,
           pSteady: zones.steady.mid,
           pTempo: zones.tempo.mid,
+          pThreshold: zones.threshold.mid,
           pInt: zones.interval.mid,
           pSpeed: zones.speed.mid
         };
@@ -5148,11 +5290,15 @@
 
       let html = visibleWeeks.map((wk, wIdx) => {
         const sessHtml = wk.sessions.map((s, dIdx) => {
+          const catMeta = getWorkoutCategoryMeta(s);
           if (s.type === "rest") {
             return `
-              <div class="p-3 rounded-xl bg-black/25 border border-white/5 flex items-center justify-between text-xs text-slate-400">
-                <span><strong class="text-slate-300">${escapeHtml(s.day)}:</strong> ${escapeHtml(s.title)}</span>
-                <span class="px-2 py-0.5 rounded bg-white/5 text-[10px]">Rest</span>
+              <div class="p-3 rounded-xl bg-black/25 border border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div>
+                  <div><strong class="text-slate-300">${escapeHtml(s.day)}:</strong> ${escapeHtml(s.title)}</div>
+                  <div class="text-[10.5px] text-slate-500 mt-0.5">Jenis: <span class="text-slate-300 font-semibold">${escapeHtml(catMeta.name)}</span> — ${escapeHtml(catMeta.desc)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${catMeta.badgeClass}">${escapeHtml(catMeta.name)}</span>
               </div>
             `;
           }
@@ -5169,15 +5315,10 @@
             session: s
           };
           const checked = !!checkedMap[key];
-          const badgeColor = s.type === "test"
-            ? "bg-amber-400/25 text-amber-200 border-amber-300/60 shadow-[0_0_12px_-3px_rgba(251,191,36,0.65)]"
-            : s.type === "quality"
-              ? "bg-amber-500/20 text-amber-300 border-amber-400/35"
-              : s.type === "long"
-                ? "bg-cyan-500/20 text-cyan-300 border-cyan-400/35"
-                : s.type === "strength"
-                  ? "bg-violet-500/20 text-violet-300 border-violet-400/35"
-                  : "bg-emerald-500/20 text-emerald-300 border-emerald-400/35";
+          const catBadgeHtml = `<span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold tracking-wide ${catMeta.badgeClass}">${escapeHtml(catMeta.name)}</span>`;
+          const subTagHtml = s.tag && s.tag.toLowerCase() !== catMeta.name.toLowerCase()
+            ? `<span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9.5px] font-semibold text-slate-300">${escapeHtml(s.tag)}</span>`
+            : "";
 
           if (s.type === "strength") {
             const exRows = (s.exercises || []).map((ex, ei) => `
@@ -5201,16 +5342,21 @@
             return `
               <div class="p-3.5 rounded-xl bg-violet-950/25 border ${checked ? "border-emerald-400/45" : "border-violet-400/25"} space-y-2">
                 <div class="flex items-start justify-between gap-2">
-                  <label class="flex items-start gap-2.5 cursor-pointer">
-                    <input type="checkbox" class="sess-check mt-0.5 accent-yellow-400 w-4 h-4 rounded"
+                  <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                    <input type="checkbox" class="sess-check mt-0.5 accent-yellow-400 w-4 h-4 rounded shrink-0"
                       data-sess-kind="${kind}" data-sess-key="${key}"${progIdAttr}${coachAttr} ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
-                    <div>
+                    <div class="min-w-0">
                       <div class="text-xs font-bold ${checked ? "line-through text-emerald-300" : "text-white"}">${escapeHtml(s.day)}: ${escapeHtml(s.title)}</div>
                       <div class="text-[11px] font-mono-num text-violet-300 mt-0.5">${escapeHtml(s.metaText)}</div>
+                      <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-400">
+                        <span>Jenis Latihan:</span>
+                        ${catBadgeHtml}
+                        ${subTagHtml}
+                        <span class="text-slate-400">— ${escapeHtml(catMeta.desc)}</span>
+                      </div>
                     </div>
                   </label>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
                     <button type="button" data-sess-guide="${guideKey}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
                   </div>
                 </div>
@@ -5242,16 +5388,21 @@
           return `
             <div class="p-3.5 rounded-xl border ${cardWrapClass} space-y-1.5">
               <div class="flex items-start justify-between gap-2">
-                <label class="flex items-start gap-2.5 cursor-pointer">
-                  <input type="checkbox" class="sess-check mt-0.5 accent-cyan-400 w-4 h-4 rounded"
+                <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                  <input type="checkbox" class="sess-check mt-0.5 accent-cyan-400 w-4 h-4 rounded shrink-0"
                     data-sess-kind="${kind}" data-sess-key="${key}"${progIdAttr}${coachAttr} ${checked ? "checked" : ""} ${isPreviewMode ? "disabled" : ""} />
-                  <div>
+                  <div class="min-w-0">
                     <div class="text-xs font-bold ${checked ? "line-through text-emerald-300" : (s.type === "test" ? "text-amber-200" : "text-white")}">${escapeHtml(s.day)}: ${escapeHtml(s.title)}</div>
                     <div class="text-[11px] font-mono-num text-cyan-300 mt-0.5">Total ${s.km.toFixed(1)} km • Target HR: ${escapeHtml(s.hrText)}</div>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-400">
+                      <span>Jenis Latihan:</span>
+                      ${catBadgeHtml}
+                      ${subTagHtml}
+                      <span class="text-slate-400">— ${escapeHtml(catMeta.desc)}</span>
+                    </div>
                   </div>
                 </label>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${escapeHtml(s.tag)}</span>
                   <button type="button" data-sess-guide="${guideKey}" aria-label="Panduan Warm-Up, Inti dan Cool-Down sesi ini" title="Cara Melakukan Warm-Up, Inti &amp; Cool-Down" class="sess-help-btn">?</button>
                 </div>
               </div>
@@ -5265,14 +5416,35 @@
         }).join("");
 
         const isOpen = hasExisting ? openWeeks.has(String(wk.weekNum)) : wIdx === 0;
+        const paceParts = String(wk.paceHint || "").split("•").map((x) => x.trim()).filter(Boolean);
+        const paceChipsHtml = paceParts.map((part) => {
+          const low = part.toLowerCase();
+          const chipCls = low.startsWith("easy")
+            ? "bg-emerald-500/10 border-emerald-400/25 text-emerald-200"
+            : low.startsWith("tempo")
+              ? "bg-sky-500/10 border-sky-400/25 text-sky-200"
+              : low.startsWith("threshold")
+                ? "bg-orange-500/10 border-orange-400/30 text-orange-200"
+                : low.startsWith("vo")
+                  ? "bg-amber-500/10 border-amber-400/30 text-amber-200"
+                  : low.startsWith("speed")
+                    ? "bg-rose-500/10 border-rose-400/30 text-rose-200"
+                    : "bg-cyan-500/10 border-cyan-400/25 text-cyan-200";
+          return `<span class="px-2 py-0.5 rounded-md border font-mono-num text-[10px] font-semibold whitespace-nowrap ${chipCls}">${escapeHtml(part)}</span>`;
+        }).join("");
+
         return `
           <details data-week-num="${wk.weekNum}" class="hud-card rounded-2xl overflow-hidden" ${isOpen ? "open" : ""}>
-            <summary class="p-4 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none hover:bg-white/[0.02]">
-              <div>
-                <div class="text-sm font-extrabold text-white">Minggu ${wk.weekNum} <span class="text-xs font-semibold text-amber-300">• ${escapeHtml(wk.phase)}</span></div>
-                <div class="text-[11px] font-mono-num text-slate-400 mt-0.5">Total Lari: <strong class="text-cyan-300">${wk.totalKm.toFixed(1)} km</strong> • ${escapeHtml(wk.paceHint)}</div>
+            <summary class="p-4 cursor-pointer flex items-start justify-between gap-2.5 select-none hover:bg-white/[0.02]">
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span class="text-sm font-extrabold text-white">Minggu ${wk.weekNum}</span>
+                  <span class="text-xs font-semibold text-amber-300">• ${escapeHtml(wk.phase)}</span>
+                  <span class="text-[11px] font-mono-num text-cyan-300 font-bold">• ${wk.totalKm.toFixed(1)} km</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${paceChipsHtml}</div>
               </div>
-              <span class="chev text-xs font-bold text-slate-400 transition-transform">▼</span>
+              <span class="chev text-xs font-bold text-slate-400 transition-transform mt-1 shrink-0">▼</span>
             </summary>
             <div class="px-4 pb-4 space-y-2 border-t border-white/5 pt-3">
               ${sessHtml}
@@ -5423,11 +5595,12 @@
                   ? "Build / Peningkatan"
                   : "Peak Spesifik";
 
-        const { wkRacePace, zones, pEasy, pSteady, pTempo, pInt, pSpeed } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
+        const { wkRacePace, zones, pEasy, pSteady, pTempo, pThreshold, pInt, pSpeed } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
         const rEasy = fmtZoneRange(zones.easy);
         const rLong = fmtZoneRange(zones.long);
         const rSteady = fmtZoneRange(zones.steady);
         const rTempo = fmtZoneRange(zones.tempo);
+        const rThreshold = fmtZoneRange(zones.threshold);
         const rInt = fmtZoneRange(zones.interval);
         const rSpeed = fmtZoneRange(zones.speed);
 
@@ -5445,14 +5618,14 @@
 
           finalSessions = [
             {
-              day: "Senin (H-6)", type: "easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper",
+              day: "Senin (H-6)", type: "easy", category: "Easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper",
               km: targetDist >= 21 ? 5.0 : 3.5, wuKm: 0, mainKm: targetDist >= 21 ? 5.0 : 3.5, cdKm: 0, hrText: hr.z2Str,
               wu: "5 mnt mobilitas pinggul, lutut & pergelangan kaki",
               main: `${(targetDist >= 21 ? 5.0 : 3.5).toFixed(1)} km lari santai di pace ${fmtPace(pEasy)}/km untuk menjaga aliran darah tanpa menumpuk lelah`,
               cd: "5 mnt jalan santai + peregangan ringan"
             },
             {
-              day: "Selasa (H-5)", type: "quality", tag: "Sharpener",
+              day: "Selasa (H-5)", type: "quality", category: "Race Pace", tag: "Sharpener",
               title: `Taper Sharpener ${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} (Aktivasi Race Pace)`,
               km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str,
               wu: "1.5 km jog santai Z1–Z2 + drills ringan + 3×60m strides",
@@ -5460,27 +5633,27 @@
               cd: "1.0 km jog sangat pelan Z1 + peregangan"
             },
             {
-              day: "Rabu (H-4)", type: "rest", title: "Istirahat Total / Pemulihan Otot & Tidur Cukup", km: 0
+              day: "Rabu (H-4)", type: "rest", category: "Rest", title: "Istirahat Total / Pemulihan Otot & Tidur Cukup", km: 0
             },
             {
-              day: "Kamis (H-3)", type: "easy", tag: "Shakeout", title: "Easy Shakeout + 4×60m Strides",
+              day: "Kamis (H-3)", type: "easy", category: "Easy", tag: "Shakeout", title: "Easy Shakeout + 4×60m Strides",
               km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str,
               wu: "5 mnt mobilitas dinamis ringan",
               main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah (tanpa ngos-ngosan)`,
               cd: "5 mnt jalan santai + peregangan betis & hamstring"
             },
             {
-              day: "Jumat (H-2)", type: "rest", title: "Istirahat Total — Fokus Carbo-Loading, Hidrasi & Tidur 8 Jam", km: 0
+              day: "Jumat (H-2)", type: "rest", category: "Rest", title: "Istirahat Total — Fokus Carbo-Loading, Hidrasi & Tidur 8 Jam", km: 0
             },
             {
-              day: "Sabtu (H-1)", type: "easy", tag: "Pre-Race", title: "Pre-Race Shakeout Ringan",
+              day: "Sabtu (H-1)", type: "easy", category: "Easy", tag: "Pre-Race", title: "Pre-Race Shakeout Ringan",
               km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str,
               wu: "5 mnt jalan cepat & mobilitas engkel",
               main: `2.0 km jog sangat santai di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides rileks (opsional istirahat penuh bila terasa lelah)`,
               cd: "Peregangan ringan + siapkan perlengkapan & nutrisi race"
             },
             {
-              day: "Minggu (Hari H)", type: "test", tag: "HARI RACE",
+              day: "Minggu (Hari H)", type: "test", category: "Hari Race", tag: "HARI RACE",
               title: `PELAKSANAAN RACE / UJI TARGET ${distLabel} (${fmtHMS(targetSec)})`,
               km: raceTotalKm, wuKm: raceWuKm, mainKm: raceMainKm, cdKm: raceCdKm, hrText: `${hr.z4Str} → ${hr.z5Str}`,
               wu: `${raceWuKm.toFixed(1)} km jog sangat ringan Z1 + mobilitas dinamis + 3×60m strides (selesai 10 mnt sebelum start)`,
@@ -5507,73 +5680,101 @@
           const buildRaceQualityMenu = (menuIdx, targetMainKm) => {
             const adjTargetKm = Math.max(1.8, targetMainKm * clamp(0.92 + (diff.repMult - 1) * 0.35, 0.85, 1.18));
             const jogPace = pEasy + 25;
-            switch (menuIdx % 7) {
+            switch (menuIdx % 8) {
               case 0: {
                 // Protokol asli Norwegian 4×4: tepat 4 repetisi × 4 menit + 3 menit jog pemulihan aktif
                 const fastKm = 240 / pInt;
                 const jogKm = 180 / jogPace;
                 const exactKm = +(4 * fastKm + 3 * jogKm).toFixed(1);
                 return {
-                  tag: "Norwegian 4×4", t: "Norwegian 4×4 Menit", hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "Norwegian 4×4", t: "Norwegian 4×4 Menit (VO₂max)", hr: hr.z5Str, mainKm: exactKm,
                   m: `4×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan aktif 3 mnt antar rep — protokol asli Norwegian 4×4)`
                 };
               }
               case 1: {
+                // Latihan TEMPO murni (83–87% vVO2max — lebih santai & durasi lebih panjang dari Threshold)
                 const avgTempoPace = pTempo;
-                const maxMin = isDeload ? 28 : clamp(Math.round(48 * diff.repMult), 30, 60);
-                let tempoMin = clamp(Math.round((adjTargetKm * avgTempoPace) / 60), 12, maxMin);
+                const maxMin = isDeload ? 30 : clamp(Math.round(50 * diff.repMult), 32, 60);
+                let tempoMin = clamp(Math.round((adjTargetKm * avgTempoPace) / 60), 16, maxMin);
                 if (tempoMin % 2 !== 0) tempoMin += 1;
                 const exactKm = +((tempoMin * 60) / avgTempoPace).toFixed(1);
                 return {
-                  tag: "Threshold", t: `Cut-Down Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
-                  m: `${tempoMin} mnt tempo (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km)`
+                  category: "Tempo", tag: "Aerobic Tempo", t: `Cut-Down Tempo ${tempoMin} Menit`, hr: `${hr.z3Str} → ${hr.z4Str}`, mainKm: exactKm,
+                  m: `${tempoMin} mnt di zona Tempo ${rTempo} (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km — jaga usaha stabil di bawah Threshold)`
                 };
               }
               case 2: {
-                // Piramida simetris berpuncak tunggal dengan perhitungan jarak & zona pace presisi
+                // Piramida Lintasan: pendek = Speed (105–115%), panjang = Interval VO2max (95–100%)
                 let seq = "400m–800m–1200m–800m–400m";
                 let exactKm = 4.4;
                 let zoneText = `Interval VO₂max ${rInt}`;
+                let cat = "Interval";
                 if (adjTargetKm <= 3.8 || isDeload) {
-                  seq = "400m–600m–800m–600m–400m";
-                  exactKm = 3.6;
-                  zoneText = `Speed/Rep ${rSpeed}`;
+                  seq = "200m–400m–600m–400m–200m";
+                  exactKm = 2.8;
+                  zoneText = `Speed / Repetition ${rSpeed}`;
+                  cat = "Speed";
                 } else if (adjTargetKm >= 6.0 && !isDeload) {
                   seq = "400m–800m–1200m–1600m–1200m–800m–400m";
                   exactKm = 7.6;
                   zoneText = `Interval VO₂max ${rInt}`;
+                  cat = "Interval";
                 }
                 return {
-                  tag: "Piramida", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm,
+                  category: cat, tag: cat === "Speed" ? "Speed Piramida" : "Piramida VO₂", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm,
                   m: `Piramida ${seq} di zona ${zoneText} (istirahat jog 200m antar rep)`
                 };
               }
               case 3: {
-                const blockKm = (120 / zones.tempo.fast) + (120 / zones.steady.slow);
-                const maxBlocks = isDeload ? 5 : clamp(Math.round(8 * diff.repMult), 5, 10);
-                const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, maxBlocks);
-                const exactKm = +(blocks * blockKm).toFixed(1);
+                // Latihan THRESHOLD murni (Cruise Threshold 88–92% vVO2max — lebih cepat dari Tempo!)
+                const blockMin = isDeload ? 5 : (level === "pemula" ? 5 : 6);
+                const jogKm = 90 / jogPace;
+                const workKm = (blockMin * 60) / pThreshold;
+                const maxBlocks = isDeload ? 3 : clamp(Math.round(5 * diff.repMult), 3, 6);
+                const blocks = clamp(Math.round((adjTargetKm + jogKm) / (workKm + jogKm)), 3, maxBlocks);
+                const exactKm = +(blocks * workKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Lactate", t: `Over-Under Lactate Clearance (${blocks}×4 Menit)`, hr: hr.z4Str, mainKm: exactKm,
-                  m: `${blocks} blok beruntun × (2 mnt Over ${fmtPace(zones.tempo.fast)}/km + 2 mnt Under ${fmtPace(zones.steady.slow)}/km tanpa berhenti — total ${blocks * 4} mnt)`
+                  category: "Threshold", tag: "Cruise LT", t: `Cruise Threshold ${blocks}×${blockMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
+                  m: `${blocks}×${blockMin} mnt stabil di zona Threshold ${rThreshold} (lebih tajam dari Tempo ${rTempo}, jeda jog santai 90 dtk antar blok)`
                 };
               }
               case 4: {
-                // Protokol asli Mona Fartlek: tepat 1 set berdurasi total 20 menit (10 mnt cepat + 10 mnt float jog)
+                // Protokol asli Mona Fartlek: tepat 1 set berdurasi total 20 menit
                 const exactKm = +(600 / pInt + 600 / pEasy).toFixed(1);
                 return {
-                  tag: "Fartlek", t: "Mona Fartlek 20 Menit (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm,
+                  category: "Fartlek", tag: "Mona Fartlek", t: "Mona Fartlek 20 Menit (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm,
                   m: `2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk cepat di ${rInt} — tiap segmen diselingi float jog durasi sama di ${rEasy} (total tepat 20 mnt)`
                 };
               }
               case 5: {
-                // Protokol asli Billat 30-30s: 30 detik di 100% vVO2max + 30 detik float jog aktif
+                // Over-Under Lactate Threshold: memadukan Over (Threshold cepat) & Under (Tempo) secara langsung
+                const blockKm = (120 / zones.threshold.fast) + (120 / zones.tempo.mid);
+                const maxBlocks = isDeload ? 5 : clamp(Math.round(8 * diff.repMult), 5, 10);
+                const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, maxBlocks);
+                const exactKm = +(blocks * blockKm).toFixed(1);
+                return {
+                  category: "Threshold", tag: "Over-Under LT", t: `Over-Under Lactate Threshold (${blocks}×4 Menit)`, hr: hr.z4Str, mainKm: exactKm,
+                  m: `${blocks} blok beruntun × (2 mnt Over Threshold ${fmtPace(zones.threshold.fast)}/km + 2 mnt Under Tempo ${fmtPace(zones.tempo.mid)}/km tanpa berhenti — total ${blocks * 4} mnt)`
+                };
+              }
+              case 6: {
+                // Speed Repeats 300m / Billat 30-30s: fokus kecepatan & vVO2max
+                if (w % 2 === 0) {
+                  const jogKm = 0.2;
+                  const maxReps = isDeload ? 8 : clamp(Math.round(12 * diff.repMult), 8, 14);
+                  const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.3 + jogKm)), 6, maxReps);
+                  const exactKm = +(reps * 0.3 + (reps - 1) * jogKm).toFixed(1);
+                  return {
+                    category: "Speed", tag: "Repetition 300m", t: `Speed Repeats ${reps}×300m (Ekonomi Lari)`, hr: hr.z5Str, mainKm: exactKm,
+                    m: `${reps}×300m tajam di zona Speed/Rep ${rSpeed} (jog pemulihan penuh 200m antar rep — fokus postur tegak & langkah lincah)`
+                  };
+                }
                 const repKm = (30 / pInt) + (30 / pEasy);
                 const maxReps = isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24);
                 const reps = clamp(Math.round(adjTargetKm / repKm), 10, maxReps);
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
-                  tag: "VO2 Speed", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "Billat 30-30s", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog aktif ${rEasy})`
                 };
               }
@@ -5585,21 +5786,21 @@
                 const segKm = clamp(+((cappedWork - (blocks - 1) * jogKm) / blocks).toFixed(1), 1.0, Math.min(4.0, +(maxWorkKm / blocks).toFixed(1)));
                 const exactKm = +(blocks * segKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Race Spec", t: `Simulasi Race Pace (${blocks}×${segKm.toFixed(1)} km)`, hr: hr.z4Str, mainKm: exactKm,
+                  category: "Race Pace", tag: "Simulasi Race", t: `Simulasi Race Pace (${blocks}×${segKm.toFixed(1)} km)`, hr: hr.z4Str, mainKm: exactKm,
                   m: `${blocks}×${segKm.toFixed(1)} km di pace target ${fmtPace(wkRacePace)}/km (jog pemulihan 2 mnt antar blok)`
                 };
               }
             }
           };
 
-          const focusOffset = focus === "speed" ? 2 : focus === "threshold" ? 1 : focus === "endurance" ? 6 : 0;
+          const focusOffset = focus === "speed" ? 2 : focus === "threshold" ? 3 : focus === "endurance" ? 1 : 0;
           let qCursor = 0;
           let eCursor = 0;
 
           const sessions = slots.map((slot, dIdx) => {
             const day = dayNames[dIdx];
             if (slot === "rest") {
-              return { day, type: "rest", title: "Istirahat Aktif / Mobilitas Ringan", km: 0 };
+              return { day, type: "rest", category: "Rest", title: "Istirahat Aktif / Mobilitas Ringan", km: 0 };
             }
             if (slot === "long") {
               const lrStyle = w % 3 === 0 ? "Fast-Finish Long Run" : w % 3 === 1 ? "Aerobic Steady Long Run" : "Negative-Split Long Run";
@@ -5609,7 +5810,7 @@
                   ? `Paruh 1 (${(wkLrKm / 2).toFixed(1)} km) Long Run santai ${fmtPace(zones.long.slow)}/km, Paruh 2 (${(wkLrKm / 2).toFixed(1)} km) menajam ke Steady ${rSteady}`
                   : `Lari stabil ${wkLrKm.toFixed(1)} km di zona Long Run ${rLong}, jaga irama napas`;
               return {
-                day, type: "long", tag: "Long Run", title: lrStyle,
+                day, type: "long", category: "Long Run", tag: "Long Run", title: lrStyle,
                 km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "10 mnt jalan cepat + mobilitas dinamis pinggul & engkel",
                 main: lrDetail,
@@ -5621,7 +5822,7 @@
               const addStrides = (w + eCursor) % 2 === 0;
               eCursor++;
               return {
-                day, type: "easy", tag: "Easy / Recovery",
+                day, type: "easy", category: "Easy", tag: addStrides ? "Easy + Strides" : "Recovery",
                 title: addStrides ? "Easy Run + 4×80m Strides" : "Recovery Aerobic Run",
                 km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "5 mnt mobilitas sendi + pemanasan dinamis",
@@ -5634,13 +5835,13 @@
             const wuKm = baseQKm >= 6 ? 1.5 : 1.0;
             const cdKm = baseQKm >= 6 ? 1.5 : 1.0;
             const targetMainKm = Math.max(2.0, +(baseQKm - wuKm - cdKm).toFixed(1));
-            const menuCode = isPreTaper && qCursor === 0 ? 6 : (w + qCursor * 2 + focusOffset);
+            const menuCode = isPreTaper && qCursor === 0 ? 7 : (w + qCursor * 2 + focusOffset);
             const pick = buildRaceQualityMenu(menuCode, targetMainKm);
             qCursor++;
             const mainKm = pick.mainKm;
             const qTotalKm = +(wuKm + mainKm + cdKm).toFixed(1);
             return {
-              day, type: "quality", tag: pick.tag, title: pick.t,
+              day, type: "quality", category: pick.category, tag: pick.tag, title: pick.t,
               km: qTotalKm, wuKm, mainKm, cdKm, hrText: pick.hr,
               wu: `${wuKm.toFixed(1)} km jog Z1–Z2 + drills (high knees, butt kicks) + 3×80m strides`,
               main: pick.m,
@@ -5656,15 +5857,16 @@
         const totalKm = finalSessions.reduce((a, b) => a + (b.km || 0), 0);
         const paceHint = isTaper
           ? `Hari Race: ${distLabel} target ${fmtHMS(targetSec)} (${fmtPace(targetPace)}/km)`
-          : `Est. Race ${fmtPace(wkRacePace)}/km • Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt} • Speed ${rSpeed}`;
+          : `Est. Race ${fmtPace(wkRacePace)}/km • Easy ${rEasy} • Tempo ${rTempo} • Threshold ${rThreshold} • VO₂ ${rInt} • Speed ${rSpeed}`;
         weeksData.push({ weekNum: w, phase, totalKm, paceHint, sessions: finalSessions });
 
         copyLines.push(`\nMinggu ${w} [${phase}] — ${totalKm.toFixed(1)} km (${paceHint})`);
         finalSessions.forEach((s) => {
+          const catName = getWorkoutCategoryMeta(s).name;
           if (s.type === "rest") {
-            copyLines.push(`  ${s.day}: ${s.title}`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title}`);
           } else if (s.type === "strength") {
-            copyLines.push(`  ${s.day}: ${s.title} (${s.metaText})`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.metaText})`);
             (s.exercises || []).forEach((ex, ei) => {
               copyLines.push(`     ${ei + 1}. ${ex.name} — ${ex.setsReps} | ${ex.load} | Rest ${ex.rest}`);
             });
@@ -5673,7 +5875,7 @@
             if (s.wuKm > 0) distParts.push(`WU ${s.wuKm.toFixed(1)}km`);
             distParts.push(`${s.type === "test" ? "Tes" : "Inti"} ${(s.mainKm ?? s.km).toFixed(1)}km`);
             if (s.cdKm > 0) distParts.push(`CD ${s.cdKm.toFixed(1)}km`);
-            copyLines.push(`  ${s.day}: ${s.title} (${s.km.toFixed(1)}km: ${distParts.join(" + ")}) | ${s.main}`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.km.toFixed(1)}km: ${distParts.join(" + ")}) | ${s.main}`);
           }
         });
       }
@@ -5790,11 +5992,12 @@
                   ? "Build VO2 Max"
                   : "Peak Spesifik 12 Menit";
 
-        const { wkRacePace: wkCooperPace, zones, pEasy, pSteady, pTempo, pInt, pSpeed: pFast } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
+        const { wkRacePace: wkCooperPace, zones, pEasy, pSteady, pTempo, pThreshold, pInt, pSpeed: pFast } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
         const rEasy = fmtZoneRange(zones.easy);
         const rLong = fmtZoneRange(zones.long);
         const rSteady = fmtZoneRange(zones.steady);
         const rTempo = fmtZoneRange(zones.tempo);
+        const rThreshold = fmtZoneRange(zones.threshold);
         const rInt = fmtZoneRange(zones.interval);
         const rSpeed = fmtZoneRange(zones.speed);
         const wkTargetMeters = isTaper
@@ -5812,14 +6015,14 @@
 
           finalSessions = [
             {
-              day: "Senin (H-6)", type: "easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper",
+              day: "Senin (H-6)", type: "easy", category: "Easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper",
               km: 3.5, wuKm: 0, mainKm: 3.5, cdKm: 0, hrText: hr.z2Str,
               wu: "5 mnt mobilitas pinggul & engkel",
               main: `3.5 km santai di pace ${fmtPace(pEasy)}/km untuk menjaga kelancaran otot tanpa kelelahan`,
               cd: "5 mnt jalan santai + peregangan ringan"
             },
             {
-              day: "Selasa (H-5)", type: "quality", tag: "Sharpener",
+              day: "Selasa (H-5)", type: "quality", category: "Tes Pace", tag: "Sharpener",
               title: `Taper Sharpener ${sharpReps}×400m (Pace Target Tes)`,
               km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str,
               wu: "1.5 km jog pelan Z1–Z2 + drills + 3×60m strides",
@@ -5827,27 +6030,27 @@
               cd: "1.0 km jog sangat santai Z1 + peregangan"
             },
             {
-              day: "Rabu (H-4)", type: "rest", title: "Istirahat Total / Pemulihan Otot & Tidur Berkualitas", km: 0
+              day: "Rabu (H-4)", type: "rest", category: "Rest", title: "Istirahat Total / Pemulihan Otot & Tidur Berkualitas", km: 0
             },
             {
-              day: "Kamis (H-3)", type: "easy", tag: "Shakeout", title: "Shakeout Ringan + 4×60m Strides",
+              day: "Kamis (H-3)", type: "easy", category: "Easy", tag: "Shakeout", title: "Shakeout Ringan + 4×60m Strides",
               km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str,
               wu: "5 mnt mobilitas dinamis ringan",
               main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah (rileks, tidak memaksakan napas)`,
               cd: "5 mnt peregangan ringan betis & hamstring"
             },
             {
-              day: "Jumat (H-2)", type: "rest", title: "Istirahat Total — Hidrasi Elektrolit, Nutrisi Karbohidrat & Tidur 8 Jam", km: 0
+              day: "Jumat (H-2)", type: "rest", category: "Rest", title: "Istirahat Total — Hidrasi Elektrolit, Nutrisi Karbohidrat & Tidur 8 Jam", km: 0
             },
             {
-              day: "Sabtu (H-1)", type: "easy", tag: "Pre-Test", title: "Pre-Test Activation (Aktivasi Ringan)",
+              day: "Sabtu (H-1)", type: "easy", category: "Easy", tag: "Pre-Test", title: "Pre-Test Activation (Aktivasi Ringan)",
               km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str,
               wu: "5 mnt jalan cepat + mobilitas engkel & pinggul",
               main: `2.0 km jog sangat pelan di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides ringan (opsional istirahat penuh bila kaki terasa berat)`,
               cd: "Peregangan ringan + siapkan sepatu & jam/stopwatch tes"
             },
             {
-              day: "Minggu (Hari H)", type: "test", tag: "HARI TES 12 MNT",
+              day: "Minggu (Hari H)", type: "test", category: "Hari Tes", tag: "HARI TES 12 MNT",
               title: `PELAKSANAAN TES 12 MENIT (Target ${targetMeters} m)`,
               km: testTotalKm, wuKm: 1.5, mainKm: testMainKm, cdKm: 1.0, hrText: `${hr.z5Str} (Maksimal Terkontrol)`,
               wu: "1.5 km jog pelan Z1–Z2 + drills ringan + 3×60m strides (selesai 8–10 mnt sebelum start tes)",
@@ -5875,14 +6078,14 @@
           const buildCooperQualityMenu = (menuIdx, targetMainKm) => {
             const adjTargetKm = Math.max(1.5, targetMainKm * clamp(0.92 + (diff.repMult - 1) * 0.35, 0.85, 1.18));
             const jogPace = pEasy + 25;
-            switch (menuIdx % 7) {
+            switch (menuIdx % 8) {
               case 0: {
                 const jogKm = restSec / jogPace;
                 const maxReps = isDeload ? 8 : clamp(Math.round(12 * diff.repMult), 8, 16);
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.4 + jogKm)), 5, maxReps);
                 const exactKm = +(reps * 0.4 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Cooper 400m", t: `Track Repeats ${reps}×400m (Pace 12 Mnt)`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "Cooper 400m", t: `Track Repeats ${reps}×400m (Interval VO₂max)`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×400m di zona Interval VO₂max ${rInt} (~${fmtHMS(zones.interval.fast * 0.4)}–${fmtHMS(zones.interval.slow * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)`
                 };
               }
@@ -5902,7 +6105,7 @@
                 const jogKm = blockRestSec / jogPace;
                 const exactKm = +(blocks * fastKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Broken 12 Mnt", t: `Simulasi Broken 12-Minute (${blocks}×${blockMin} Menit)`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Tes Pace", tag: "Broken 12 Mnt", t: `Simulasi Broken 12-Minute (${blocks}×${blockMin} Menit)`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${blocks}×${blockMin} mnt (total tepat 12 mnt kerja) di pace target minggu ${fmtPace(wkCooperPace)}/km (${fmtHMS(wkLap400)}/400m, istirahat jog ${blockRestSec} dtk antar blok)`
                 };
               }
@@ -5913,24 +6116,28 @@
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.8 + jogKm)), 3, maxReps);
                 const exactKm = +(reps * 0.8 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Cut-Down 800", t: `Cut-Down ${reps}×800m VO₂ Max`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "Cut-Down 800", t: `Cut-Down ${reps}×800m VO₂ Max`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog pemulihan ${rec800} dtk antar rep)`
                 };
               }
               case 3: {
-                const maxMin = isDeload ? 24 : clamp(Math.round(34 * diff.repMult), 22, 44);
-                const tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 14, maxMin);
-                const exactKm = +((tempoMin * 60) / pTempo).toFixed(1);
+                // Cruise THRESHOLD murni (88–92% vVO2max — lebih tajam daripada Tempo)
+                const blockMin = isDeload ? 4 : 5;
+                const jogKm = 75 / jogPace;
+                const workKm = (blockMin * 60) / pThreshold;
+                const maxBlocks = isDeload ? 3 : clamp(Math.round(5 * diff.repMult), 3, 6);
+                const blocks = clamp(Math.round((adjTargetKm + jogKm) / (workKm + jogKm)), 3, maxBlocks);
+                const exactKm = +(blocks * workKm + (blocks - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "Threshold", t: `Cruise Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
-                  m: `${tempoMin} mnt stabil di zona Tempo ${rTempo}`
+                  category: "Threshold", tag: "Cruise LT", t: `Cruise Threshold ${blocks}×${blockMin} Menit`, hr: hr.z4Str, mainKm: exactKm,
+                  m: `${blocks}×${blockMin} mnt stabil di zona Threshold ${rThreshold} (lebih cepat dari Tempo ${rTempo}, jeda jog santai 75 dtk antar blok)`
                 };
               }
               case 4: {
                 const sets = (!isDeload && adjTargetKm >= 4.2) ? 2 : 1;
                 const exactKm = sets > 1 ? 5.6 : 2.6;
                 return {
-                  tag: "Speed Ladder",
+                  category: "Speed", tag: "Speed Ladder",
                   t: sets > 1 ? "Speed Ladder 2 Set (200-400-600-400-200m)" : "Speed Ladder (200-400-600-400-200m)",
                   hr: hr.z5Str, mainKm: exactKm,
                   m: sets > 1
@@ -5939,13 +6146,23 @@
                 };
               }
               case 5: {
+                // Aerobic TEMPO berkelanjutan (83–87% vVO2max — lebih santai dari Threshold)
+                const maxMin = isDeload ? 24 : clamp(Math.round(36 * diff.repMult), 22, 44);
+                const tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 16, maxMin);
+                const exactKm = +((tempoMin * 60) / pTempo).toFixed(1);
+                return {
+                  category: "Tempo", tag: "Aerobic Tempo", t: `Steady Tempo Run ${tempoMin} Menit`, hr: `${hr.z3Str} → ${hr.z4Str}`, mainKm: exactKm,
+                  m: `${tempoMin} mnt berkelanjutan di zona Tempo ${rTempo} (lebih santai dari Threshold ${rThreshold} — bangun ketahanan aerobik cepat)`
+                };
+              }
+              case 6: {
                 // Protokol asli Billat 30-30s: 30 detik di 100% vVO2max + 30 detik float jog aktif
                 const repKm = (30 / pInt) + (30 / pEasy);
                 const maxReps = isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24);
                 const reps = clamp(Math.round(adjTargetKm / repKm), 10, maxReps);
                 const exactKm = +(reps * repKm).toFixed(1);
                 return {
-                  tag: "Billat 30-30", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "Billat 30-30s", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog ${rEasy})`
                 };
               }
@@ -5956,7 +6173,7 @@
                 const reps = clamp(Math.round((adjTargetKm + jogKm) / (1.0 + jogKm)), 3, maxReps);
                 const exactKm = +(reps * 1.0 + (reps - 1) * jogKm).toFixed(1);
                 return {
-                  tag: "1000m Repeats", t: `Interval ${reps}×1000m VO₂ Max Progresif`, hr: hr.z5Str, mainKm: exactKm,
+                  category: "Interval", tag: "1000m Repeats", t: `Interval ${reps}×1000m VO₂ Max Progresif`, hr: hr.z5Str, mainKm: exactKm,
                   m: `${reps}×1000m di zona VO₂max ${rInt} (lebih cepat dari estimasi 12 mnt minggu ini ${fmtPace(wkCooperPace)}/km, jog pemulihan ${rec1000} dtk antar rep)`
                 };
               }
@@ -5967,11 +6184,11 @@
           const sessions = slots.map((slot, dIdx) => {
             const day = dayNames[dIdx];
             if (slot === "rest") {
-              return { day, type: "rest", title: "Istirahat / Pemulihan Aktif", km: 0 };
+              return { day, type: "rest", category: "Rest", title: "Istirahat / Pemulihan Aktif", km: 0 };
             }
             if (slot === "long") {
               return {
-                day, type: "long", tag: "Long Run", title: "Aerobic Endurance Long Run",
+                day, type: "long", category: "Long Run", tag: "Long Run", title: "Aerobic Endurance Long Run",
                 km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "10 mnt mobilitas dinamis & jalan cepat",
                 main: `${wkLrKm.toFixed(1)} km stabil di zona Long Run ${rLong} (opsional 20% akhir Steady ${rSteady})`,
@@ -5981,7 +6198,7 @@
             if (slot === "easy") {
               const eKm = Math.max(3, +eShare.toFixed(1));
               return {
-                day, type: "easy", tag: "Easy / Recovery", title: "Easy Run + 4×60m Strides",
+                day, type: "easy", category: "Easy", tag: "Easy + Strides", title: "Easy Run + 4×60m Strides",
                 km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str,
                 wu: "5 mnt mobilitas pinggul & engkel",
                 main: `${eKm.toFixed(1)} km santai di zona Easy ${rEasy} + 4×60m strides cepat rileks`,
@@ -5999,7 +6216,7 @@
             const mainKm = pick.mainKm;
             const qTotalKm = +(wuKm + mainKm + cdKm).toFixed(1);
             return {
-              day, type: "quality", tag: pick.tag, title: pick.t,
+              day, type: "quality", category: pick.category, tag: pick.tag, title: pick.t,
               km: qTotalKm, wuKm, mainKm, cdKm, hrText: pick.hr,
               wu: `${wuKm.toFixed(1)} km jog Z1–Z2 + drills + 3×60m strides`,
               main: pick.m,
@@ -6015,15 +6232,16 @@
         const totalKm = finalSessions.reduce((a, b) => a + (b.km || 0), 0);
         const paceHint = isTaper
           ? `Hari Tes: ${targetMeters} m (${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m)`
-          : `~${wkTargetMeters} m (${fmtPace(wkCooperPace)}/km) • Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt} • Speed ${rSpeed}`;
+          : `~${wkTargetMeters} m (${fmtPace(wkCooperPace)}/km) • Easy ${rEasy} • Tempo ${rTempo} • Threshold ${rThreshold} • VO₂ ${rInt} • Speed ${rSpeed}`;
         weeksData.push({ weekNum: w, phase, totalKm, paceHint, sessions: finalSessions });
 
         copyLines.push(`\nMinggu ${w} [${phase}] — ${totalKm.toFixed(1)} km (${paceHint})`);
         finalSessions.forEach((s) => {
+          const catName = getWorkoutCategoryMeta(s).name;
           if (s.type === "rest") {
-            copyLines.push(`  ${s.day}: ${s.title}`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title}`);
           } else if (s.type === "strength") {
-            copyLines.push(`  ${s.day}: ${s.title} (${s.metaText})`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.metaText})`);
             (s.exercises || []).forEach((ex, ei) => {
               copyLines.push(`     ${ei + 1}. ${ex.name} — ${ex.setsReps} | ${ex.load} | Rest ${ex.rest}`);
             });
@@ -6032,7 +6250,7 @@
             if (s.wuKm > 0) distParts.push(`WU ${s.wuKm.toFixed(1)}km`);
             distParts.push(`${s.type === "test" ? "Tes" : "Inti"} ${(s.mainKm ?? s.km).toFixed(1)}km`);
             if (s.cdKm > 0) distParts.push(`CD ${s.cdKm.toFixed(1)}km`);
-            copyLines.push(`  ${s.day}: ${s.title} (${s.km.toFixed(1)}km: ${distParts.join(" + ")}) | ${s.main}`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.km.toFixed(1)}km: ${distParts.join(" + ")}) | ${s.main}`);
           }
         });
       }
@@ -6320,11 +6538,12 @@
                   ? (cooper ? "Build VO2 Max" : "Build / Peningkatan")
                   : (cooper ? "Peak Spesifik 12 Menit" : "Peak Spesifik");
 
-        const { wkRacePace, zones, pEasy, pTempo, pInt } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
+        const { wkRacePace, zones, pEasy, pTempo, pThreshold, pInt } = paceModel.getWeekPaces(trainProg, isTaper, weeks);
         const rEasy = fmtZoneRange(zones.easy);
         const rLong = fmtZoneRange(zones.long);
         const rSteady = fmtZoneRange(zones.steady);
         const rTempo = fmtZoneRange(zones.tempo);
+        const rThreshold = fmtZoneRange(zones.threshold);
         const rInt = fmtZoneRange(zones.interval);
         const rSpeed = fmtZoneRange(zones.speed);
 
@@ -6340,13 +6559,13 @@
             const testMainKm = +(targetMeters / 1000).toFixed(2);
             const testTotalKm = +(1.5 + testMainKm + 1.0).toFixed(1);
             finalSessions = [
-              { day: "Senin (H-6)", type: "easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper", km: 3.5, wuKm: 0, mainKm: 3.5, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul & engkel", main: `3.5 km santai di pace ${fmtPace(pEasy)}/km untuk menjaga kelancaran otot tanpa kelelahan`, cd: "5 mnt jalan santai + peregangan ringan" },
-              { day: "Selasa (H-5)", type: "quality", tag: "Sharpener", title: `Taper Sharpener ${sharpReps}×400m (Pace Target Tes)`, km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str, wu: "1.5 km jog pelan Z1–Z2 + drills + 3×60m strides", main: `${sharpReps}×400m tepat di pace target ${fmtPace(targetPace)}/km (${fmtHMS(targetLap400)} per 400m, jog santai 2 mnt penuh antar rep)`, cd: "1.0 km jog sangat santai Z1 + peregangan" },
-              { day: "Rabu (H-4)", type: "rest", title: "Istirahat Total / Pemulihan Otot & Tidur Berkualitas", km: 0 },
-              { day: "Kamis (H-3)", type: "easy", tag: "Shakeout", title: "Shakeout Ringan + 4×60m Strides", km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas dinamis ringan", main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah`, cd: "5 mnt peregangan ringan betis & hamstring" },
-              { day: "Jumat (H-2)", type: "rest", title: "Istirahat Total — Hidrasi Elektrolit, Nutrisi Karbohidrat & Tidur 8 Jam", km: 0 },
-              { day: "Sabtu (H-1)", type: "easy", tag: "Pre-Test", title: "Pre-Test Activation (Aktivasi Ringan)", km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str, wu: "5 mnt jalan cepat + mobilitas engkel & pinggul", main: `2.0 km jog sangat pelan di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides ringan`, cd: "Peregangan ringan + siapkan sepatu & jam/stopwatch tes" },
-              { day: "Minggu (Hari H)", type: "test", tag: "HARI TES 12 MNT", title: `PELAKSANAAN TES 12 MENIT (Target ${targetMeters} m)`, km: testTotalKm, wuKm: 1.5, mainKm: testMainKm, cdKm: 1.0, hrText: `${hr.z5Str} (Maksimal Terkontrol)`, wu: "1.5 km jog pelan Z1–Z2 + drills ringan + 3×60m strides (selesai 8–10 mnt sebelum start)", main: `Lari 12 Menit penuh target ${targetMeters} m (${targetLaps} putaran 400m • avg ${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m): Menit 0–3 start terkontrol di ${fmtPace(targetPace + 3)}/km, Menit 3–9 kunci ritme ${fmtPace(targetPace)}/km, Menit 9–12 dorong finis di ${fmtPace(targetPace - 5)}/km`, cd: "1.0 km jalan + jog sangat santai Z1 + peregangan menyeluruh" }
+              { day: "Senin (H-6)", type: "easy", category: "Easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper", km: 3.5, wuKm: 0, mainKm: 3.5, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul & engkel", main: `3.5 km santai di pace ${fmtPace(pEasy)}/km untuk menjaga kelancaran otot tanpa kelelahan`, cd: "5 mnt jalan santai + peregangan ringan" },
+              { day: "Selasa (H-5)", type: "quality", category: "Tes Pace", tag: "Sharpener", title: `Taper Sharpener ${sharpReps}×400m (Pace Target Tes)`, km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str, wu: "1.5 km jog pelan Z1–Z2 + drills + 3×60m strides", main: `${sharpReps}×400m tepat di pace target ${fmtPace(targetPace)}/km (${fmtHMS(targetLap400)} per 400m, jog santai 2 mnt penuh antar rep)`, cd: "1.0 km jog sangat santai Z1 + peregangan" },
+              { day: "Rabu (H-4)", type: "rest", category: "Rest", title: "Istirahat Total / Pemulihan Otot & Tidur Berkualitas", km: 0 },
+              { day: "Kamis (H-3)", type: "easy", category: "Easy", tag: "Shakeout", title: "Shakeout Ringan + 4×60m Strides", km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas dinamis ringan", main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah`, cd: "5 mnt peregangan ringan betis & hamstring" },
+              { day: "Jumat (H-2)", type: "rest", category: "Rest", title: "Istirahat Total — Hidrasi Elektrolit, Nutrisi Karbohidrat & Tidur 8 Jam", km: 0 },
+              { day: "Sabtu (H-1)", type: "easy", category: "Easy", tag: "Pre-Test", title: "Pre-Test Activation (Aktivasi Ringan)", km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str, wu: "5 mnt jalan cepat + mobilitas engkel & pinggul", main: `2.0 km jog sangat pelan di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides ringan`, cd: "Peregangan ringan + siapkan sepatu & jam/stopwatch tes" },
+              { day: "Minggu (Hari H)", type: "test", category: "Hari Tes", tag: "HARI TES 12 MNT", title: `PELAKSANAAN TES 12 MENIT (Target ${targetMeters} m)`, km: testTotalKm, wuKm: 1.5, mainKm: testMainKm, cdKm: 1.0, hrText: `${hr.z5Str} (Maksimal Terkontrol)`, wu: "1.5 km jog pelan Z1–Z2 + drills ringan + 3×60m strides (selesai 8–10 mnt sebelum start)", main: `Lari 12 Menit penuh target ${targetMeters} m (${targetLaps} putaran 400m • avg ${fmtPace(targetPace)}/km • ${fmtHMS(targetLap400)}/400m): Menit 0–3 start terkontrol di ${fmtPace(targetPace + 3)}/km, Menit 3–9 kunci ritme ${fmtPace(targetPace)}/km, Menit 9–12 dorong finis di ${fmtPace(targetPace - 5)}/km`, cd: "1.0 km jalan + jog sangat santai Z1 + peregangan menyeluruh" }
             ];
           } else {
             const targetDist = client.targetDist || 10;
@@ -6359,13 +6578,13 @@
             const raceMainKm = +targetDist.toFixed(1);
             const raceTotalKm = +(raceWuKm + raceMainKm + raceCdKm).toFixed(1);
             finalSessions = [
-              { day: "Senin (H-6)", type: "easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper", km: targetDist >= 21 ? 5.0 : 3.5, wuKm: 0, mainKm: targetDist >= 21 ? 5.0 : 3.5, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul, lutut & engkel", main: `${(targetDist >= 21 ? 5.0 : 3.5).toFixed(1)} km lari santai di pace ${fmtPace(pEasy)}/km untuk menjaga aliran darah`, cd: "5 mnt jalan santai + peregangan ringan" },
-              { day: "Selasa (H-5)", type: "quality", tag: "Sharpener", title: `Taper Sharpener ${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} (Aktivasi Race Pace)`, km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str, wu: "1.5 km jog santai Z1–Z2 + drills ringan + 3×60m strides", main: `${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} tepat di pace target ${fmtPace(targetPace)}/km (jog pemulihan 2 mnt penuh antar rep)`, cd: "1.0 km jog sangat pelan Z1 + peregangan" },
-              { day: "Rabu (H-4)", type: "rest", title: "Istirahat Total / Pemulihan Otot & Tidur Cukup", km: 0 },
-              { day: "Kamis (H-3)", type: "easy", tag: "Shakeout", title: "Easy Shakeout + 4×60m Strides", km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas dinamis ringan", main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah`, cd: "5 mnt jalan santai + peregangan betis & hamstring" },
-              { day: "Jumat (H-2)", type: "rest", title: "Istirahat Total — Fokus Carbo-Loading, Hidrasi & Tidur 8 Jam", km: 0 },
-              { day: "Sabtu (H-1)", type: "easy", tag: "Pre-Race", title: "Pre-Race Shakeout Ringan", km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str, wu: "5 mnt jalan cepat & mobilitas engkel", main: `2.0 km jog sangat santai di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides rileks`, cd: "Peregangan ringan + siapkan perlengkapan & nutrisi race" },
-              { day: "Minggu (Hari H)", type: "test", tag: "HARI RACE", title: `PELAKSANAAN RACE / UJI TARGET ${distLabel} (${fmtHMS(targetSec)})`, km: raceTotalKm, wuKm: raceWuKm, mainKm: raceMainKm, cdKm: raceCdKm, hrText: `${hr.z4Str} → ${hr.z5Str}`, wu: `${raceWuKm.toFixed(1)} km jog sangat ringan Z1 + mobilitas dinamis + 3×60m strides (selesai 10 mnt sebelum start)`, main: `Eksekusi ${distLabel} target ${fmtHMS(targetSec)} (avg ${fmtPace(targetPace)}/km): 30% awal terkontrol di ${fmtPace(targetPace + 4)}/km, 50% tengah kunci ritme ${fmtPace(targetPace)}/km, 20% akhir dorong finis di ${fmtPace(targetPace - 5)}/km`, cd: `${raceCdKm.toFixed(1)} km jalan/jog pemulihan + rehidrasi` }
+              { day: "Senin (H-6)", type: "easy", category: "Easy", tag: "Taper Easy", title: "Easy Shakeout Pembuka Taper", km: targetDist >= 21 ? 5.0 : 3.5, wuKm: 0, mainKm: targetDist >= 21 ? 5.0 : 3.5, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul, lutut & engkel", main: `${(targetDist >= 21 ? 5.0 : 3.5).toFixed(1)} km lari santai di pace ${fmtPace(pEasy)}/km untuk menjaga aliran darah`, cd: "5 mnt jalan santai + peregangan ringan" },
+              { day: "Selasa (H-5)", type: "quality", category: "Race Pace", tag: "Sharpener", title: `Taper Sharpener ${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} (Aktivasi Race Pace)`, km: +(1.5 + sharpMainKm + 1.0).toFixed(1), wuKm: 1.5, mainKm: sharpMainKm, cdKm: 1.0, hrText: hr.z4Str, wu: "1.5 km jog santai Z1–Z2 + drills ringan + 3×60m strides", main: `${sharpReps}×${sharpRepDist >= 1 ? "1000m" : "800m"} tepat di pace target ${fmtPace(targetPace)}/km (jog pemulihan 2 mnt penuh antar rep)`, cd: "1.0 km jog sangat pelan Z1 + peregangan" },
+              { day: "Rabu (H-4)", type: "rest", category: "Rest", title: "Istirahat Total / Pemulihan Otot & Tidur Cukup", km: 0 },
+              { day: "Kamis (H-3)", type: "easy", category: "Easy", tag: "Shakeout", title: "Easy Shakeout + 4×60m Strides", km: 3.0, wuKm: 0, mainKm: 3.0, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas dinamis ringan", main: `3.0 km sangat santai di pace ${fmtPace(pEasy + 6)}/km + 4×60m strides lincah`, cd: "5 mnt jalan santai + peregangan betis & hamstring" },
+              { day: "Jumat (H-2)", type: "rest", category: "Rest", title: "Istirahat Total — Fokus Carbo-Loading, Hidrasi & Tidur 8 Jam", km: 0 },
+              { day: "Sabtu (H-1)", type: "easy", category: "Easy", tag: "Pre-Race", title: "Pre-Race Shakeout Ringan", km: 2.0, wuKm: 0, mainKm: 2.0, cdKm: 0, hrText: hr.z1Str, wu: "5 mnt jalan cepat & mobilitas engkel", main: `2.0 km jog sangat santai di pace ${fmtPace(pEasy + 12)}/km + 2×50m strides rileks`, cd: "Peregangan ringan + siapkan perlengkapan & nutrisi race" },
+              { day: "Minggu (Hari H)", type: "test", category: "Hari Race", tag: "HARI RACE", title: `PELAKSANAAN RACE / UJI TARGET ${distLabel} (${fmtHMS(targetSec)})`, km: raceTotalKm, wuKm: raceWuKm, mainKm: raceMainKm, cdKm: raceCdKm, hrText: `${hr.z4Str} → ${hr.z5Str}`, wu: `${raceWuKm.toFixed(1)} km jog sangat ringan Z1 + mobilitas dinamis + 3×60m strides (selesai 10 mnt sebelum start)`, main: `Eksekusi ${distLabel} target ${fmtHMS(targetSec)} (avg ${fmtPace(targetPace)}/km): 30% awal terkontrol di ${fmtPace(targetPace + 4)}/km, 50% tengah kunci ritme ${fmtPace(targetPace)}/km, 20% akhir dorong finis di ${fmtPace(targetPace - 5)}/km`, cd: `${raceCdKm.toFixed(1)} km jalan/jog pemulihan + rehidrasi` }
             ];
           }
           if (client.strengthCount > 0) {
@@ -6388,11 +6607,11 @@
           const buildQuality = (menuIdx, targetMainKm) => {
             const adjTargetKm = Math.max(1.6, targetMainKm * clamp(0.92 + (diff.repMult - 1) * 0.35, 0.85, 1.18));
             if (cooper) {
-              switch (menuIdx % 7) {
+              switch (menuIdx % 8) {
                 case 0: {
                   const jogKm = restSec / jogPace;
                   const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.4 + jogKm)), 5, isDeload ? 8 : clamp(Math.round(12 * diff.repMult), 8, 16));
-                  return { tag: "Cooper 400m", t: `Track Repeats ${reps}×400m (Pace 12 Mnt)`, hr: hr.z5Str, mainKm: +(reps * 0.4 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×400m di zona Interval VO₂max ${rInt} (~${fmtHMS(zones.interval.fast * 0.4)}–${fmtHMS(zones.interval.slow * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)` };
+                  return { category: "Interval", tag: "Cooper 400m", t: `Track Repeats ${reps}×400m (Interval VO₂max)`, hr: hr.z5Str, mainKm: +(reps * 0.4 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×400m di zona Interval VO₂max ${rInt} (~${fmtHMS(zones.interval.fast * 0.4)}–${fmtHMS(zones.interval.slow * 0.4)}/400m, istirahat jog ${restSec} dtk antar rep)` };
                 }
                 case 1: {
                   let blocks = 3, blockMin = 4, blockRestSec = 120;
@@ -6400,64 +6619,83 @@
                   else if (trainProg < 0.45) { blocks = 4; blockMin = 3; blockRestSec = 90; }
                   else if (isPreTaper || (client.level === "mahir" && trainProg >= 0.72)) { blocks = 2; blockMin = 6; blockRestSec = 150; }
                   const exactKm = +(blocks * ((blockMin * 60) / wkRacePace) + (blocks - 1) * (blockRestSec / jogPace)).toFixed(1);
-                  return { tag: "Broken 12 Mnt", t: `Simulasi Broken 12-Minute (${blocks}×${blockMin} Menit)`, hr: hr.z5Str, mainKm: exactKm, m: `${blocks}×${blockMin} mnt (total tepat 12 mnt kerja) di pace target minggu ${fmtPace(wkRacePace)}/km (${fmtHMS(wkLap400)}/400m, istirahat jog ${blockRestSec} dtk antar blok)` };
+                  return { category: "Tes Pace", tag: "Broken 12 Mnt", t: `Simulasi Broken 12-Minute (${blocks}×${blockMin} Menit)`, hr: hr.z5Str, mainKm: exactKm, m: `${blocks}×${blockMin} mnt (total tepat 12 mnt kerja) di pace target minggu ${fmtPace(wkRacePace)}/km (${fmtHMS(wkLap400)}/400m, istirahat jog ${blockRestSec} dtk antar blok)` };
                 }
                 case 2: {
                   const rec800 = Math.max(75, restSec + 25);
                   const jogKm = rec800 / jogPace;
                   const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.8 + jogKm)), 3, isDeload ? 4 : clamp(Math.round(6 * diff.repMult), 4, 8));
-                  return { tag: "Cut-Down 800", t: `Cut-Down ${reps}×800m VO₂ Max`, hr: hr.z5Str, mainKm: +(reps * 0.8 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog pemulihan ${rec800} dtk antar rep)` };
+                  return { category: "Interval", tag: "Cut-Down 800", t: `Cut-Down ${reps}×800m VO₂ Max`, hr: hr.z5Str, mainKm: +(reps * 0.8 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×800m mulai ${fmtPace(zones.interval.slow)}/km menajam ke ${fmtPace(zones.interval.fast)}/km (jog pemulihan ${rec800} dtk antar rep)` };
                 }
                 case 3: {
-                  const tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 14, isDeload ? 24 : clamp(Math.round(34 * diff.repMult), 22, 44));
-                  return { tag: "Threshold", t: `Cruise Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: +((tempoMin * 60) / pTempo).toFixed(1), m: `${tempoMin} mnt stabil di zona Tempo ${rTempo}` };
+                  const blockMin = isDeload ? 4 : 5;
+                  const jogKm = 75 / jogPace;
+                  const workKm = (blockMin * 60) / pThreshold;
+                  const blocks = clamp(Math.round((adjTargetKm + jogKm) / (workKm + jogKm)), 3, isDeload ? 3 : clamp(Math.round(5 * diff.repMult), 3, 6));
+                  return { category: "Threshold", tag: "Cruise LT", t: `Cruise Threshold ${blocks}×${blockMin} Menit`, hr: hr.z4Str, mainKm: +(blocks * workKm + (blocks - 1) * jogKm).toFixed(1), m: `${blocks}×${blockMin} mnt stabil di zona Threshold ${rThreshold} (lebih cepat dari Tempo ${rTempo}, jeda jog 75 dtk antar blok)` };
                 }
                 case 4: {
                   const sets = (!isDeload && adjTargetKm >= 4.2) ? 2 : 1;
-                  return { tag: "Speed Ladder", t: sets > 1 ? "Speed Ladder 2 Set (200-400-600-400-200m)" : "Speed Ladder (200-400-600-400-200m)", hr: hr.z5Str, mainKm: sets > 1 ? 5.6 : 2.6, m: sets > 1 ? `2 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep, jog 400m antar set)` : `1 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep)` };
+                  return { category: "Speed", tag: "Speed Ladder", t: sets > 1 ? "Speed Ladder 2 Set (200-400-600-400-200m)" : "Speed Ladder (200-400-600-400-200m)", hr: hr.z5Str, mainKm: sets > 1 ? 5.6 : 2.6, m: sets > 1 ? `2 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep, jog 400m antar set)` : `1 set × (200m–400m–600m–400m–200m) di zona Speed/Rep ${rSpeed} (jog 200m antar rep)` };
                 }
                 case 5: {
+                  const tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 16, isDeload ? 24 : clamp(Math.round(36 * diff.repMult), 22, 44));
+                  return { category: "Tempo", tag: "Aerobic Tempo", t: `Steady Tempo Run ${tempoMin} Menit`, hr: `${hr.z3Str} → ${hr.z4Str}`, mainKm: +((tempoMin * 60) / pTempo).toFixed(1), m: `${tempoMin} mnt berkelanjutan di zona Tempo ${rTempo} (lebih santai dari Threshold ${rThreshold})` };
+                }
+                case 6: {
                   const repKm = (30 / pInt) + (30 / pEasy);
                   const reps = clamp(Math.round(adjTargetKm / repKm), 10, isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24));
-                  return { tag: "Billat 30-30", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: +(reps * repKm).toFixed(1), m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog ${rEasy})` };
+                  return { category: "Interval", tag: "Billat 30-30s", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: +(reps * repKm).toFixed(1), m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog ${rEasy})` };
                 }
                 default: {
                   const rec1000 = Math.max(90, restSec + 45);
                   const jogKm = rec1000 / jogPace;
                   const reps = clamp(Math.round((adjTargetKm + jogKm) / (1.0 + jogKm)), 3, isDeload ? 4 : clamp(Math.round(5.5 * diff.repMult), 4, 7));
-                  return { tag: "1000m Repeats", t: `Interval ${reps}×1000m VO₂ Max Progresif`, hr: hr.z5Str, mainKm: +(reps * 1.0 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×1000m di zona VO₂max ${rInt} (lebih cepat dari estimasi 12 mnt minggu ini ${fmtPace(wkRacePace)}/km, jog pemulihan ${rec1000} dtk antar rep)` };
+                  return { category: "Interval", tag: "1000m Repeats", t: `Interval ${reps}×1000m VO₂ Max Progresif`, hr: hr.z5Str, mainKm: +(reps * 1.0 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×1000m di zona VO₂max ${rInt} (lebih cepat dari estimasi 12 mnt minggu ini ${fmtPace(wkRacePace)}/km, jog pemulihan ${rec1000} dtk antar rep)` };
                 }
               }
             }
-            switch (menuIdx % 7) {
+            switch (menuIdx % 8) {
               case 0: {
                 const exactKm = +(4 * (240 / pInt) + 3 * (180 / jogPace)).toFixed(1);
-                return { tag: "Norwegian 4×4", t: "Norwegian 4×4 Menit", hr: hr.z5Str, mainKm: exactKm, m: `4×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan aktif 3 mnt antar rep — protokol asli Norwegian 4×4)` };
+                return { category: "Interval", tag: "Norwegian 4×4", t: "Norwegian 4×4 Menit (VO₂max)", hr: hr.z5Str, mainKm: exactKm, m: `4×4 mnt di zona Interval VO₂max ${rInt} (jog pemulihan aktif 3 mnt antar rep — protokol asli Norwegian 4×4)` };
               }
               case 1: {
-                let tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 12, isDeload ? 28 : clamp(Math.round(48 * diff.repMult), 30, 60));
+                let tempoMin = clamp(Math.round((adjTargetKm * pTempo) / 60), 16, isDeload ? 30 : clamp(Math.round(50 * diff.repMult), 32, 60));
                 if (tempoMin % 2 !== 0) tempoMin += 1;
-                return { tag: "Threshold", t: `Cut-Down Tempo ${tempoMin} Menit`, hr: hr.z4Str, mainKm: +((tempoMin * 60) / pTempo).toFixed(1), m: `${tempoMin} mnt tempo (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km)` };
+                return { category: "Tempo", tag: "Aerobic Tempo", t: `Cut-Down Tempo ${tempoMin} Menit`, hr: `${hr.z3Str} → ${hr.z4Str}`, mainKm: +((tempoMin * 60) / pTempo).toFixed(1), m: `${tempoMin} mnt di zona Tempo ${rTempo} (${tempoMin / 2} mnt awal ${fmtPace(zones.tempo.slow)}/km, ${tempoMin / 2} mnt akhir menajam ke ${fmtPace(zones.tempo.fast)}/km — di bawah Threshold)` };
               }
               case 2: {
-                let seq = "400m–800m–1200m–800m–400m", exactKm = 4.4, zoneText = `Interval VO₂max ${rInt}`;
-                if (adjTargetKm <= 3.8 || isDeload) { seq = "400m–600m–800m–600m–400m"; exactKm = 3.6; zoneText = `Speed/Rep ${rSpeed}`; }
+                let seq = "400m–800m–1200m–800m–400m", exactKm = 4.4, zoneText = `Interval VO₂max ${rInt}`, cat = "Interval";
+                if (adjTargetKm <= 3.8 || isDeload) { seq = "200m–400m–600m–400m–200m"; exactKm = 2.8; zoneText = `Speed/Rep ${rSpeed}`; cat = "Speed"; }
                 else if (adjTargetKm >= 6.0 && !isDeload) { seq = "400m–800m–1200m–1600m–1200m–800m–400m"; exactKm = 7.6; }
-                return { tag: "Piramida", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm, m: `Piramida ${seq} di zona ${zoneText} (istirahat jog 200m antar rep)` };
+                return { category: cat, tag: cat === "Speed" ? "Speed Piramida" : "Piramida VO₂", t: `Piramida Lintasan (${seq})`, hr: hr.z5Str, mainKm: exactKm, m: `Piramida ${seq} di zona ${zoneText} (istirahat jog 200m antar rep)` };
               }
               case 3: {
-                const blockKm = (120 / zones.tempo.fast) + (120 / zones.steady.slow);
-                const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, isDeload ? 5 : clamp(Math.round(8 * diff.repMult), 5, 10));
-                return { tag: "Lactate", t: `Over-Under Lactate Clearance (${blocks}×4 Menit)`, hr: hr.z4Str, mainKm: +(blocks * blockKm).toFixed(1), m: `${blocks} blok beruntun × (2 mnt Over ${fmtPace(zones.tempo.fast)}/km + 2 mnt Under ${fmtPace(zones.steady.slow)}/km tanpa berhenti — total ${blocks * 4} mnt)` };
+                const blockMin = isDeload ? 5 : (client.level === "pemula" ? 5 : 6);
+                const jogKm = 90 / jogPace;
+                const workKm = (blockMin * 60) / pThreshold;
+                const blocks = clamp(Math.round((adjTargetKm + jogKm) / (workKm + jogKm)), 3, isDeload ? 3 : clamp(Math.round(5 * diff.repMult), 3, 6));
+                return { category: "Threshold", tag: "Cruise LT", t: `Cruise Threshold ${blocks}×${blockMin} Menit`, hr: hr.z4Str, mainKm: +(blocks * workKm + (blocks - 1) * jogKm).toFixed(1), m: `${blocks}×${blockMin} mnt stabil di zona Threshold ${rThreshold} (lebih tajam dari Tempo ${rTempo}, jeda jog 90 dtk antar blok)` };
               }
               case 4: {
                 const exactKm = +(600 / pInt + 600 / pEasy).toFixed(1);
-                return { tag: "Fartlek", t: "Mona Fartlek 20 Menit (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm, m: `2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk cepat di ${rInt} — tiap segmen diselingi float jog durasi sama di ${rEasy} (total tepat 20 mnt)` };
+                return { category: "Fartlek", tag: "Mona Fartlek", t: "Mona Fartlek 20 Menit (90-60-30-15 dtk)", hr: hr.z4Str, mainKm: exactKm, m: `2×90 dtk, 4×60 dtk, 4×30 dtk, 4×15 dtk cepat di ${rInt} — tiap segmen diselingi float jog durasi sama di ${rEasy} (total tepat 20 mnt)` };
               }
               case 5: {
+                const blockKm = (120 / zones.threshold.fast) + (120 / zones.tempo.mid);
+                const blocks = clamp(Math.round(adjTargetKm / blockKm), 3, isDeload ? 5 : clamp(Math.round(8 * diff.repMult), 5, 10));
+                return { category: "Threshold", tag: "Over-Under LT", t: `Over-Under Lactate Threshold (${blocks}×4 Menit)`, hr: hr.z4Str, mainKm: +(blocks * blockKm).toFixed(1), m: `${blocks} blok beruntun × (2 mnt Over Threshold ${fmtPace(zones.threshold.fast)}/km + 2 mnt Under Tempo ${fmtPace(zones.tempo.mid)}/km tanpa berhenti — total ${blocks * 4} mnt)` };
+              }
+              case 6: {
+                if (w % 2 === 0) {
+                  const jogKm = 0.2;
+                  const reps = clamp(Math.round((adjTargetKm + jogKm) / (0.3 + jogKm)), 6, isDeload ? 8 : clamp(Math.round(12 * diff.repMult), 8, 14));
+                  return { category: "Speed", tag: "Repetition 300m", t: `Speed Repeats ${reps}×300m (Ekonomi Lari)`, hr: hr.z5Str, mainKm: +(reps * 0.3 + (reps - 1) * jogKm).toFixed(1), m: `${reps}×300m tajam di zona Speed/Rep ${rSpeed} (jog pemulihan penuh 200m antar rep)` };
+                }
                 const repKm = (30 / pInt) + (30 / pEasy);
                 const reps = clamp(Math.round(adjTargetKm / repKm), 10, isDeload ? 14 : clamp(Math.round(20 * diff.repMult), 14, 24));
-                return { tag: "VO2 Speed", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: +(reps * repKm).toFixed(1), m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog aktif ${rEasy})` };
+                return { category: "Interval", tag: "Billat 30-30s", t: `Billat 30-30s vVO₂max (${reps} Rep)`, hr: hr.z5Str, mainKm: +(reps * repKm).toFixed(1), m: `${reps}×(30 dtk cepat di Interval VO₂max ${rInt} + 30 dtk float jog aktif ${rEasy})` };
               }
               default: {
                 const targetDist = client.targetDist || 10;
@@ -6466,18 +6704,18 @@
                 const cappedWork = Math.min(adjTargetKm, maxWorkKm);
                 const blocks = clamp(Math.round(cappedWork / (targetDist <= 5.5 ? 1.2 : 2.2)), 2, 4);
                 const segKm = clamp(+((cappedWork - (blocks - 1) * jogKm) / blocks).toFixed(1), 1.0, Math.min(4.0, +(maxWorkKm / blocks).toFixed(1)));
-                return { tag: "Race Spec", t: `Simulasi Race Pace (${blocks}×${segKm.toFixed(1)} km)`, hr: hr.z4Str, mainKm: +(blocks * segKm + (blocks - 1) * jogKm).toFixed(1), m: `${blocks}×${segKm.toFixed(1)} km di pace target ${fmtPace(wkRacePace)}/km (jog pemulihan 2 mnt antar blok)` };
+                return { category: "Race Pace", tag: "Simulasi Race", t: `Simulasi Race Pace (${blocks}×${segKm.toFixed(1)} km)`, hr: hr.z4Str, mainKm: +(blocks * segKm + (blocks - 1) * jogKm).toFixed(1), m: `${blocks}×${segKm.toFixed(1)} km di pace target ${fmtPace(wkRacePace)}/km (jog pemulihan 2 mnt antar blok)` };
               }
             }
           };
 
-          const focusOffset = cooper ? 0 : (client.focus === "speed" ? 2 : client.focus === "threshold" ? 1 : client.focus === "endurance" ? 6 : 0);
+          const focusOffset = cooper ? 0 : (client.focus === "speed" ? 2 : client.focus === "threshold" ? 3 : client.focus === "endurance" ? 1 : 0);
           let qCursor = 0;
           let eCursor = 0;
 
           const sessions = slots.map((slot, dIdx) => {
             const day = dayNames[dIdx];
-            if (slot === "rest") return { day, type: "rest", title: "Istirahat Aktif / Mobilitas Ringan", km: 0 };
+            if (slot === "rest") return { day, type: "rest", category: "Rest", title: "Istirahat Aktif / Mobilitas Ringan", km: 0 };
             if (slot === "long") {
               const lrStyle = cooper ? "Aerobic Endurance Long Run" : (w % 3 === 0 ? "Fast-Finish Long Run" : w % 3 === 1 ? "Aerobic Steady Long Run" : "Negative-Split Long Run");
               const lrDetail = cooper
@@ -6487,22 +6725,22 @@
                   : w % 3 === 2
                     ? `Paruh 1 (${(wkLrKm / 2).toFixed(1)} km) Long Run santai ${fmtPace(zones.long.slow)}/km, Paruh 2 (${(wkLrKm / 2).toFixed(1)} km) menajam ke Steady ${rSteady}`
                     : `Lari stabil ${wkLrKm.toFixed(1)} km di zona Long Run ${rLong}, jaga irama napas`);
-              return { day, type: "long", tag: "Long Run", title: lrStyle, km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str, wu: "10 mnt jalan cepat + mobilitas dinamis pinggul & engkel", main: lrDetail, cd: "5 mnt jalan santai + peregangan betis, hamstring & quad" };
+              return { day, type: "long", category: "Long Run", tag: "Long Run", title: lrStyle, km: wkLrKm, wuKm: 0, mainKm: wkLrKm, cdKm: 0, hrText: hr.z2Str, wu: "10 mnt jalan cepat + mobilitas dinamis pinggul & engkel", main: lrDetail, cd: "5 mnt jalan santai + peregangan betis, hamstring & quad" };
             }
             if (slot === "easy") {
               const eKm = Math.max(3, +eShare.toFixed(1));
               const addStrides = cooper || (w + eCursor) % 2 === 0;
               eCursor++;
-              return { day, type: "easy", tag: "Easy / Recovery", title: addStrides ? "Easy Run + 4×60m Strides" : "Recovery Aerobic Run", km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul & engkel", main: `${eKm.toFixed(1)} km santai di zona Easy ${rEasy}${addStrides ? " + 4×60m strides lincah" : " fokus pemulihan otot"}`, cd: "5 mnt jalan santai + peregangan ringan" };
+              return { day, type: "easy", category: "Easy", tag: addStrides ? "Easy + Strides" : "Recovery", title: addStrides ? "Easy Run + 4×60m Strides" : "Recovery Aerobic Run", km: eKm, wuKm: 0, mainKm: eKm, cdKm: 0, hrText: hr.z2Str, wu: "5 mnt mobilitas pinggul & engkel", main: `${eKm.toFixed(1)} km santai di zona Easy ${rEasy}${addStrides ? " + 4×60m strides lincah" : " fokus pemulihan otot"}`, cd: "5 mnt jalan santai + peregangan ringan" };
             }
             const baseQKm = Math.max(3.5, +qShare.toFixed(1));
             const wuKm = baseQKm >= 5.5 ? 1.5 : 1.0;
             const cdKm = baseQKm >= 5.5 ? 1.5 : 1.0;
             const targetMainKm = Math.max(1.6, +(baseQKm - wuKm - cdKm).toFixed(1));
-            const menuCode = isPreTaper && qCursor === 0 ? (cooper ? 1 : 6) : (w + qCursor * 2 + focusOffset);
+            const menuCode = isPreTaper && qCursor === 0 ? (cooper ? 1 : 7) : (w + qCursor * 2 + focusOffset);
             const pick = buildQuality(menuCode, targetMainKm);
             qCursor++;
-            return { day, type: "quality", tag: pick.tag, title: pick.t, km: +(wuKm + pick.mainKm + cdKm).toFixed(1), wuKm, mainKm: pick.mainKm, cdKm, hrText: pick.hr, wu: `${wuKm.toFixed(1)} km jog Z1–Z2 + drills + 3×60m strides`, main: pick.m, cd: `${cdKm.toFixed(1)} km jog sangat pelan Z1 + peregangan` };
+            return { day, type: "quality", category: pick.category, tag: pick.tag, title: pick.t, km: +(wuKm + pick.mainKm + cdKm).toFixed(1), wuKm, mainKm: pick.mainKm, cdKm, hrText: pick.hr, wu: `${wuKm.toFixed(1)} km jog Z1–Z2 + drills + 3×60m strides`, main: pick.m, cd: `${cdKm.toFixed(1)} km jog sangat pelan Z1 + peregangan` };
           });
 
           finalSessions = injectStrengthSessions(sessions, client.strengthCount, {
@@ -6514,17 +6752,18 @@
         const wkTargetMeters = cooper ? (isTaper ? Math.max(600, client.cpTargetMeters || 2800) : Math.round(((720 / wkRacePace) * 1000) / 10) * 10) : 0;
         const paceHint = isTaper
           ? (cooper ? `Hari Tes: ${client.cpTargetMeters} m (${fmtPace(targetPace)}/km)` : `Hari Race: ${distLabel} target ${fmtHMS(targetSec)} (${fmtPace(targetPace)}/km)`)
-          : (cooper ? `~${wkTargetMeters} m (${fmtPace(wkRacePace)}/km) • Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt} • Speed ${rSpeed}` : `Est. Race ${fmtPace(wkRacePace)}/km • Easy ${rEasy} • Tempo ${rTempo} • VO₂ ${rInt} • Speed ${rSpeed}`);
+          : (cooper ? `~${wkTargetMeters} m (${fmtPace(wkRacePace)}/km) • Easy ${rEasy} • Tempo ${rTempo} • Threshold ${rThreshold} • VO₂ ${rInt} • Speed ${rSpeed}` : `Est. Race ${fmtPace(wkRacePace)}/km • Easy ${rEasy} • Tempo ${rTempo} • Threshold ${rThreshold} • VO₂ ${rInt} • Speed ${rSpeed}`);
         weeksData.push({ weekNum: w, phase, totalKm, paceHint, sessions: finalSessions });
 
         copyLines.push(`\nMinggu ${w} [${phase}] — ${totalKm.toFixed(1)} km (${paceHint})`);
         finalSessions.forEach((s) => {
-          if (s.type === "rest") copyLines.push(`  ${s.day}: ${s.title}`);
+          const catName = getWorkoutCategoryMeta(s).name;
+          if (s.type === "rest") copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title}`);
           else if (s.type === "strength") {
-            copyLines.push(`  ${s.day}: ${s.title} (${s.metaText})`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.metaText})`);
             (s.exercises || []).forEach((ex, ei) => copyLines.push(`     ${ei + 1}. ${ex.name} — ${ex.setsReps} | ${ex.load} | Rest ${ex.rest}`));
           } else {
-            copyLines.push(`  ${s.day}: ${s.title} (${s.km.toFixed(1)}km) | ${s.main}`);
+            copyLines.push(`  ${s.day} [Jenis: ${catName}]: ${s.title} (${s.km.toFixed(1)}km) | ${s.main}`);
           }
         });
       }
@@ -6628,8 +6867,9 @@
         $("coachPaceZonesMiniGrid").innerHTML = `
           <div class="px-2 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/25"><span class="text-emerald-300 font-sans font-bold">Easy:</span> <span class="text-white">${fmtZoneRange(zr.easy)}</span></div>
           <div class="px-2 py-1.5 rounded-lg bg-teal-500/10 border border-teal-400/25"><span class="text-teal-300 font-sans font-bold">Long:</span> <span class="text-white">${fmtZoneRange(zr.long)}</span></div>
-          <div class="px-2 py-1.5 rounded-lg bg-sky-500/10 border border-sky-400/25"><span class="text-sky-300 font-sans font-bold">Steady:</span> <span class="text-white">${fmtZoneRange(zr.steady)}</span></div>
-          <div class="px-2 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-400/25"><span class="text-cyan-300 font-sans font-bold">Tempo:</span> <span class="text-white">${fmtZoneRange(zr.tempo)}</span></div>
+          <div class="px-2 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-400/25"><span class="text-indigo-300 font-sans font-bold">Steady:</span> <span class="text-white">${fmtZoneRange(zr.steady)}</span></div>
+          <div class="px-2 py-1.5 rounded-lg bg-sky-500/10 border border-sky-400/30"><span class="text-sky-300 font-sans font-bold">Tempo:</span> <span class="text-white">${fmtZoneRange(zr.tempo)}</span></div>
+          <div class="px-2 py-1.5 rounded-lg bg-orange-500/10 border border-orange-400/30"><span class="text-orange-300 font-sans font-bold">Threshold:</span> <span class="text-white">${fmtZoneRange(zr.threshold)}</span></div>
           <div class="px-2 py-1.5 rounded-lg bg-amber-500/10 border border-amber-400/25"><span class="text-amber-300 font-sans font-bold">VO₂:</span> <span class="text-white">${fmtZoneRange(zr.interval)}</span></div>
           <div class="px-2 py-1.5 rounded-lg bg-rose-500/10 border border-rose-400/25"><span class="text-rose-300 font-sans font-bold">Speed:</span> <span class="text-white">${fmtZoneRange(zr.speed)}</span></div>
         `;
@@ -7058,7 +7298,7 @@
 
     const QUICK_ACCESS_META = {
       hr: { title: "Zona Detak Jantung (HR)", subtitle: "Atur umur & HR istirahat langsung dari Beranda." },
-      vo2: { title: "VO2 Max & Kalibrasi Latihan", subtitle: "Hitung VO2 Max & 6 zona pace langsung dari Beranda." },
+      vo2: { title: "VO2 Max & Kalibrasi Latihan", subtitle: "Hitung VO2 Max & 7 zona pace langsung dari Beranda." },
       training: { title: "Program Latihan", subtitle: "Susun & simpan program latihan langsung dari Beranda." },
       cooper: { title: "Program 12 Menit (Cooper)", subtitle: "Susun & simpan target tes 12 menit langsung dari Beranda." },
       coach: { title: "Mode Coach (Program Klien)", subtitle: "Susun, simpan & kirim program latihan untuk orang lain." },
@@ -7255,10 +7495,10 @@
         steps: [
           { h: "1. Pilih Metode Pengukuran", p: "Pilih 'Tes Cooper 12 Menit' untuk menghitung dari jarak lari maksimal 12 menit, atau pilih 'Input Manual dari Jam (Smartwatch)' untuk memasukkan angka VO2 Max langsung dari jam lari Anda (Garmin, Coros, Apple Watch, dll.)." },
           { h: "2. Masukkan Jarak (Meter) atau Nilai VO2 Max", p: "Pada Tes Cooper 12 Menit, ketik jarak tempuh Anda dalam meter (contoh: 2400 m = 100% vVO₂max 5:00/km). Pada metode Smartwatch, masukkan angka ml/kg/min yang tertera di jam." },
-          { h: "3. Atur Durasi Proyeksi & Cek 6 Zona Pace", p: "Tentukan durasi proyeksi (4–24 minggu) lalu pantau 6 zona pace otomatis: Easy (65–75%), Long Run (65–75%), Steady (80–85%), Tempo (85–90%), Interval VO₂max (95–100%), dan Repetition/Speed (105–115%)." },
+          { h: "3. Atur Durasi Proyeksi & Cek 7 Zona Pace", p: "Tentukan durasi proyeksi (4–24 minggu) lalu pantau 7 zona pace otomatis: Easy (65–75%), Long Run (65–75%), Steady (78–83%), Tempo (83–87%), Threshold (88–92%), Interval VO₂max (95–100%), dan Repetition/Speed (105–115%)." },
           { h: "4. Tersinkron Otomatis ke Program Latihan", p: "Seluruh zona pace ini langsung menjadi acuan Minggu 1 pada Program Latihan dan meningkat bertahap hingga Minggu Puncak sesuai target Anda." }
         ],
-        tip: "Lakukan ulang Tes Cooper 12 Menit atau perbarui angka Smartwatch tiap 4–6 minggu agar zona pace latihan selalu akurat mengikuti perkembangan kebugaran Anda."
+        tip: "Tempo (83–87%) lebih santai untuk durasi panjang, sedangkan Threshold (88–92%) lebih tajam untuk menaikkan ambang laktat. Perbarui VO2 Max tiap 4–6 minggu."
       },
       race: {
         title: "Panduan Program Latihan (Race & 12 Menit)",
@@ -8656,14 +8896,14 @@
 
     function buildSessionExecutionGuide(entry) {
       const { kind, weekNum, phase, session: s } = entry;
+      const catMeta = getWorkoutCategoryMeta(s);
       const titleLow = String(s.title || "").toLowerCase();
       const mainLow = String(s.main || "").toLowerCase();
       const tagLow = String(s.tag || "").toLowerCase();
 
       const subtitle = s.type === "strength"
-        ? `Minggu ${weekNum} (${phase}) • ${s.metaText}`
-        : `Minggu ${weekNum} (${phase}) • Total ${s.km.toFixed(1)} km • Target HR ${s.hrText}`;
-
+        ? `Jenis: ${catMeta.name} • Minggu ${weekNum} (${phase}) • ${s.metaText}`
+        : `Jenis: ${catMeta.name} • Minggu ${weekNum} (${phase}) • Total ${s.km.toFixed(1)} km • Target HR ${s.hrText}`;
       let wuSteps = [];
       let mainSteps = [];
       let cdSteps = [];
@@ -8848,16 +9088,16 @@
           tip = "Tips Taper: Sesi ini harus berakhir dengan perasaan 'masih bisa tambah 2 rep lagi'. Simpan tenaga terbaikmu untuk Hari H!";
         } else if (titleLow.includes("cut-down")) {
           mainSteps = [
-            { move: "tempo-steady", label: "Paruh Awal: Terkontrol", text: "Mulai paruh pertama dengan ritme terkontrol di pace awal menu—tahan godaan untuk langsung ngebut." },
-            { move: "race-kick", label: "Paruh Akhir: Menajam", text: "Di paruh kedua (atau repetisi akhir), tingkatkan cadence dan ayunan lengan secara halus hingga pace menajam." }
+            { move: "tempo-steady", label: "Paruh Awal: Tempo Terkontrol (83–87%)", text: "Mulai paruh pertama dengan ritme Tempo stabil di bawah ambang laktat—tahan godaan untuk langsung masuk pace Threshold." },
+            { move: "race-kick", label: "Paruh Akhir: Menajam ke Batas Atas Tempo", text: "Di paruh kedua, tingkatkan cadence dan ayunan lengan secara halus hingga menyentuh batas cepat zona Tempo." }
           ];
-          tip = "Tips Cut-Down: Fokus utama adalah mengakhiri sesi lebih cepat dan lebih kuat daripada saat memulainya.";
+          tip = "Tips Tempo: Pace Tempo terasa 'comfortably hard' dan lebih santai daripada Threshold agar Anda kuat mempertahankan durasi lebih lama.";
         } else if (titleLow.includes("over-under")) {
           mainSteps = [
-            { move: "over-under", label: "Pergantian Over ↔ Under", text: "Lakukan pergantian segmen 'Over' (sedikit lebih cepat) dan 'Under' (sedikit lebih lambat) secara BERKELANJUTAN tanpa berhenti." },
-            { move: "tempo-steady", label: "Olah Laktat Saat Bergerak", text: "Saat fase Under (2 mnt), jangan jatuh ke jog pelan—tetap lari mantap sambil merilekskan napas agar tubuh belajar mengolah laktat." }
+            { move: "over-under", label: "Pergantian Over (Threshold) ↔ Under (Tempo)", text: "Lakukan pergantian segmen 'Over' di pace Threshold (88–92%) dan 'Under' di pace Tempo (83–87%) secara BERKELANJUTAN tanpa berhenti." },
+            { move: "tempo-steady", label: "Olah Laktat Saat Bergerak", text: "Saat fase Under (Tempo), jangan jatuh ke jog pelan—tetap lari mantap sambil merilekskan napas agar tubuh belajar mengolah laktat." }
           ];
-          tip = "Tips Over-Under: Gunakan auto-lap/timer 2 menit pada jam lari agar pergantian pace tepat waktu.";
+          tip = "Tips Over-Under Threshold: Gunakan auto-lap/timer 2 menit pada jam lari agar pergantian pace Threshold ↔ Tempo tepat waktu.";
         } else if (titleLow.includes("mona") || titleLow.includes("fartlek") || titleLow.includes("billat")) {
           mainSteps = [
             { move: "fartlek-wave", label: "Segmen Cepat ↔ Float Jog", text: "Jalankan pergantian segmen cepat dan segmen jeda secara mengalir tanpa berhenti total sesuai durasi pada kartu menu." },
@@ -8871,12 +9111,18 @@
             }
           ];
           tip = "Tips Fartlek/Billat: Tetap bergerak aktif (float jog) selama jeda agar konsumsi oksigen bertahan tinggi di zona VO2 Max.";
-        } else if (titleLow.includes("cruise") || tagLow.includes("threshold")) {
+        } else if (catMeta.name === "Threshold" || titleLow.includes("threshold") || titleLow.includes("cruise") || tagLow.includes("lt")) {
           mainSteps = [
-            { move: "tempo-steady", label: "Tempo Stabil (Comfortably Hard)", text: `Lari berkelanjutan pada usaha mantap menantang (masih bisa mengucap 3–4 kata pendek) dengan HR stabil di ${s.hrText}.` },
-            { move: "race-cruise", label: "Tahan Pace & Napas Teratur", text: "Jaga pace rata dari menit pertama hingga akhir dengan pernapasan ritmis dan bahu rileks." }
+            { move: "tempo-steady", label: "Threshold Tajam (88–92% vVO₂max)", text: `Lari mantap di ambang laktat (lebih cepat daripada Tempo, hanya sanggup mengucap 2–3 kata pendek) dengan HR stabil di ${s.hrText}.` },
+            { move: "interval-recovery", label: "Jeda Jog Singkat Antar Blok", text: "Manfaatkan jeda jog santai antar blok agar kualitas pace Threshold tetap rata hingga blok terakhir." }
           ];
-          tip = "Tips Tempo/Threshold: Tempo yang tepat membuatmu selesai dengan rasa lelah yang puas, bukan terkapar kehabisan napas.";
+          tip = "Tips Threshold: Threshold lebih cepat dari Tempo namun tidak seberat Interval VO₂max—fokus menjaga pace stabil tanpa kehabisan napas dini.";
+        } else if (catMeta.name === "Tempo" || titleLow.includes("tempo")) {
+          mainSteps = [
+            { move: "tempo-steady", label: "Tempo Stabil (83–87% vVO₂max)", text: `Lari berkelanjutan pada ritme aerobik cepat terkontrol (lebih santai dari Threshold, masih bisa mengucap 4–5 kata pendek) dengan HR ${s.hrText}.` },
+            { move: "race-cruise", label: "Jaga Ritme & Napas Teratur", text: "Pertahankan cadence stabil dari menit pertama hingga akhir agar daya tahan aerobik cepat meningkat optimal." }
+          ];
+          tip = "Tips Tempo: Tempo yang tepat membuatmu selesai dengan rasa lelah yang terukur, bukan terkapar seperti habis sprint.";
         } else if (s.type === "quality") {
           mainSteps = [
             { move: "interval-fast", label: "Fase Repetisi Cepat", text: `Jalankan tiap repetisi interval konsisten di pace target (HR ${s.hrText}) dengan postur sedikit condong dari engkel—jangan terlalu kencang di 2 rep awal.` },
