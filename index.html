@@ -1273,17 +1273,21 @@
           <!-- Form Login Reguler -->
           <form id="loginForm" class="space-y-3.5">
             <div>
-              <label for="loginEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Akun</label>
-              <input id="loginEmail" name="email" type="email" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <label for="loginEmail" class="block text-xs font-semibold text-slate-300 mb-1">Username atau Email</label>
+              <input id="loginEmail" name="username" type="text" autocomplete="username" required placeholder="username atau nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
             </div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="loginPass" class="block text-xs font-semibold text-slate-300">Kata Sandi</label>
-                <button type="button" id="btnShowForgot" class="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lupa kata sandi?</button>
-              </div>
+              <label for="loginPass" class="block text-xs font-semibold text-slate-300 mb-1">Kata Sandi</label>
               <div class="relative">
                 <input id="loginPass" name="password" type="password" required placeholder="Masukkan kata sandi" class="hud-input w-full rounded-xl pl-3.5 pr-16 py-2.5 text-sm" />
                 <button type="button" id="btnToggleLoginPass" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[10.5px] font-semibold text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">Lihat</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-2.5">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300 hover:text-white select-none">
+                  <input id="chkRememberMe" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded" />
+                  <span>Ingat saya</span>
+                </label>
+                <button type="button" id="btnShowForgot" class="text-[11.5px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2">Lupa kata sandi?</button>
               </div>
             </div>
             <div id="loginErrorBox" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-[11px] text-rose-200 leading-relaxed"></div>
@@ -1298,8 +1302,8 @@
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">Masukkan email akun terdaftar Anda. Tautan reset kata sandi akan dikirim ke kotak masuk atau folder spam.</p>
             <div>
-              <label for="forgotEmail" class="block text-xs font-semibold text-slate-300 mb-1">Email Terdaftar</label>
-              <input id="forgotEmail" type="email" required placeholder="nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              <label for="forgotEmail" class="block text-xs font-semibold text-slate-300 mb-1">Username atau Email Terdaftar</label>
+              <input id="forgotEmail" type="text" required placeholder="username atau nama@email.com" class="hud-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
             </div>
             <button type="submit" id="btnForgotSubmit" class="btn-gold w-full py-2.5 rounded-xl text-xs">Kirim Tautan Reset Sandi</button>
           </form>
@@ -2787,9 +2791,26 @@
           <button type="button" id="btnSettingsExportIcs" class="btn-ghost py-2 px-3 rounded-xl text-[11px] font-bold text-amber-200 border-amber-400/30">+ Kalender HP (.ics)</button>
         </div>
 
-        <p class="text-[10.5px] text-slate-400 leading-relaxed px-1">
-          Tips HP: Untuk notifikasi luar aplikasi yang paling stabil di Android/iPhone meski browser tertutup, aktifkan <strong>Notifikasi Langsung di HP</strong>, pasang PaceCraft ke Layar Utama (PWA), atau ekspor jadwal ke <strong>Kalender HP (.ics)</strong>.
-        </p>
+        <!-- Status Jadwal Background & Setup Service Worker (sw.js) -->
+        <div class="rounded-xl bg-slate-950/65 border border-cyan-400/20 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-cyan-200">Status Jadwal Tanpa Buka Aplikasi</span>
+            <span id="bgNotifModeBadge" class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono-num text-slate-300">Menyiapkan...</span>
+          </div>
+          <p id="bgNotifStatusText" class="text-[10.5px] text-slate-400 leading-relaxed">
+            Aktifkan <strong>Notifikasi Langsung di HP</strong> dan atur jamnya. Sistem otomatis menjadwalkan pemicu latar belakang (Service Worker / OS Trigger) dan menyinkronkan ke jam tepat di HP.
+          </p>
+          <details class="pro-edit-details pt-1 border-t border-white/5">
+            <summary class="cursor-pointer flex items-center justify-between text-[10.5px] font-semibold text-amber-200/90 hover:text-amber-200 select-none">
+              <span>Unduh File Background Service Worker (sw.js) untuk Hosting HTTPS</span>
+              <span class="pro-chev text-[9px] transition-transform">▼</span>
+            </summary>
+            <div class="pt-2 space-y-2 text-[10.5px] text-slate-400 leading-relaxed">
+              <p>Letakkan file <code class="text-cyan-300">sw.js</code> di folder yang sama dengan <code class="text-cyan-300">index.html</code> pada hosting HTTPS Anda agar notifikasi latar belakang &amp; Web Push tetap aktif meski aplikasi ditutup penuh. Untuk jaminan 100% berbunyi tepat pukul yang dipilih di iPhone &amp; Android tanpa buka browser, gunakan juga tombol <strong>+ Kalender HP (.ics)</strong> di atas.</p>
+              <button type="button" id="btnDownloadSwJs" class="btn-ghost px-3 py-1.5 rounded-lg text-[11px] font-bold text-cyan-200 border-cyan-400/35">Unduh sw.js (Siap Pakai)</button>
+            </div>
+          </details>
+        </div>
       </div>
 
       <!-- Bagian 2: Akun & Sinkronisasi -->
@@ -3302,12 +3323,14 @@
       signOut,
       onAuthStateChanged,
       setPersistence,
-      browserLocalPersistence
+      browserLocalPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       setDoc,
       updateDoc,
       collection,
@@ -4532,6 +4555,55 @@
       }
       const localFound = memoryRequests.find((r) => String(r.email || "").toLowerCase() === cleanEmail);
       return localFound?.name ? String(localFound.name).trim() : "";
+    }
+
+    async function resolveLoginIdentifierToEmail(rawInput) {
+      const clean = String(rawInput || "").trim();
+      if (!clean) return "";
+      if (clean.includes("@")) return clean.toLowerCase();
+
+      const needle = clean.toLowerCase().replace(/^@/, "");
+      const needleCompact = needle.replace(/\s+/g, "");
+      const isMatch = (rec) => {
+        if (!rec || !rec.email) return false;
+        const uname = String(rec.username || "").trim().toLowerCase().replace(/^@/, "");
+        const nm = String(rec.name || "").trim().toLowerCase();
+        const nmCompact = nm.replace(/\s+/g, "");
+        const emailPrefix = String(rec.email || "").trim().toLowerCase().split("@")[0];
+        return (
+          (uname && (uname === needle || uname === needleCompact)) ||
+          (nm && (nm === needle || nmCompact === needleCompact)) ||
+          (emailPrefix && emailPrefix === needle)
+        );
+      };
+
+      // 1. Cek cache lokal memoryRequests
+      const localMatch = memoryRequests.find(isMatch);
+      if (localMatch?.email) return String(localMatch.email).trim().toLowerCase();
+
+      // 2. Cek koleksi Firestore registration_requests
+      if (firebaseReady && db) {
+        try {
+          const snap = await getDocs(collection(db, "artifacts", APP_ID, "public", "data", "registration_requests"));
+          let foundEmail = "";
+          snap.forEach((docSnap) => {
+            if (foundEmail) return;
+            const d = docSnap.data();
+            if (isMatch(d)) foundEmail = String(d.email).trim().toLowerCase();
+          });
+          if (foundEmail) return foundEmail;
+        } catch (_) {}
+      }
+
+      // 3. Cek lokal session / remembered email prefix jika cocok
+      try {
+        const lastSess = readLocalSession();
+        if (lastSess?.email && String(lastSess.email).toLowerCase().split("@")[0] === needle) {
+          return String(lastSess.email).toLowerCase();
+        }
+      } catch (_) {}
+
+      return "";
     }
 
     function getTimeGreeting() {
@@ -8735,7 +8807,12 @@
         } catch (_) {}
         if (!sentDevice) {
           try {
-            new Notification(title, opts);
+            const n = new Notification(title, opts);
+            n.onclick = () => {
+              try { window.focus(); } catch (_) {}
+              openTodayTrainingSchedule();
+              n.close();
+            };
             sentDevice = true;
           } catch (_) {}
         }
@@ -8749,6 +8826,284 @@
         }
       }
       return sentDevice || allowInApp;
+    }
+
+    let exactNotifTimeout = null;
+    let swRegCache = null;
+
+    function computeNextReminderTimestamp(timeStr) {
+      const [hhRaw, mmRaw] = String(timeStr || "06:00").split(":").map((n) => parseInt(n, 10));
+      const hh = Number.isFinite(hhRaw) ? clamp(hhRaw, 0, 23) : 6;
+      const mm = Number.isFinite(mmRaw) ? clamp(mmRaw, 0, 59) : 0;
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+      if (target.getTime() <= now.getTime() + 1000) {
+        target.setDate(target.getDate() + 1);
+      }
+      return target.getTime();
+    }
+
+    function buildTodayNotifPayload() {
+      const info = getTodayWorkoutInfo();
+      const first = info.sessions[0]?.session;
+      const title = first
+        ? `PaceCraft — Jadwal ${info.todayName}: ${first.title}`
+        : `PaceCraft — Pengingat Latihan ${info.todayName}`;
+      const body = first
+        ? (first.type === "rest"
+          ? "Hari ini jadwal Istirahat & Pemulihan. Jaga hidrasi & tidur cukup!"
+          : first.type === "strength"
+            ? `${first.metaText}. Buka PaceCraft untuk panduan animasi 2D.`
+            : `Target ${Number(first.km || 0).toFixed(1)} km (${getWorkoutCategoryMeta(first).name}) • HR ${first.hrText}. ${first.main}`)
+        : "Waktunya latihan lari! Buka PaceCraft untuk melihat sesi hari ini.";
+      return { title, body: body.slice(0, 180) };
+    }
+
+    async function registerPaceCraftSW() {
+      if (swRegCache) return swRegCache;
+      if (!("serviceWorker" in navigator)) return null;
+      const isSecureOrigin = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!isSecureOrigin) return null;
+      try {
+        swRegCache = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        return swRegCache;
+      } catch (_) {
+        try {
+          const existing = await navigator.serviceWorker.getRegistration();
+          if (existing) {
+            swRegCache = existing;
+            return swRegCache;
+          }
+        } catch (__) {}
+        return null;
+      }
+    }
+
+    async function syncBackgroundNotificationSchedule() {
+      const rem = appState.profile?.reminder || { enabled: false, inApp: true, sound: true, time: "06:00", lastNotifiedDate: "" };
+      const timeStr = rem.time || "06:00";
+      const nextTs = computeNextReminderTimestamp(timeStr);
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Makassar"; } catch (_) { return "Asia/Makassar"; } })();
+      rem.timezone = tz;
+      rem.nextScheduledIso = new Date(nextTs).toISOString();
+
+      const badge = $("bgNotifModeBadge");
+      const statusTxt = $("bgNotifStatusText");
+
+      // 1. Jadwalkan timer presisi tepat detik saat aplikasi terbuka / di tab latar belakang
+      if (exactNotifTimeout) {
+        clearTimeout(exactNotifTimeout);
+        exactNotifTimeout = null;
+      }
+      if (rem.enabled || rem.inApp) {
+        const delayMs = Math.max(1000, nextTs - Date.now());
+        if (delayMs <= 24 * 60 * 60 * 1000) {
+          exactNotifTimeout = setTimeout(() => {
+            checkDailyWorkoutNotification();
+            syncBackgroundNotificationSchedule();
+          }, delayMs + 250);
+        }
+      }
+
+      // Simpan konfigurasi ke localStorage + Cache API agar Service Worker dapat membacanya meski app ditutup
+      const payload = {
+        enabled: !!rem.enabled,
+        time: timeStr,
+        nextTs,
+        timezone: tz,
+        ...buildTodayNotifPayload()
+      };
+      try { localStorage.setItem("pacecraft_bg_notif_v1", JSON.stringify(payload)); } catch (_) {}
+      try {
+        if ("caches" in window) {
+          const cache = await caches.open("pacecraft-notif-store");
+          await cache.put("/__pacecraft_notif_cfg__", new Response(JSON.stringify(payload), {
+            headers: { "Content-Type": "application/json" }
+          }));
+        }
+      } catch (_) {}
+
+      if (!rem.enabled) {
+        if (badge) {
+          badge.textContent = "Nonaktif";
+          badge.className = "px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono-num text-slate-400";
+        }
+        if (statusTxt) {
+          statusTxt.innerHTML = `Aktifkan <strong>Notifikasi Langsung di HP</strong> untuk menjadwalkan pengingat otomatis pukul <strong>${escapeHtml(timeStr)}</strong>.`;
+        }
+        return;
+      }
+
+      // 2. Daftarkan Service Worker + OS TimestampTrigger / Periodic Background Sync
+      const reg = await registerPaceCraftSW();
+      let modeLabel = "Timer Aktif";
+      let modeDesc = `Terjadwal pukul <strong>${escapeHtml(timeStr)}</strong>. Untuk memunculkan notifikasi meski browser ditutup penuh di HP, pasang <strong>sw.js</strong> di hosting HTTPS atau tekan <strong>+ Kalender HP (.ics)</strong>.`;
+
+      if (reg && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        // Kirim jadwal langsung ke Service Worker aktif
+        try {
+          const sw = reg.active || reg.waiting || reg.installing;
+          if (sw) sw.postMessage({ type: "SCHEDULE_DAILY_REMINDER", payload });
+        } catch (_) {}
+
+        // A. Cek OS Notification Trigger (TimestampTrigger) — menembak notif tepat jamnya walau browser tertutup penuh!
+        if (typeof window.TimestampTrigger !== "undefined") {
+          try {
+            const notifIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='6' y='6' width='108' height='108' rx='26' fill='%23071122' stroke='%2322d3ee' stroke-width='6'/%3E%3Cpath d='M38 94 L50 32 L77 32 C92 32 98 42 95 55 C92 68 81 74 66 74 L54 74 L50 94 Z' fill='%230f1f3a' stroke='%23fbbf24' stroke-width='4'/%3E%3C/svg%3E";
+            await reg.showNotification(payload.title, {
+              body: payload.body,
+              icon: notifIcon,
+              badge: notifIcon,
+              tag: "pacecraft-scheduled-daily",
+              vibrate: [180, 80, 180],
+              showTrigger: new window.TimestampTrigger(nextTs)
+            });
+            modeLabel = "OS Trigger Aktif ✓";
+            modeDesc = `Notifikasi terjadwal langsung di sistem HP untuk pukul <strong>${escapeHtml(timeStr)}</strong> — tetap muncul meski aplikasi ditutup!`;
+          } catch (_) {}
+        }
+
+        // B. Daftarkan Periodic Background Sync (Android Chrome / PWA)
+        if (modeLabel === "Timer Aktif" && "periodicSync" in reg) {
+          try {
+            const permStatus = await navigator.permissions?.query?.({ name: "periodic-background-sync" });
+            if (!permStatus || permStatus.state === "granted") {
+              await reg.periodicSync.register("pacecraft-daily-reminder", { minInterval: 60 * 60 * 1000 });
+              modeLabel = "SW Background ✓";
+              modeDesc = `Service Worker latar belakang aktif untuk jadwal pukul <strong>${escapeHtml(timeStr)}</strong> (${escapeHtml(tz)}).`;
+            }
+          } catch (_) {}
+        }
+
+        if (modeLabel === "Timer Aktif") {
+          modeLabel = "SW Siap ✓";
+          modeDesc = `Service Worker aktif untuk pukul <strong>${escapeHtml(timeStr)}</strong>. Tambahkan ke <strong>Kalender HP (.ics)</strong> untuk alarm tepat jamnya saat browser ditutup total.`;
+        }
+      }
+
+      if (badge) {
+        badge.textContent = modeLabel;
+        badge.className = modeLabel.includes("✓")
+          ? "px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono-num text-emerald-300"
+          : "px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-[10px] font-mono-num text-amber-200";
+      }
+      if (statusTxt) statusTxt.innerHTML = modeDesc;
+    }
+
+    function downloadPaceCraftServiceWorker() {
+      const swCode = `/* PaceCraft Background Notification Service Worker (sw.js)
+ * Letakkan file ini di folder yang sama dengan index.html (hosting HTTPS).
+ */
+const STORE_NAME = "pacecraft-notif-store";
+const CFG_URL = "/__pacecraft_notif_cfg__";
+let bgTimer = null;
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => {
+  e.waitUntil(self.clients.claim());
+});
+
+async function readSavedConfig() {
+  try {
+    const cache = await caches.open(STORE_NAME);
+    const res = await cache.match(CFG_URL);
+    if (!res) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+async function fireNotification(cfg) {
+  if (!cfg || !cfg.enabled) return;
+  const title = cfg.title || "PaceCraft — Pengingat Latihan Hari Ini";
+  const body = cfg.body || "Waktunya latihan sesuai jadwal Anda di PaceCraft!";
+  await self.registration.showNotification(title, {
+    body,
+    tag: "pacecraft-today-workout",
+    renotify: true,
+    vibrate: [180, 80, 180],
+    data: { url: "./#training" }
+  });
+}
+
+function scheduleInWorker(cfg) {
+  if (bgTimer) { clearTimeout(bgTimer); bgTimer = null; }
+  if (!cfg || !cfg.enabled || !cfg.nextTs) return;
+  const delay = Math.max(1000, cfg.nextTs - Date.now());
+  if (delay <= 24 * 60 * 60 * 1000) {
+    bgTimer = setTimeout(async () => {
+      await fireNotification(cfg);
+      cfg.nextTs += 24 * 60 * 60 * 1000;
+      scheduleInWorker(cfg);
+    }, delay);
+  }
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SCHEDULE_DAILY_REMINDER") {
+    scheduleInWorker(event.data.payload);
+  }
+});
+
+// Periodic Background Sync (Android Chrome / PWA)
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag === "pacecraft-daily-reminder") {
+    event.waitUntil((async () => {
+      const cfg = await readSavedConfig();
+      if (!cfg || !cfg.enabled) return;
+      const [hh, mm] = String(cfg.time || "06:00").split(":").map(Number);
+      const now = new Date();
+      if (now.getHours() * 60 + now.getMinutes() >= (hh || 6) * 60 + (mm || 0)) {
+        await fireNotification(cfg);
+      }
+    })());
+  }
+});
+
+// Web Push (Firebase Cloud Messaging / Server Cron Push saat app tertutup penuh)
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "PaceCraft — Jadwal Latihan", {
+      body: data.body || "Waktunya latihan lari sesuai target pace Anda!",
+      tag: "pacecraft-push-workout",
+      renotify: true,
+      vibrate: [180, 80, 180],
+      data: { url: data.url || "./#training" }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./#training";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) {
+          client.postMessage({ type: "OPEN_TRAINING_SCHEDULE" });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+`;
+      const blob = new Blob([swCode], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sw.js";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("File sw.js berhasil diunduh! Upload sejajar dengan index.html di hosting HTTPS Anda.", "success");
     }
 
     function checkDailyWorkoutNotification() {
@@ -8772,7 +9127,8 @@
     function startDailyNotificationWatcher() {
       if (dailyNotifInterval) clearInterval(dailyNotifInterval);
       checkDailyWorkoutNotification();
-      dailyNotifInterval = setInterval(checkDailyWorkoutNotification, 30000);
+      syncBackgroundNotificationSchedule();
+      dailyNotifInterval = setInterval(checkDailyWorkoutNotification, 20000);
     }
 
     function exportCurrentWeekToIcs() {
@@ -8818,9 +9174,14 @@
           `SUMMARY:PaceCraft [${cat}] ${String(s.title || "").replace(/[\r\n,;]/g, " ")}`,
           `DESCRIPTION:${desc.replace(/\r?\n/g, "\\n").replace(/[,;]/g, " ")}`,
           "BEGIN:VALARM",
+          "TRIGGER:PT0M",
+          "ACTION:DISPLAY",
+          `DESCRIPTION:Waktunya Latihan PaceCraft! ${String(s.title || "").replace(/[\r\n,;]/g, " ")}`,
+          "END:VALARM",
+          "BEGIN:VALARM",
           "TRIGGER:-PT30M",
           "ACTION:DISPLAY",
-          "DESCRIPTION:30 menit menuju jadwal latihan PaceCraft!",
+          "DESCRIPTION:30 menit lagi menuju jadwal latihan PaceCraft!",
           "END:VALARM",
           "END:VEVENT"
         );
@@ -11574,7 +11935,9 @@
         }
         appState.profile.reminder.enabled = enabled;
         appState.profile.reminder.time = $("inpDailyNotifTime")?.value || "06:00";
+        appState.profile.reminder.lastNotifiedDate = "";
         renderTodayWorkoutCard();
+        syncBackgroundNotificationSchedule();
         scheduleCloudSave(false);
         showToast(enabled ? `Notifikasi jadwal harian aktif pukul ${appState.profile.reminder.time}` : "Notifikasi harian dinonaktifkan", "success");
       });
@@ -11584,6 +11947,8 @@
         appState.profile.reminder = appState.profile.reminder || { enabled: false, time: "06:00", lastNotifiedDate: "" };
         appState.profile.reminder.time = $("inpDailyNotifTime").value || "06:00";
         appState.profile.reminder.lastNotifiedDate = "";
+        renderTodayWorkoutCard();
+        syncBackgroundNotificationSchedule();
         scheduleCloudSave(false);
         showToast(`Jam pengingat latihan diubah ke ${appState.profile.reminder.time}`, "info");
       });
@@ -11603,6 +11968,7 @@
         try {
           $("navDrawerBackdrop")?.classList.add("hidden");
           renderTodayWorkoutCard();
+          syncBackgroundNotificationSchedule();
           if ($("settingsAccountName")) {
             $("settingsAccountName").textContent = appState.profile?.name || $("navUserBadge")?.textContent || "Pelari PaceCraft";
           }
@@ -11671,6 +12037,7 @@
       });
 
       $("btnSettingsExportIcs")?.addEventListener("click", exportCurrentWeekToIcs);
+      $("btnDownloadSwJs")?.addEventListener("click", downloadPaceCraftServiceWorker);
       $("btnSettingsSaveCloud")?.addEventListener("click", () => {
         closeSettingsModal();
         $("btnSaveCloudManual")?.click();
@@ -11683,10 +12050,56 @@
       // Banner Notifikasi Dalam Aplikasi (In-App)
       $("btnCloseInAppNotif")?.addEventListener("click", () => $("inAppNotifBanner")?.classList.add("hidden"));
       $("btnInAppNotifDismiss")?.addEventListener("click", () => $("inAppNotifBanner")?.classList.add("hidden"));
-      $("btnInAppNotifAction")?.addEventListener("click", () => {
+      function openTodayTrainingSchedule() {
         $("inAppNotifBanner")?.classList.add("hidden");
+        $("settingsModal")?.classList.add("hidden");
+        $("navDrawerBackdrop")?.classList.add("hidden");
+
+        // Pastikan masuk ke tampilan utama jika sedang di halaman lain
+        if ($("appShell")?.classList.contains("hidden")) {
+          if (!$("landingScreen")?.classList.contains("hidden")) {
+            $("btnLandingPreview")?.click();
+          }
+        }
+
+        const info = getTodayWorkoutInfo();
         showPage("training");
-      });
+
+        // Buka & scroll otomatis langsung ke daftar minggu latihan aktif
+        setTimeout(() => {
+          const container = $("raceWeeksContainer");
+          if (!container) return;
+          const detailsList = Array.from(container.querySelectorAll("details"));
+          const targetIdx = Math.max(0, Math.min(detailsList.length - 1, (info.weekNum || 1) - 1));
+          const targetWeekEl = detailsList[targetIdx] || container;
+          if (targetWeekEl && targetWeekEl.tagName === "DETAILS") {
+            targetWeekEl.open = true;
+          }
+          targetWeekEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          targetWeekEl.classList.add("ring-2", "ring-cyan-400/70", "rounded-2xl");
+          setTimeout(() => {
+            targetWeekEl.classList.remove("ring-2", "ring-cyan-400/70");
+          }, 2400);
+        }, 160);
+      }
+
+      $("btnInAppNotifAction")?.addEventListener("click", openTodayTrainingSchedule);
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          if (event.data && event.data.type === "OPEN_TRAINING_SCHEDULE") {
+            openTodayTrainingSchedule();
+          }
+        });
+      }
+
+      if (location.hash === "#training") {
+        setTimeout(() => {
+          if (!$("appShell")?.classList.contains("hidden")) {
+            openTodayTrainingSchedule();
+          }
+        }, 450);
+      }
 
       $("btnShowForgot")?.addEventListener("click", () => {
         $("loginForm")?.classList.add("hidden");
@@ -11712,9 +12125,9 @@
       $("loginForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         setLoginError("");
-        const email = $("loginEmail").value.trim().toLowerCase();
+        const rawIdentifier = $("loginEmail").value.trim();
         const pass = $("loginPass").value;
-        if (!email || !pass) return;
+        if (!rawIdentifier || !pass) return;
         const btn = $("btnLoginSubmit");
         btn.disabled = true;
         btn.textContent = "Memverifikasi...";
@@ -11723,8 +12136,13 @@
           if (!firebaseReady || !auth) {
             throw new Error("Layanan autentikasi belum terhubung. Gunakan Mode Pratinjau.");
           }
+          const email = await resolveLoginIdentifierToEmail(rawIdentifier);
+          if (!email) {
+            throw new Error("Username tidak ditemukan. Pastikan username sesuai akun terdaftar atau masuk dengan email.");
+          }
+          const rememberMe = $("chkRememberMe") ? !!$("chkRememberMe").checked : true;
           try {
-            await setPersistence(auth, browserLocalPersistence);
+            await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
           } catch (_) {}
           const cred = await signInWithEmailAndPassword(auth, email, pass);
           currentUserEmail = email;
@@ -11736,7 +12154,13 @@
           }
           attachProfileListener(currentUserId);
           attachCoachProListener(email);
-          writeLocalSession({ lastPage: "profile" });
+          if (rememberMe) {
+            try { localStorage.setItem("pacecraft_remember_email", rawIdentifier); } catch (_) {}
+            writeLocalSession({ lastPage: "profile" });
+          } else {
+            try { localStorage.removeItem("pacecraft_remember_email"); } catch (_) {}
+            clearLocalSession();
+          }
           enterApp("member", registeredAccountName || email, "profile");
           showToast(`Selamat datang kembali, ${registeredAccountName || email}!`, "success");
         } catch (err) {
@@ -11752,8 +12176,13 @@
 
       $("forgotForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = $("forgotEmail").value.trim().toLowerCase();
-        if (!email) return;
+        const rawForgot = $("forgotEmail").value.trim();
+        if (!rawForgot) return;
+        const email = await resolveLoginIdentifierToEmail(rawForgot);
+        if (!email) {
+          showToast("Username tidak ditemukan. Masukkan email atau username yang terdaftar.", "error");
+          return;
+        }
         try {
           if (!firebaseReady || !auth) throw new Error("Layanan reset sandi belum terhubung.");
           await sendPasswordResetEmail(auth, email);
@@ -13049,6 +13478,14 @@ exports.paymentWebhook = functions.https.onRequest(async (req, res) => {
 
     if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", initApp);
     else initApp();
+    try {
+      const rememberedEmail = localStorage.getItem("pacecraft_remember_email");
+      if (rememberedEmail && $("loginEmail")) {
+        $("loginEmail").value = rememberedEmail;
+        if ($("chkRememberMe")) $("chkRememberMe").checked = true;
+      }
+    } catch (_) {}
+
     if (!$("landingScreen")?.classList.contains("hidden")) {
       startLandingDemo();
     }
